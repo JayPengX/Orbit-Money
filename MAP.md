@@ -50,7 +50,6 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - **拍照記帳** (`views/photo.mjs`): a paper 電子發票's QR codes read on the phone (`lib/receipt-qr.mjs`, ZXing WebAssembly in `vendor/zxing`, loaded only here); anything else to Orbit-Core `/money-read` (`money-read.js`, 30 a day a Pass) with the person's own categories and ways to pay. Several entries are looked over in one sheet. Never twice: `sameAs` / `matchBuys` offer 合併.
 - **The guesses** (`lib/guess.mjs`, tested): every spend and income of the last half year is a clue, weighed by recency (half-life 45 days), weekday, place (`pl`, only with 用所在位置), the hour, what usually follows; monthly things count ten times; `COMMON`/`PRIOR` fill a first week; `guessAgain` once an amount or a store is typed. Each entry keeps what was guessed (`g`), so 智慧帶入 can count hits (`MODEL`, `guessReplay`).
 - **The family's AI** (code first): 用說的記帳 (`lib/say.mjs`: plain "words amount" lines read on the phone; only the rest to `money-say`); 問我的帳 (`lib/ask.mjs`: the phone builds the tables, `money-ask` picks one or two and writes one line, every number checked: one of the tables' own, or a share, total, gap or average it worked out and the Worker did again, ai-util.js `numbersWorked`; drawn as rows, never a paragraph); 每月回顧 (`lib/month.mjs`: last month's figures and one suggestion from what the card doesn't show, `patternOf`; `money-month` once a month, only on a tap of its AI button 這個月怎麼調整, Jay 11-14: "never spend a penny on AI on things user didn't interact with"; kept on the phone).
-- **車資記帳:** a trip Transit planned with its fare (the family's notebook, `transit.ride`) is offered on 月曆 for 12 hours (`lib/ride.mjs`); never saved on its own.
 - **Logos** (`img/brand/`, `lib/logos.mjs`, `scripts/brand-logos.mjs`) and card networks (`img/network/`, `lib/networks.mjs`, payment-icons MPL-2.0).
 
 ## Files (`public/`)
@@ -60,7 +59,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 | `app.mjs`, `shell.mjs`, `index.html`, `money.css`, `look.css` | Start, session and sync, tabs and columns, the page |
 | `lib/books.mjs`, `cats.mjs`, `stats.mjs` | The books and every total; the categories; 統計's numbers |
 | `lib/guess.mjs`, `say.mjs`, `ask.mjs`, `month.mjs`, `receipt-qr.mjs` | The guesses; 用說的記帳; 問我的帳's tables; 每月回顧; 電子發票 QR |
-| `lib/renew.mjs`, `ride.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; 車資記帳; even columns; logos and card networks |
+| `lib/renew.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; even columns; logos and card networks |
 | `testing.mjs` | Money's switches in the kit's hidden 測試工具 (display and reads only, nothing saved): `moneyRead` (拍照記帳 cap/fail), `moneyAiCap`, `moneyBudget` (low/over), `moneyTpass`, `moneyRide`, `moneyNoticeDenied`, `moneyGeoDenied` |
 | `views/` | Each tab and sheet: `calendar`, `accounts`, `stats`, `more`, `entry` (記一筆), `photo`, `say`, `ask`, `renew`, `cat-edit`, `pics` |
 

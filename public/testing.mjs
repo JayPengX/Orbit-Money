@@ -7,7 +7,6 @@
 //   moneyAiCap: 用說的記帳 and 問我的帳 answer "used up for the day" (views/say.mjs, ask.mjs)
 //   moneyBudget 'low' | 'over': 月曆's card with a budget almost gone / over (views/calendar.mjs)
 //   moneyTpass: a TPASS on its last day on 月曆 (shown only; 續購 opens 記一筆 unsaved)
-//   moneyRide: 剛剛的車資，記一筆？ from a Transit trip (opens 記一筆 unsaved)
 //   moneyNoticeDenied: notices refused on this phone (月曆's 提醒我, 到期提醒)
 //   moneyGeoDenied: location refused (更多 › 智慧帶入 › 用所在位置)
 const T = (zh, en) => (/^zh/i.test(document.documentElement.lang || 'zh') ? zh : en);
@@ -35,7 +34,6 @@ const app = 'money';
     ]
   },
   { app, title: T('TPASS 最後一天', 'TPASS, last day'), sub: T('月曆上的到期提醒（只顯示，不存）', 'The reminder on 月曆 (shown only, never saved)'), flag: 'moneyTpass' },
-  { app, title: T('車資記帳', 'Log a ride'), sub: T('「剛剛的車資，記一筆？」：記一筆只打開，不會自己存', '“Log that ride?”: Log it only opens the sheet'), flag: 'moneyRide' },
   { app, title: T('通知被拒', 'Notices refused'), sub: T('像這支手機不允許通知', 'As if this phone refused notices'), flag: 'moneyNoticeDenied' },
   { app, title: T('位置被拒', 'Location refused'), sub: T('更多 › 智慧帶入 › 用所在位置', 'More › Smart fill › Use location'), flag: 'moneyGeoDenied' }
 );
@@ -54,4 +52,3 @@ export function testBudget(kind, out, days, gone) {
 export const testTpass = now => ({ r: { id: '', name: 'TPASS', n: 30, unit: 'day', roll: false, cat: 'transport', sub: 'transport:tpass', on: true }, start: now, due: now, left: 0, src: 'set', e: null, test: true });
 
 // A trip Transit planned a few minutes ago, as the family's notebook tells it.
-export const testRide = () => ({ id: `test-${new Date().toISOString().slice(0, 13)}`, at: Date.now() - 5 * 60_000, fare: 35, name: T('台北車站 → 市政府', 'Taipei Main → City Hall'), modes: ['metro'] });
