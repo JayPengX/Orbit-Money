@@ -41,6 +41,22 @@ test('a month: spent and earned by day and category; moves and balance fixes are
   assert.equal(B.adjustBy(b, 'cash', 1700), -45);
 });
 
+test('a balance fix down counts as spending when said so, or always (the ones before too); never a fix up or a top-up', () => {
+  const b = sample();
+  B.put(b, 'entries', { id: 'f1', d: '2026-10-22', k: 'adj', amt: -55, a: 'cash' }, T);
+  B.put(b, 'entries', { id: 'f2', d: '2026-10-23', k: 'adj', amt: -200, a: 'cash', spend: true }, T);
+  B.put(b, 'entries', { id: 'f3', d: '2026-10-24', k: 'adj', amt: 300, a: 'cash', spend: true }, T);
+  B.put(b, 'entries', { id: 'f4', d: '2026-10-24', k: 'adj', amt: -500, a: 'cash', auto: 'reload' }, T);
+  let t = B.monthTotals(b, '2026-10');
+  assert.equal(t.out, 3620 + 200);
+  assert.ok(t.cats.some(c => c.cat === 'adj' && c.amt === 200));
+  b.opt = { ...b.opt, adjSpend: 'always' };
+  t = B.monthTotals(b, '2026-10');
+  assert.equal(t.out, 3620 + 255);
+  // (Balances the same whichever: only what's counted as spending changes.)
+  assert.equal(B.balances(b).cash, 1800 - 55 - 200 + 300 - 500);
+});
+
 test('budgets: spent, left, pace against the days gone, per day left', () => {
   const b = sample();
   B.put(b, 'budgets', { id: 'all', cat: '', amt: 10000 }, T);

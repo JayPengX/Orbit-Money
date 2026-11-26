@@ -66,6 +66,8 @@ export function renderMore(box) {
       tool(glyph('bell'), '#ff9500', W('到期提醒', 'Reminders'), next?.due ? `${next.r.name} ${Number(next.due.slice(5, 7))}/${Number(next.due.slice(8))}` : W('TPASS、訂閱、會員到期前提醒', 'TPASS, subscriptions, memberships'), W(...soonWords(next?.due ? next.left : null)), () => openRenewals()),
       // (Nothing set: no value at all; examples there read as if set. Jay 2026-10-27.)
       tool(glyph('repeat'), '#30b0c7', W('固定收支', 'Repeats'), W('房租、薪水，到日子自動記', 'Rent, pay: logged on the day'), reps.length ? W(`${reps.length} 個`, `${reps.length}`) : '', () => openRepeats()),
+      // (A fix down counted as spending: asked each time, or always, or never: accounts.mjs fixBalance.)
+      tool(glyph('pencil'), '#8e8e93', W('調整餘額', 'Balance fix'), W('少掉的錢算不算支出', 'Count money gone as spending'), W(...adjWords(state.books.opt?.adjSpend)), () => openAdjSpend()),
       tool(glyph('target'), '#ff3b30', W('預算', 'Budget'), W('每月上限，統計裡看剩多少', 'A monthly cap, tracked in Stats'), budgets ? W(`${budgets} 個`, `${budgets}`) : '', () => openBudgets()),
       closed.length ? tool(glyph('lock'), '#8e8e93', W('已封存', 'Put away'), W('不用的帳戶', 'Accounts no longer used'), W(`${closed.length} 個`, `${closed.length}`), () => openClosed()) : null,
       tool(glyph('share'), '#0088ff', W('匯出', 'Export'), W('整本帳本存成試算表', 'All your entries'), 'CSV', () => exportCsv())
@@ -94,6 +96,31 @@ function guessRate(b) {
   const replayed = kept.of < 10 ? guessReplay(b, guessCats) : null;
   rated = { key, r: replayed?.of >= 10 ? { ...replayed, replayed: true } : kept };
   return rated.r;
+}
+
+const adjWords = m => (m === 'always' ? ['一律算', 'Always'] : m === 'never' ? ['不算', 'Never'] : ['每次問', 'Ask']);
+// 調整餘額 (Jay 11-26): on, every fix that lowers a balance is spending (the ones made before too);
+// off, asked each time again (a 不要再問 picked as 只調整餘額 undone too).
+function openAdjSpend() {
+  const b = state.books;
+  const m = b.opt?.adjSpend;
+  const set = v => {
+    b.opt = { ...b.opt, adjSpend: v };
+    b.st = Math.round(Date.now() / 1000);
+    saved();
+    note.textContent = words(v);
+  };
+  const words = v => (v === 'always' ? W('包括以前的調整，這個月和每個月的支出都已算進去。', 'Fixes made before count too, in this month’s spending and every month’s.') : v === 'never' ? W('不會再問，調整只改餘額。打開就一律算。', 'Not asked again; a fix only changes the balance. Turn on to always count.') : W('每次餘額調低時會問你要不要算。', 'Asked each time a balance is fixed lower.'));
+  const sw = toggle({ checked: m === 'always', label: W('一律算進支出', 'Always count as spending'), onChange: on => set(on ? 'always' : 'ask') });
+  const note = h('p', { class: 'mn-hint', text: words(m) });
+  sheet({
+    title: W('調整餘額', 'Balance fix'),
+    body: [
+      h('p', { class: 'mn-hint', text: W('餘額比帳本少，多半是忘了記的花費。算進支出，月支出才會準；分類是「調整餘額」。', 'A balance lower than the books is usually spending you didn’t log. Counted, the month’s spending stays right, as 「Balance fix」.') }),
+      h('div', { class: 'mn-switch-row' }, [h('span', {}, [h('b', { text: W('一律算進支出', 'Always count as spending') }), h('small', { text: W('只算調低的，調高的不算收入', 'Only fixes down; a fix up is never income') })]), sw]),
+      note
+    ]
+  });
 }
 
 // 智慧帶入 (Jay 2026-10-30): what 記一筆 guesses from, how often it's been

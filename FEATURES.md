@@ -24,3 +24,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 統計 by 日, 週, 月, 年 or any two days, ‹ › and a menu on the card (Jay 11-03) — `public/views/stats.mjs`: `['day', W('日', 'Day')]`, `pickPeriod`, `openCustom`
 - 不計入 — `public/lib/stats.mjs`: `不計入`
 - 月曆's card with a budget: what's left to spend first, a day's worth and the days to go, the month's mark on the bar — `public/lib/books.mjs`, `public/views/calendar.mjs`: `monthLeft`, `leftCard`, `mn-pace`
+- 調整餘額 that lowers a balance can count as 支出 (asked, 不要再問, or 更多 › 調整餘額 一律算, the ones before too) (Jay 11-26) — `public/lib/books.mjs`: `adjSpends`; `public/views/accounts.mjs`: `adjAsk`; `public/views/more.mjs`: `openAdjSpend`

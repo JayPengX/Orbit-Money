@@ -6,7 +6,7 @@
 // offering to merge with the same payment already logged. A 退款 has its own small sheet.
 import { h, icons, tile, segmented, sheet, menu, toast, tick } from '#kit/ui.mjs';
 import { ask } from '#kit/orbit.mjs';
-import { put, drop, live, usualFor, replayReloads, touches, alsoOf, feeOf, backsFor, overBy, alsoOver, newId, FEE, sameAs, balances, ntOf } from '../lib/books.mjs';
+import { adjSpends, put, drop, live, usualFor, replayReloads, touches, alsoOf, feeOf, backsFor, overBy, alsoOver, newId, FEE, sameAs, balances, ntOf } from '../lib/books.mjs';
 import { catsFor, shownCat, catOf, catName, glyph, lookOf, subsOf, subOf, guessSub, subFromWords, defaultsOf, saveCat, guessCats } from '../lib/cats.mjs';
 import { state, W, en, lang, money, plain, dayLabel, today, saved, acct, acctName, card, allAccounts, openAccounts, cardsOf, payLabel, kindName } from '../shell.mjs';
 import { payPic, whatTile, acctTile } from './pics.mjs';
@@ -40,7 +40,7 @@ export function entryRow(e, { day = false, inAcct = false, inCat = false, line =
   // (Said instead of how it was paid, so the line stays one line.)
   const extra = [got ? W(`退回 ${money(got)}`, `${money(got)} back`) : '', fee && e.k === 'out' ? W(`手續費 ${money(fee)}`, `fee ${money(fee)}`) : ''].filter(Boolean);
   const paid = extra.length ? extra.join(' · ') : inAcct ? state.books.cards?.[e.via]?.name || '' : inCat ? '' : payLabel(e);
-  const sub = [day ? dayLabel(e.d, { week: false }) : '', line?.fee || (named && e.k !== 'move' && e.k !== 'adj' && !e.also?.length && !extra.length) ? what : '', paid].filter(Boolean).join(' · ');
+  const sub = [day ? dayLabel(e.d, { week: false }) : '', adjSpends(state.books, e) ? W('算進支出', 'Counted as spending') : '', line?.fee || (named && e.k !== 'move' && e.k !== 'adj' && !e.also?.length && !extra.length) ? what : '', paid].filter(Boolean).join(' · ');
   const sign = e.k === 'in' ? 'in' : e.k === 'out' ? 'out' : 'move';
   // (A spend: what it came to, less what came back, its fee with it.)
   const cost = line ? line.amt : e.k === 'out' ? Math.max(0, e.amt - got) + fee : e.amt;

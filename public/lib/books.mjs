@@ -279,6 +279,11 @@ export const netOf = (e, back) => Math.max(0, (Number(e.amt) || 0) - (back.get(e
 // { e, d, k: 'out' | 'in', cat, sub, amt }: a spend less what came back for
 // it, its fee as a line of its own, an income. Money back for a spend that
 // isn't in the books (from before, 退款 logged as income) comes off its own day.
+// A balance fix that's money gone (the balance lower than the books had it: spending forgotten for a
+// while) counted as spending, so the month's spending is right (Jay 11-26): when it was said so as it
+// was made (`spend`), or always (books.opt.adjSpend 'always', every fix down, the ones before too).
+// Its category 調整餘額 (cats.mjs ADJ), none of the person's own. A 自動加值's fix is never one.
+export const adjSpends = (books, e) => e?.k === 'adj' && Number(e.amt) < 0 && e.auto !== 'reload' && (books.opt?.adjSpend === 'always' || e.spend === true);
 export function lines(books, from = '', to = '') {
   const back = backs(books);
   const inRange = d => (!from || d >= from) && (!to || d <= to);
@@ -295,6 +300,7 @@ export function lines(books, from = '', to = '') {
       if (net) out.push({ e, d: e.d, k: 'out', cat: e.cat || 'other', sub: e.sub || '', amt: net });
     } else if (e.k === 'in') out.push({ e, d: e.d, k: 'in', cat: e.cat || 'otherin', sub: e.sub || '', amt });
     else if (e.k === 'back' && !(e.of && books.entries[e.of] && !books.entries[e.of].del)) out.push({ e, d: e.d, k: 'out', cat: e.cat || 'other', sub: e.sub || '', amt: -amt });
+    else if (adjSpends(books, e)) out.push({ e, d: e.d, k: 'out', cat: 'adj', sub: '', amt: -amt });
     const fee = feeOf(e);
     if (fee) out.push({ e, d: e.d, k: 'out', cat: FEE.cat, sub: FEE.sub, amt: fee, fee: true });
   }
