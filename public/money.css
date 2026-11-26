@@ -271,6 +271,10 @@ h1, h2, h3, p { margin: 0; }
 .mn-field-l { color: var(--q-label-2); font: 600 13px/16px var(--q-font); }
 .mn-field .q-field { background: var(--q-surface); font-size: 16px; }
 .mn-two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.mn-adj-ask { display: grid; gap: 10px; margin-top: 14px; }
+.mn-adj-ask[hidden], .mn-adj-btns[hidden] { display: none; }
+.mn-adj-q { margin: 0; font: 600 17px/24px var(--q-font); text-wrap: pretty; }
+.mn-adj-btns { display: grid; gap: 8px; }
 .mn-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: var(--q-r-cell); background: var(--q-surface); }
 .mn-switch-row span { display: grid; gap: 2px; min-width: 0; }
 .mn-switch-row b { font: 600 16px/20px var(--q-font); }

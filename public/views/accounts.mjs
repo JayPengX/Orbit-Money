@@ -329,35 +329,59 @@ function removeCard(a, c, host) {
   });
 }
 
+// A fix down (money gone the books didn't know of: spending not logged for a while) can count as
+// spending, so the month's spending stays right (Jay 11-26): asked each time, unless 更多 › 調整餘額
+// says always (every fix down, the ones before too) or 不要再問 was picked (books adjSpends).
+export const adjAsk = (b, by) => by < 0 && !['always', 'never'].includes(b.opt?.adjSpend);
 async function fixBalance(a) {
   const b = state.books;
   const now = today();
   const cur = balances(b, now)[a.id] || 0;
   const credit = a.kind === 'credit';
   const input = h('input', { class: 'q-field mn-big-in num', type: 'text', inputmode: 'numeric', value: String(credit ? -cur : cur), 'aria-label': W('實際金額', 'Actual amount') });
+  const byNow = () => (/\d/.test(input.value) ? adjustBy(b, a.id, credit ? -ntOf(input.value, { neg: true }) : ntOf(input.value, { neg: true }), now) : 0);
+  // (Asked under the amount, as it's typed: what went missing, and the two ways to keep it.)
+  const gone = h('b', { class: 'num' });
+  const quiet = toggle({ checked: false, label: W('不要再問', 'Don’t ask again') });
+  const askRow = h('div', { class: 'mn-adj-ask', hidden: true }, [
+    h('p', { class: 'mn-adj-q' }, [W('少了 ', 'Short by '), gone, W('，是忘了記的花費嗎？', ' — spending you didn’t log?')]),
+    h('p', { class: 'mn-hint', text: W('算進支出就加進本月支出，分類「調整餘額」。', 'Counted as spending: this month’s spending includes it, as 「Balance fix」.') }),
+    h('div', { class: 'mn-switch-row' }, [h('span', {}, [h('b', { text: W('不要再問', 'Don’t ask again') }), h('small', { text: W('以後照這次的選擇，可在更多 › 調整餘額改', 'Next time the same; change it in More › Balance fix') })]), quiet])
+  ]);
+  const save = spend => {
+    // An empty field (or only a minus) changes nothing: never a fix to NT$0.
+    // (「12,345.00」 pasted from the bank is 12,345: ntOf.)
+    const by = byNow();
+    if (by) put(b, 'entries', { d: now, k: 'adj', amt: by, a: a.id, cat: '', note: '', t: Date.now(), ...(by < 0 && spend != null ? { spend } : {}) });
+    if (by && spend != null && quiet.getAttribute('aria-checked') === 'true') {
+      b.opt = { ...b.opt, adjSpend: spend ? 'always' : 'never' };
+      b.st = Math.round(Date.now() / 1000);
+    }
+    s.close();
+    saved();
+    if (by) toast(spend || (by < 0 && b.opt?.adjSpend === 'always') ? W('餘額已調整，算進支出', 'Balance fixed, counted as spending') : W('餘額已調整', 'Balance fixed'));
+  };
+  const one = h('button', { class: 'q-btn primary block', type: 'button', text: W('儲存', 'Save'), onclick: () => save(null) });
+  const two = h('div', { class: 'mn-adj-btns', hidden: true }, [
+    h('button', { class: 'q-btn primary block', type: 'button', text: W('算進支出', 'Count as spending'), onclick: () => save(true) }),
+    h('button', { class: 'q-btn block', type: 'button', text: W('只調整餘額', 'Just fix the balance'), onclick: () => save(false) })
+  ]);
+  const paint = () => {
+    const by = byNow();
+    const asking = adjAsk(b, by);
+    askRow.hidden = !asking;
+    two.hidden = !asking;
+    one.hidden = asking;
+    gone.textContent = money(-by);
+  };
+  input.addEventListener('input', paint);
   const s = sheet({
     title: W('調整餘額', 'Fix balance'),
     // (No detent: the sheet as tall as what's in it.)
-    body: [h('p', { class: 'mn-hint', text: credit ? W('輸入現在實際的欠款，差額記成一筆調整。', 'Type what it owes now; the difference is recorded as a fix.') : W('輸入現在實際的餘額，差額記成一筆調整。', 'Type the real balance now; the difference is recorded as a fix.') }), input],
-    foot: h('div', { class: 'q-sheet-foot' }, [
-      h('button', {
-        class: 'q-btn primary block',
-        type: 'button',
-        text: W('儲存', 'Save'),
-        onclick: () => {
-          // An empty field (or only a minus) changes nothing: never a fix to NT$0.
-          // (「12,345.00」 pasted from the bank is 12,345: ntOf.)
-          if (!/\d/.test(input.value)) return s.close();
-          const v = ntOf(input.value, { neg: true });
-          const by = adjustBy(b, a.id, credit ? -v : v, now);
-          if (by) put(b, 'entries', { d: now, k: 'adj', amt: by, a: a.id, cat: '', note: '', t: Date.now() });
-          s.close();
-          saved();
-          if (by) toast(W('餘額已調整', 'Balance fixed'));
-        }
-      })
-    ])
+    body: [h('p', { class: 'mn-hint', text: credit ? W('輸入現在實際的欠款，差額記成一筆調整。', 'Type what it owes now; the difference is recorded as a fix.') : W('輸入現在實際的餘額，差額記成一筆調整。', 'Type the real balance now; the difference is recorded as a fix.') }), input, askRow],
+    foot: h('div', { class: 'q-sheet-foot' }, [one, two])
   });
+  paint();
   input.focus();
 }
 

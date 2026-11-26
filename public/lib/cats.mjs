@@ -101,6 +101,8 @@ export function catList(kind, { all = false } = {}) {
 export const subsOf = (id, { all = false } = {}) => ordered([...table.values()].filter(x => x.parent === id && (all || !x.hidden)));
 // A category by id (a hidden one too: its history still shows it), else 其他.
 export const catOf = id => {
+  // (A balance fix counted as spending: its own, 調整餘額, never one of the person's: books adjSpends.)
+  if (id === 'adj') return ADJ;
   const c = table.get(id);
   return c && !c.parent ? c : table.get(c?.k === 'in' ? 'otherin' : 'other');
 };
