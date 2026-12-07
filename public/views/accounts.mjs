@@ -68,32 +68,38 @@ function owedSection() {
 
 // 固定收支 (from 更多): each with when it's next, soonest first.
 export const repeatsOf = () => live(state.books.recur).filter(r => acct(r.a));
+// A repeat opens over the list and the list is drawn again as it changes (Jay
+// 2026-12-07, one way across the apps: a sheet's row opens over it, ✕ back on it).
 export function openRepeats() {
   const now = today();
-  const reps = repeatsOf();
-  const s = sheet({
+  const box = h('div');
+  const draw = () => box.replaceChildren(rows());
+  const rows = () => {
+    const reps = repeatsOf();
+    return reps.length
+      ? h(
+          'div',
+          { class: 'q-rowcard' },
+          reps
+            .map(r => ({ r, next: nextRepeat(r, now) }))
+            .sort((x, y) => (x.next || '9').localeCompare(y.next || '9'))
+            .map(({ r, next }) => {
+              const look = lookOf(r);
+              return h('button', { class: 'q-ritem chevron mn-row', type: 'button', onclick: () => openRepeat(r, { onSaved: draw }) }, [
+                whatTile(look, r.sub, 40),
+                h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: r.note || (r.k === 'move' ? W('轉帳', 'Transfer') : catName(look, lang)) }), h('small', { text: [everyText(r), next ? W(`下次 ${dayLabel(next, { week: false })}`, `next ${dayLabel(next, { week: false })}`) : ''].filter(Boolean).join(' · ') })]),
+                h('span', { class: `q-ritem-value num mn-amt ${r.k}`, text: r.k === 'in' ? money(r.amt, { sign: true }) : money(r.amt) })
+              ]);
+            })
+        )
+      : h('p', { class: 'mn-hint', text: W('房租、薪水、TPASS、訂閱⋯每期自動記好。', 'Rent, pay, TPASS, subscriptions: recorded for you each time.') });
+  };
+  draw();
+  sheet({
     title: W('固定收支', 'Repeats'),
-    detent: reps.length > 4 ? 'large' : '',
-    body: [
-      reps.length
-        ? h(
-            'div',
-            { class: 'q-rowcard' },
-            reps
-              .map(r => ({ r, next: nextRepeat(r, now) }))
-              .sort((x, y) => (x.next || '9').localeCompare(y.next || '9'))
-              .map(({ r, next }) => {
-                const look = lookOf(r);
-                return h('button', { class: 'q-ritem chevron mn-row', type: 'button', onclick: () => (s.close(), openRepeat(r)) }, [
-                  whatTile(look, r.sub, 40),
-                  h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: r.note || (r.k === 'move' ? W('轉帳', 'Transfer') : catName(look, lang)) }), h('small', { text: [everyText(r), next ? W(`下次 ${dayLabel(next, { week: false })}`, `next ${dayLabel(next, { week: false })}`) : ''].filter(Boolean).join(' · ') })]),
-                  h('span', { class: `q-ritem-value num mn-amt ${r.k}`, text: r.k === 'in' ? money(r.amt, { sign: true }) : money(r.amt) })
-                ]);
-              })
-          )
-        : h('p', { class: 'mn-hint', text: W('房租、薪水、TPASS、訂閱⋯每期自動記好。', 'Rent, pay, TPASS, subscriptions: recorded for you each time.') })
-    ],
-    foot: h('div', { class: 'q-sheet-foot' }, [h('button', { class: 'q-btn primary block', type: 'button', onclick: () => (s.close(), openRepeat(null)) }, [h('span', { html: icons.plus }), W('新增固定收支', 'New repeat')])])
+    detent: repeatsOf().length > 4 ? 'large' : '',
+    body: [box],
+    foot: h('div', { class: 'q-sheet-foot' }, [h('button', { class: 'q-btn primary block', type: 'button', onclick: () => openRepeat(null, { onSaved: draw }) }, [h('span', { html: icons.plus }), W('新增固定收支', 'New repeat')])])
   });
 }
 // Put away (封存, from 更多): their history and balance kept.
@@ -142,8 +148,8 @@ export function openAccount(id, host = null) {
   ]);
   const actions = h('div', { class: 'mn-actions' }, [
     action('pencil', W('調整餘額', 'Fix balance'), () => fixBalance(a)),
-    action('exchange', W('轉帳', 'Transfer'), () => (s.close(), openEntry({ kind: 'move', from: a.id }))),
-    a.kind === 'credit' && a.pay && acct(a.pay) ? action('card', W('繳卡費', 'Pay bill'), () => (s.close(), payBill(a, bill))) : null
+    action('exchange', W('轉帳', 'Transfer'), () => openEntry({ kind: 'move', from: a.id })),
+    a.kind === 'credit' && a.pay && acct(a.pay) ? action('card', W('繳卡費', 'Pay bill'), () => payBill(a, bill)) : null
   ]);
   // (A 儲值卡 or 電子支付 is itself the way to pay.)
   const cardSec = METHODS[a.kind] && !a.closed ? cardsSection(a, () => s) : null;
@@ -159,6 +165,19 @@ export function openAccount(id, host = null) {
   const edit = h('button', { class: 'q-btn plain small', type: 'button', text: W('編輯', 'Edit'), onclick: () => openAccountEdit(a, s) });
   const page = { title: a.name, trailing: edit, lead: h('button', { class: 'q-close', type: 'button', 'data-q-close': '', 'aria-label': W('關閉', 'Close'), text: '✕' }), detent: 'large', cls: 'mn-acct', body: [hero, closedNote, facts, actions, cardSec, list] };
   const s = host ? swapPage(host, page) : sheet(page);
+  // What opens over it (an entry, 轉帳, 繳卡費, 調整餘額) and closes: the account drawn
+  // again where it was, its balance as it is now (Jay 2026-12-07: a sheet's action opens
+  // over it, ✕ back on it, never the sheet put away).
+  if (!host) {
+    const again = e => {
+      if (e.target === s.el || !s.el.isConnected) return document.removeEventListener('close', again, true);
+      if (!e.target.matches?.('dialog') || !s.el.classList.contains('mn-acct')) return;
+      const y = s.el.scrollTop;
+      openAccount(id, s);
+      s.el.scrollTop = y;
+    };
+    document.addEventListener('close', again, true);
+  }
 }
 
 // A sheet's page changed in place (編輯 inside an account, and back to it):
@@ -519,7 +538,7 @@ function everyText(r) {
   return W(`每月 ${r.day} 日`, `monthly on the ${r.day}`);
 }
 
-export function openRepeat(r) {
+export function openRepeat(r, { onSaved = () => {} } = {}) {
   const now = today();
   const f = { k: r?.k || 'out', amt: r?.amt ? String(r.amt) : '', cat: r?.cat || 'home', sub: r?.sub || '', a: r?.a || 'cash', via: r?.via || '', to: r?.to || '', every: r?.every || 'month', day: r?.day ?? Number(now.slice(8, 10)), from: r?.from || now, note: r?.note || '' };
   const rest = h('div', { class: 'mn-form-rest' });
@@ -611,7 +630,8 @@ export function openRepeat(r) {
         drop(state.books, 'recur', r.id);
         s.close();
         saved();
-        toast(W('已刪除固定收支', 'Repeat deleted'), { ms: 6000, action: { label: W('復原', 'Undo'), onTap: () => (put(state.books, 'recur', was), saved()) } });
+        onSaved();
+        toast(W('已刪除固定收支', 'Repeat deleted'), { ms: 6000, action: { label: W('復原', 'Undo'), onTap: () => (put(state.books, 'recur', was), saved(), onSaved()) } });
       } }) : null,
       h('button', {
         class: 'q-btn primary',
@@ -624,6 +644,7 @@ export function openRepeat(r) {
           runRepeats(state.books, today());
           s.close();
           saved();
+          onSaved();
         }
       })
     ])

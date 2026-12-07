@@ -26,3 +26,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 月曆's card with a budget: what's left to spend first, a day's worth and the days to go, the month's mark on the bar — `public/lib/books.mjs`, `public/views/calendar.mjs`: `monthLeft`, `leftCard`, `mn-pace`
 - 調整餘額 that lowers a balance can count as 支出 (asked, 不要再問, or 更多 › 調整餘額 一律算, the ones before too) (Jay 11-26) — `public/lib/books.mjs`: `adjSpends`; `public/views/accounts.mjs`: `adjAsk`; `public/views/more.mjs`: `openAdjSpend`
 - 問我的帳: a chat, each follow-up asked with its earlier turns (Jay 12-07) — `public/views/ask.mjs`: `kitAI.aiThread`, `thread?.add(q, line)`
+- A repeat, 轉帳 and 繳卡費 open over their sheet, which is drawn again as they close — `public/views/accounts.mjs`: `openRepeat(r, { onSaved: draw })`, `document.addEventListener('close', again, true)`
