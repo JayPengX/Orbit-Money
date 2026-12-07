@@ -37,8 +37,8 @@ test('the facts: tables by id (by category, how it was paid, inside a category, 
   assert.ok(!/\d,\d{3}/.test(f), 'no thousands commas');
 });
 
-test('每月回顧: last month in the first week, against the month before; the facts the AI writes from', async () => {
-  const { reviewMonth, reviewOf, reviewFacts } = await import('../public/lib/month.mjs');
+test('每月回顧: last month in the first week, against the month before; one suggestion with its own number (12-03)', async () => {
+  const { reviewMonth, reviewOf, suggestOf } = await import('../public/lib/month.mjs');
   C.useCats({});
   const b = B.emptyBooks();
   const T = Date.UTC(2026, 10, 1);
@@ -56,12 +56,17 @@ test('每月回顧: last month in the first week, against the month before; the 
   assert.equal(v.top.cat, 'digital');
   assert.equal(v.up.cat, 'digital');
   assert.equal(v.kept, 25);
-  const f = reviewFacts(v);
-  assert.match(f, /Spent 1505; the month before 300/);
-  assert.match(f, /Went most often to 全家: 2 times, 215/);
-  // (What the card shows comes first, then only what it doesn't: the AI's suggestion is from those, Jay 11-10.)
-  assert.ok(f.indexOf('already sees') > f.indexOf('Spent') && f.indexOf('already sees') < f.indexOf('Went most often'));
-  assert.match(f, /The biggest single buy: 1290/);
+  assert.equal(v.n, 3);
+  assert.equal(v.perDay, 49);
+  assert.deepEqual(v.cats.map(c => c.share), [86, 14]);
+  assert.equal(v.big.amt, 1290);
+  // (What grew, back to the month before: its own number.)
+  const s = suggestOf(v);
+  assert.match(s.text, /NT\$1,290/);
+  // (A place gone to many times: one fewer a week, priced.)
+  for (let d = 1; d <= 20; d++) e(`p${d}`, `2026-10-${String(d).padStart(2, '0')}`, 60, { note: '7-ELEVEN' });
+  const w = suggestOf(reviewOf(b, '2026-10'));
+  assert.match(w.text, /7-ELEVEN 去了 20 次，一次約 NT\$60；每週少去 2 次，一個月約省 NT\$480/);
   assert.equal(reviewOf(b, '2026-08'), null, 'nothing spent: no review');
 });
 
@@ -74,9 +79,9 @@ test('the AI’s line: figures as the app writes money, a year only where it rea
   assert.equal(commas('從 2026 年 11 月 1 日開始記，到今天花了 2026。'), '從 2026 年 11 月 1 日開始記，到今天花了 2,026。');
   for (const t of ['帳本從 2026-11-01 開始', '2026/11/1 起', 'Since Nov 1, 2026 you logged 12 entries', 'In 2026 so far', 'November 2026 was lighter', '花了 300 元'])
     assert.equal(commas(t), t, t);
-  // Both places the AI's words are shown use it.
+  // The place the AI's words are shown uses it (月回顧's line is the phone's own since 12-03).
   const { readFile } = await import('node:fs/promises');
-  for (const f of ['ask.mjs', 'calendar.mjs']) {
+  for (const f of ['ask.mjs']) {
     const src = await readFile(new URL(`../public/views/${f}`, import.meta.url), 'utf8');
     assert.match(src, /commas\(/, f);
     assert.doesNotMatch(src, /\(19\|20\)/, f);

@@ -677,11 +677,7 @@ html.q-tabrail:not(.q-float) .mn-entry .mn-cat .q-tile { width: 32px; height: 32
 /* 每月回顧 (views/calendar.mjs reviewCard): last month's figures, the AI's one suggestion last. */
 .mn-review .q-section-head { display: flex; align-items: center; }
 .mn-review .mn-review-x { margin-left: auto; }
-.mn-review-tip { display: flex; gap: 8px; align-items: flex-start; padding: 12px 16px; font: 400 var(--q-t-subhead) / 1.45 var(--q-font); color: var(--q-label); }
-.mn-review-tip:empty { display: none; }
-.mn-review-tip:has(> .q-ai-tap) { flex-direction: column; align-items: flex-start; gap: 6px; }
-.mn-review-note { color: var(--q-label-3); font: var(--q-t-caption); }
-.mn-review-wait { color: var(--q-label-2); }
-.mn-review-tip .q-ai-mark { flex: none; width: 16px; height: 16px; margin-top: 2px; color: var(--q-accent); }
-.mn-review-tip .q-ai-mark svg { width: 100%; height: 100%; fill: currentColor; }
+/* The suggestion: its heading, then the line with its own number (lib/month.mjs suggestOf). */
+.mn-review-tip { display: flex; flex-direction: column; gap: 4px; padding: 12px 16px; font: 400 var(--q-t-subhead) / 1.45 var(--q-font); color: var(--q-label); }
+.mn-review-tip > b { font: 600 var(--q-t-footnote) / 1.3 var(--q-font); color: var(--q-accent); }
 
