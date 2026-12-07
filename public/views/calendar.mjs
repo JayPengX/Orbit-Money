@@ -13,8 +13,7 @@ import { openReminder, renewNow, reminderTile, leftText, dueText } from './renew
 import { addDays } from '#kit/format.mjs';
 import { state, hooks, W, en, lang, money, short, monthLabel, dayLabel, today, columns, columnsHere } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
-import { reviewMonth, reviewOf, reviewFacts } from '../lib/month.mjs';
-import { commas } from '../lib/ask.mjs';
+import { reviewMonth, reviewOf, suggestOf } from '../lib/month.mjs';
 import { catName, catOf, subOf, glyph } from '../lib/cats.mjs';
 import { testBudget, testTpass } from '../testing.mjs';
 
@@ -130,9 +129,9 @@ export function renderCal(box) {
 }
 
 // 每月回顧 (Jay 11-10): in a month's first week, on this month's page, last
-// month in a few of the phone's own figures and one suggestion the AI writes
-// from them (money-month, asked once a month and kept on this phone); ✕ puts
-// it away until next month.
+// month in the phone's own figures and one suggestion with its number, worked
+// out from them (lib/month.mjs suggestOf; Jay 12-03, the AI's tip said nothing);
+// ✕ puts it away until next month.
 const REVIEW = ym => `money:review.v1:${ym}`;
 const kept = key => {
   try {
@@ -146,7 +145,6 @@ const keep = (key, v) => {
     localStorage.setItem(key, JSON.stringify(v));
   } catch {}
 };
-let askingTip = '';
 function reviewCard(b, now) {
   const ym = reviewMonth(now);
   if (!ym || state.month !== now.slice(0, 7) || kept(`${REVIEW(ym)}:x`)) return null;
@@ -155,50 +153,27 @@ function reviewCard(b, now) {
   const name = id => catName(catOf(id) || subOf(id) || { zh: id }, lang);
   const prev = monthLabel(shiftMonth(ym, -1), { year: false });
   const row = (label, value, sub = '') => h('div', { class: 'q-ritem mn-review-row' }, [h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: label }), sub ? h('small', { text: sub }) : null]), h('span', { class: 'q-ritem-value num', text: value })]);
-  const tipBox = h('div', { class: 'mn-review-tip', 'aria-live': 'polite' });
-  const saved = kept(REVIEW(ym));
-  // (The AI writes the figures as given, 12169: shown as the app writes money, 12,169.)
-  const showTip = tip => (tipBox.removeAttribute('data-ai-only'), tipBox).replaceChildren(h('span', { class: 'q-ai-mark', 'aria-hidden': 'true', html: icons.ai || icons.spark || '' }), h('span', { text: commas(tip) }));
-  // (The AI's tip on a tap (Jay 11-14: "make AI feature like this a button to click like we do in
-  // orbit law, never spend a penny on AI on things user didn't interact with"), kept on the phone after.)
-  const ask = () => {
-    if (askingTip === ym) return;
-    askingTip = ym;
-    tipBox.replaceChildren(h('span', { class: 'q-ai-mark', 'aria-hidden': 'true', html: icons.ai || icons.spark || '' }), h('span', { class: 'mn-review-wait', text: W('想一下…', 'Thinking…') }));
-    import('#kit/ai.mjs')
-      .then(ai => ai.aiCall('money-month', { facts: reviewFacts(v, lang), lang: en ? 'en' : 'zh' }).then(r => ({ r, ai })))
-      .then(({ r, ai }) => {
-        askingTip = '';
-        if (!r?.out?.tip) return void (tipBox.isConnected && tipButton(ai.aiSays(r?.error)));
-        keep(REVIEW(ym), { tip: r.out.tip, at: Date.now() });
-        if (tipBox.isConnected) showTip(r.out.tip);
-      })
-      .catch(() => ((askingTip = ''), tipButton(W('AI 現在沒有回應，再試一次。', 'AI didn’t answer. Try again.'))));
-  };
-  const tipButton = (note = '') =>
-    (tipBox.setAttribute('data-ai-only', ''), tipBox).replaceChildren(
-      ...[
-        h('button', { type: 'button', class: 'q-ai-tap', onclick: ask }, [h('span', { class: 'q-ai-mark', 'aria-hidden': 'true', html: icons.ai || icons.spark || '' }), h('span', { text: W('這個月怎麼調整', 'What to change this month') })]),
-        note ? h('small', { class: 'mn-review-note', text: note }) : null
-      ].filter(Boolean)
-    );
-  if (saved?.tip) showTip(saved.tip);
-  else tipButton();
   const diff = v.before != null ? v.spent - v.before : null;
+  const tip = suggestOf(v, lang);
   return h('section', { class: 'q-section mn-review' }, [
     h('div', { class: 'q-section-head q-shd' }, [
       h('h2', { text: W(`${monthLabel(ym, { year: false })}回顧`, `${monthLabel(ym, { year: false })} in review`) }),
       h('button', { class: 'q-sh-more mn-review-x', type: 'button', text: W('收起', 'Hide'), onclick: () => (keep(`${REVIEW(ym)}:x`, 1), render()) })
     ]),
     h('div', { class: 'q-rowcard' }, [
-      row(W('支出', 'Spent'), money(v.spent), diff == null || !diff ? '' : diff > 0 ? W(`比${prev}多 ${money(diff)}`, `${money(diff)} more than ${prev}`) : W(`比${prev}少 ${money(-diff)}`, `${money(-diff)} less than ${prev}`)),
-      v.top ? row(W('花最多', 'Most on'), money(v.top.amt), name(v.top.cat)) : null,
-      v.up ? row(W('漲最多', 'Up most'), `+${money(v.up.diff)}`, name(v.up.cat)) : null,
-      v.income ? row(W('收入', 'Income'), money(v.income), v.kept != null && v.kept > 0 ? W(`存下 ${v.kept}%`, `${v.kept}% kept`) : '') : null,
-      tipBox
+      row(W('支出', 'Spent'), money(v.spent), [diff == null || !diff ? '' : diff > 0 ? W(`比${prev}多 ${money(diff)}`, `${money(diff)} more than ${prev}`) : W(`比${prev}少 ${money(-diff)}`, `${money(-diff)} less than ${prev}`), W(`一天平均 ${money(v.perDay)}・${v.n} 筆`, `${money(v.perDay)} a day · ${v.n} entries`)].filter(Boolean).join(W('・', ' · '))),
+      // (Where it went: its three biggest, each with its share.)
+      ...v.cats.map((c, i) => row(i ? name(c.cat) : W(`花最多・${name(c.cat)}`, `Most on · ${name(c.cat)}`), money(c.amt), W(`占 ${c.share}%`, `${c.share}% of it`))),
+      v.up ? row(W('漲最多', 'Up most'), `+${money(v.up.diff)}`, [name(v.up.cat), v.upSub ? W(`其中${name(v.upSub.sub)} +${money(v.upSub.diff)}`, `${name(v.upSub.sub)} +${money(v.upSub.diff)}`) : ''].filter(Boolean).join(W('・', ' · '))) : null,
+      v.place ? row(W('最常去', 'Most visited'), money(v.place.amt), W(`${v.place.name.slice(0, 16)}・${v.place.n} 次`, `${v.place.name.slice(0, 16)} · ${v.place.n} times`)) : null,
+      v.big ? row(W('最大一筆', 'Biggest buy'), money(v.big.amt), [name(v.big.cat), v.big.what].filter(Boolean).join(W('・', ' · '))) : null,
+      v.week ? row(W('週末一天', 'A weekend day'), money(v.week.end), W(`平日一天 ${money(v.week.mid)}`, `a weekday ${money(v.week.mid)}`)) : null,
+      v.income ? row(W('收入', 'Income'), money(v.income), v.kept != null && v.kept > 0 ? W(`存下 ${v.kept}%`, `${v.kept}% kept`) : W('花的比賺的多', 'Spent more than came in')) : null,
+      tip ? h('div', { class: 'mn-review-tip' }, [h('b', { text: W('下個月試試', 'Next month, try') }), h('span', { text: tip.text })]) : null
     ])
   ]);
 }
+
 
 // The calendar opened or folded, kept on this phone.
 function calOpen() {
