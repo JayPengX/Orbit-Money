@@ -191,7 +191,8 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     if (pay && usable(d.pay)) (f.a = d.pay.a), (f.via = d.pay.via || '');
     if (!f.auto && f.amt) return;
     const v = d.amt || d.unit;
-    f.amt = v ? String(v) : f.auto ? '' : f.amt;
+    // (A category with none of its own: the amount shown stays, never blanked under them.)
+    if (v) f.amt = String(v);
     f.auto = Boolean(v);
   }
   // Everything guessed at once (on opening, and again once where is known,
@@ -272,7 +273,10 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     paintAmount();
     guessAgain();
   });
-  amountIn.addEventListener('blur', () => guessAgain(true));
+  // (Not at once on leaving the field: leaving it is the tap on 儲存, a category or a way to pay, and
+  // a guess redrawn under that finger lost the tap or blanked the amount, Jay 12-03: "I need to log
+  // it a second time". After the usual pause, if nothing's been picked by then.)
+  amountIn.addEventListener('blur', () => guessAgain());
   amountIn.addEventListener('keydown', e => e.key === 'Enter' && amountIn.blur());
   amountIn.addEventListener('focus', () => requestAnimationFrame(() => amountIn.setSelectionRange?.(amountIn.value.length, amountIn.value.length)));
   const catTile = h('span', { class: 'mn-amount-tile' });
@@ -536,8 +540,10 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const save = h('button', { class: 'q-btn primary block', type: 'button', onclick: () => commit(), text: W('儲存', 'Save') });
 
   async function commit() {
+    // (Nothing guessed after 儲存: what they saw is what's kept.)
+    clearTimeout(again);
     const sum = Number(f.amt) || 0;
-    if (!(sum > 0)) return;
+    if (!(sum > 0)) return toast(W('先填金額', 'Enter the amount first'), { tone: 'bad' }), amountIn.focus();
     const whole = v => Math.max(0, ntOf(v));
     const shares = f.k === 'out' ? f.friends.map(fr => ({ ...fr, n: whole(fr.amt) })).filter(fr => fr.n > 0) : [];
     const alsoAmt = f.k === 'out' && f.also ? whole(f.also.amt) : 0;
