@@ -84,6 +84,8 @@ function answerOf(line, shown, mark) {
 export function openAsk() {
   const talk = h('div', { class: 'mn-ask-talk', 'aria-live': 'polite' });
   let open = true;
+  // (The chat's turns, sent with each follow-up: 「那交通呢？」 reads with what came before. The kit's, a week's fallback.)
+  const thread = kitAI.aiThread?.();
   const bar = kitAI.aiBar({ placeholder: W('問你的帳…', 'Ask your books…'), label: W('問我的帳', 'Ask my books'), max: 200, onSend: q => go(q) });
   const starters = h('div', { class: 'q-ai-chips mn-ask-starters' }, STARTERS.map(q => h('button', { class: 'q-chip', type: 'button', text: q, onclick: () => go(q) })));
   const hint = h('p', { class: 'mn-hint', text: W('從你的帳算，不會改動任何一筆。', 'From your own entries; nothing is changed.') });
@@ -105,9 +107,10 @@ export function openAsk() {
       const day = today();
       const { tables } = askTables(state.books, day, { lang });
       const facts = booksFacts(state.books, day, { lang });
-      const r = globalThis.ORBIT_TEST?.flags?.moneyAiCap ? { error: 'cap', left: 0 } : await kitAI.aiCall('money-ask', { question: q, facts, lang: en ? 'en' : 'zh' });
+      const r = globalThis.ORBIT_TEST?.flags?.moneyAiCap ? { error: 'cap', left: 0 } : await kitAI.aiCall('money-ask', { question: q, facts, lang: en ? 'en' : 'zh', ...(thread ? { history: thread.history() } : {}) });
       if (!open) return;
       const line = r.out?.line || r.out?.answer;
+      if (line) thread?.add(q, line);
       const shown = (r.out?.show || []).map(id => tables[id]).filter(Boolean);
       const a = line
         ? answerOf(line, shown, r.out?.mark || [])
