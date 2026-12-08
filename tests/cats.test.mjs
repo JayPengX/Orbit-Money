@@ -195,7 +195,6 @@ test('數位 has four broad subs (Jay 2026-10-31): a project’s upkeep together
   assert.equal(b.entries.t.sub, 'digital:cloud');
 });
 
-
 test('the twelve (Jay 2026-11-01): what was logged under the old set moves once, nothing else changes', () => {
   const b = B.emptyBooks();
   const e = (id, cat, sub, more = {}) => B.put(b, 'entries', { id, d: '2026-10-01', k: 'out', amt: 100, cat, sub, a: 'cash', note: '', ...more }, T);

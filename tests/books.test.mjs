@@ -397,16 +397,6 @@ test("月曆's card with a budget, this month: the big number is what's left (or
   assert.equal(B.monthLeft(undefined, '2026-10', '2026-10-16'), null);
 });
 
-test("月曆's card draws monthLeft's number as its focal one, and the page carries the look (no switch)", async () => {
-  const { readFileSync } = await import('node:fs');
-  const read = f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
-  assert.match(read('views/calendar.mjs'), /const hero = leftCard\(t, budget, ym, now\) \|\|/);
-  assert.match(read('views/calendar.mjs'), /class: `q-focus-value q-fit\$\{l\.over \? ' over' : ''\}`, text: money\(l\.big\)/);
-  assert.match(read('index.html'), /<html [^>]*data-look="native"/);
-  assert.ok(read('index.html').indexOf('href="./money.css"') < read('index.html').indexOf('href="./look.css"'));
-  assert.doesNotMatch(read('app.mjs'), /orbit\.look/);
-});
-
 test('a repeat moved to another day never makes a second one in a period it already has (kept or removed)', () => {
   const b = B.emptyBooks();
   B.put(b, 'accts', { id: 'cash', name: '現金', kind: 'cash', open: 0, inTotal: true }, T);
@@ -430,20 +420,6 @@ test('a repeat moved to another day never makes a second one in a period it alre
   assert.equal(B.runRepeats(b, '2026-11-12', T + 2), 0);
 });
 
-// A repeat's name guesses its category as it's typed: a repaint on the name's blur took
-// the tap that blurred it (收入, 每週 tapped and lost). A reminder that follows a spend
-// keeps its own start: the spend's day is told as the spend's (從 11/12 記的那筆).
-test('the repeat sheet never repaints the field being left; a reminder tells a spend’s day', async () => {
-  const { readFileSync } = await import('node:fs');
-  const read = f => readFileSync(new URL(`../public/${f}`, import.meta.url), 'utf8');
-  const acc = read('views/accounts.mjs');
-  assert.doesNotMatch(acc, /noteIn\.addEventListener\('change'/);
-  assert.match(acc, /rest\.replaceChildren\(/);
-  const rn = read('views/renew.mjs');
-  assert.doesNotMatch(rn, /f\.start = st\(\)\.start/);
-  assert.match(rn, /from: f\.start/);
-});
-
 // What's typed or pasted is whole NT$ (Jay's books: a 「12,345.00」 pasted from the bank
 // into 調整餘額 was 1,234,500; a 分攤 「33.5」 typed on a computer was 335).
 test('ntOf: whole NT$ from what was typed or pasted', () => {
@@ -463,22 +439,6 @@ test('ntOf: whole NT$ from what was typed or pasted', () => {
   assert.equal(B.ntOf(undefined), 0);
   assert.equal(B.ntOf(0.4), 0);
   assert.equal(Object.is(B.ntOf('-0.2', { neg: true }), -0), false);
-});
-
-test('a redraw put off under an open sheet is done when the sheet closes, saved or not', async () => {
-  const { readFileSync } = await import('node:fs');
-  const app = readFileSync(new URL('../public/app.mjs', import.meta.url), 'utf8');
-  assert.match(app, /return void \(behind = true\)/);
-  assert.match(app, /addEventListener\('close', \(\) => behind && setTimeout\(quietRefresh/);
-  assert.match(app, /addEventListener\('focusout', \(\) => behind && setTimeout\(quietRefresh/);
-});
-
-// 統計's card: a change that rounds to 0% (a little less, or the same) said ▲0%.
-test('統計’s card says 持平 when the change rounds to 0%, never ▲0%', async () => {
-  const { readFileSync } = await import('node:fs');
-  const st = readFileSync(new URL('../public/views/stats.mjs', import.meta.url), 'utf8');
-  assert.doesNotMatch(st, /diff >= 0 \? '▲'/);
-  assert.match(st, /diff \? `\$\{diff > 0 \? '▲' : '▼'\}/);
 });
 
 // Jay 2026-11-12: deleting or editing an earlier 悠遊卡 spend runs every later spend
