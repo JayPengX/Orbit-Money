@@ -275,9 +275,11 @@ h1, h2, h3, p { margin: 0; }
 .mn-adj-ask[hidden], .mn-adj-btns[hidden] { display: none; }
 .mn-adj-q { margin: 0; font: 600 17px/24px var(--q-font); text-wrap: pretty; }
 .mn-adj-btns { display: grid; gap: 8px; }
-.mn-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 14px; border-radius: var(--q-r-cell); background: var(--q-surface); }
-.mn-switch-row span { display: grid; gap: 2px; min-width: 0; }
-.mn-switch-row b { font: 600 16px/20px var(--q-font); }
+/* A switch and what it does: the kit's settings row (the Pass sheet's, 聯絡 Orbit's), a card's corners
+   and a regular title, never a small bold box (Jay 12-11 "legacy"). */
+.mn-switch-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: var(--q-row, 52px); padding: 8px 16px; box-sizing: border-box; border-radius: var(--q-r-card); background: var(--q-surface); }
+.mn-switch-row span { display: grid; gap: 1px; min-width: 0; }
+.mn-switch-row b { font: var(--q-t-body); }
 .mn-switch-row small { color: var(--q-label-2); font: var(--q-t-footnote); }
 .mn-brands { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
 .mn-brand { display: grid; justify-items: center; gap: 4px; min-width: 0; padding: 8px 2px 6px; border: 0; border-radius: var(--q-r-cell); background: var(--q-surface); }
