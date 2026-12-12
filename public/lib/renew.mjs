@@ -14,7 +14,7 @@
 //          to renew"; a TPASS renews up to 10 days ahead at a station or a store's ibon/FamiPort).
 //          Both his to choose.
 import { addDays } from '#kit/format.mjs';
-import { live, put, monthDays, upgradedAt } from './books.mjs';
+import { live, put, monthDays } from './books.mjs';
 
 export const UNITS = ['day', 'month', 'year'];
 // The usual lengths, for the picker: [n, unit].
@@ -35,7 +35,7 @@ export function addCycle(day, n, unit) {
   return `${ym}-${String(Math.min(Number(day.slice(8, 10)), monthDays(ym))).padStart(2, '0')}`;
 }
 const gap = (a, b) => Math.round((Date.parse(`${b}T12:00:00Z`) - Date.parse(`${a}T12:00:00Z`)) / 86_400_000);
-const okDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
+export const okDay = d => /^\d{4}-\d{2}-\d{2}$/.test(d || '');
 
 // The latest spend that starts one (its cat, and its sub when it has one).
 export function linkedSpend(books, r) {
@@ -104,27 +104,12 @@ export function renewSpend(r, s, today) {
   return { d: today, from: starts > today ? starts : '' };
 }
 
-// ---- Older books brought up ------------------------------------------------------
-// The TPASS reminder lived on the category before (days, start, remind on
-// transport:tpass): it becomes the first item of the list, its start still
-// following the TPASS logged. Made too for anyone who logged a TPASS. One
-// fixed id, so two phones make the same one; removed, it stays removed.
-export function upgradeRenew(books) {
-  let n = 0;
+// The TPASS reminder: made for anyone who logged a TPASS, the first item of
+// the list. One fixed id, so two phones make the same one; removed, it stays
+// removed. → 1 when made.
+export function tpassReminder(books) {
   books.renew ||= {};
-  const mine = books.cats?.['transport:tpass'];
-  const had = mine && !mine.del && (mine.days != null || mine.start || mine.remind);
-  const logged = live(books.entries).some(e => e.k === 'out' && e.sub === 'transport:tpass');
-  if (!books.renew.tpass && (had || logged) && !(had && Number(mine.days) === 0)) {
-    put(books, 'renew', { id: 'tpass', name: 'TPASS', start: okDay(mine?.start) ? mine.start : '', n: Number(mine?.days) > 0 ? Number(mine.days) : 30, unit: 'day', roll: false, cat: 'transport', sub: 'transport:tpass', on: mine?.remind?.on !== false, at: Array.isArray(mine?.remind?.at) ? mine.remind.at : DEFAULT_AT }, upgradedAt(mine));
-    n++;
-  }
-  // (The settings on a category are gone: the list holds them now.)
-  for (const c of live(books.cats))
-    if ('days' in c || 'start' in c || 'remind' in c) {
-      const { days, start, remind, ...rest } = c;
-      put(books, 'cats', rest, upgradedAt(c));
-      n++;
-    }
-  return n;
+  if (books.renew.tpass || !live(books.entries).some(e => e.k === 'out' && e.sub === 'transport:tpass')) return 0;
+  put(books, 'renew', { id: 'tpass', name: 'TPASS', start: '', n: 30, unit: 'day', roll: false, cat: 'transport', sub: 'transport:tpass', on: true, at: DEFAULT_AT }, 1);
+  return 1;
 }

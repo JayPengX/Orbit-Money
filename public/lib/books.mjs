@@ -701,37 +701,3 @@ export const backsFor = (books, id) => live(books.entries).filter(e => e.k === '
 export const overBy = (books, id, amt, { shares = 0 } = {}) =>
   (id ? backsFor(books, id).filter(x => x.why !== 'friend').reduce((n, x) => n + (Number(x.amt) || 0), 0) : 0) + shares - amt;
 export const alsoOver = (amt, also = 0) => also > amt;
-
-// ---- Older books brought up to date (on every open; nothing done twice) ------------
-
-// 退款 logged as income (its income category went 2026-10-27: money back
-// comes off what it was for) becomes money back for the spend it most likely
-// was: in the 90 days before it, at least its amount; the same amount, then
-// the same account, then the latest first. None: money back on its own day.
-// A 自動加值 nobody in the books paid for (an adj, before) becomes income,
-// under 自動加值 (Jay 2026-10-29: not 其他), as does a 其他 income that is one:
-// the app's own, or logged by hand with 加值 / top up in its note.
-// → how many entries changed.
-const TOPUP = /加值|儲值|top.?up|reload/i;
-export function upgradeBooks(books) {
-  let n = 0;
-  const all = live(books.entries);
-  const back = backs(books);
-  for (const e of all.sort((a, b) => a.d.localeCompare(b.d))) {
-    if ((e.k === 'adj' && e.auto === 'reload') || (e.k === 'in' && e.cat === 'otherin' && (e.auto === 'reload' || TOPUP.test(e.note || '')))) {
-      put(books, 'entries', { ...e, k: 'in', cat: 'topup', sub: '' }, upgradedAt(e));
-      n++;
-    } else if (e.k === 'in' && e.cat === 'refund') {
-      const from = addDays(e.d, -90);
-      const score = x => (x.amt === e.amt ? 2 : 0) + (x.a === e.a ? 1 : 0);
-      const best = all
-        .filter(x => x.k === 'out' && x.d <= e.d && x.d >= from && netOf(x, back) >= e.amt)
-        .sort((x, y) => score(y) - score(x) || y.d.localeCompare(x.d))[0];
-      put(books, 'entries', { ...e, k: 'back', why: 'refund', of: best?.id || '', cat: best?.cat || 'other', sub: best?.sub || '' }, upgradedAt(e));
-      if (best) back.set(best.id, (back.get(best.id) || 0) + e.amt);
-      n++;
-    }
-  }
-  for (const r of live(books.recur)) if (r.k === 'in' && r.cat === 'refund') put(books, 'recur', { ...r, cat: 'otherin', sub: '' }, upgradedAt(r)), n++;
-  return n;
-}

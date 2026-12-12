@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../public/lib/books.mjs';
+import * as U from '../public/lib/upgrade.mjs';
 import * as C from '../public/lib/cats.mjs';
 
 process.env.TZ = 'Asia/Taipei';
@@ -61,7 +62,7 @@ const at = (b, id) => `${b.entries[id].cat} ${b.entries[id].sub}`;
 
 test('each old place lands where the money was for; words split what needs splitting', () => {
   const b = oldBooks();
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   const want = {
     tdx: 'work work:project', gpt: 'tech tech:software', nf: 'fun fun:media', nba: 'fun fun:media', tp: 'home home:daily', pen: 'learn learn:supplies',
     uq: 'look look:clothes', hair: 'look look:hair', lip: 'look look:beauty', ip: 'tech tech:device', fr: 'home home:goods', ball: 'fun fun:sport',
@@ -84,7 +85,7 @@ test('each old place lands where the money was for; words split what needs split
 
 test('what moved is kept by where it came from, for the sheet on the first open', () => {
   const b = oldBooks();
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   const g = b.opt.recat.groups.find(x => x.fromId === 'digital:cloud');
   assert.deepEqual(g.from, ['數位 › 專案維運', 'Digital › Project upkeep']);
   assert.equal(g.to, 'work:project');
@@ -97,7 +98,7 @@ test('what moved is kept by where it came from, for the sheet on the first open'
 
 test('the person’s own: one that is ours now merges, a sub whose category went finds a home, the rest stay theirs', () => {
   const b = oldBooks();
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   C.useBooksCats(b);
   assert.equal(at(b, 'jp'), 'travel ');
   assert.equal(b.cats['c-trip'].del, 1);
@@ -112,7 +113,7 @@ test('the person’s own: one that is ours now merges, a sub whose category went
 
 test('every default is back and in our order; a name or a way to pay set on a changed one goes where it went', () => {
   const b = oldBooks();
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   C.useBooksCats(b);
   const ids = C.catList('out').map(c => c.id);
   assert.deepEqual(ids.slice(0, 15), C.OUT.map(c => c.id));
@@ -125,7 +126,7 @@ test('every default is back and in our order; a name or a way to pay set on a ch
 
 test('a budget on what’s gone goes where most of it went, added to one already there', () => {
   const b = oldBooks();
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   const list = B.live(b.budgets);
   assert.equal(list.length, 1);
   assert.equal(list[0].cat, 'look');
@@ -134,12 +135,12 @@ test('a budget on what’s gone goes where most of it went, added to one already
 
 test('once: a second open changes nothing; a pick made after stands; one logged on an old phone still moves', () => {
   const b = oldBooks();
-  C.upgradeCats(b, T + 1);
-  assert.equal(C.upgradeCats(b, T + 2), 0);
+  U.upgradeCats(b, T + 1);
+  assert.equal(U.upgradeCats(b, T + 2), 0);
   B.put(b, 'entries', { ...b.entries.cof, sub: 'food:snack' }, T + 3);
   B.put(b, 'entries', { ...b.entries.cake, sub: 'food:drink' }, T + 3);
   B.put(b, 'entries', { id: 'late', d: '2026-12-02', k: 'out', amt: 50, cat: 'digital', sub: 'digital:subs', note: '', a: 'cash' }, T + 3);
-  assert.equal(C.upgradeCats(b, T + 4), 1);
+  assert.equal(U.upgradeCats(b, T + 4), 1);
   assert.equal(at(b, 'cof'), 'food food:snack');
   assert.equal(at(b, 'cake'), 'food food:drink');
   assert.equal(at(b, 'late'), 'fun fun:media');
@@ -189,11 +190,11 @@ test('the sheet of what moved: when it shows, and looked at once on either phone
   const { recatDue, recatOpen } = await import('../public/views/recat.mjs');
   const fresh = B.emptyBooks();
   C.useCats({});
-  C.upgradeCats(fresh, T);
+  U.upgradeCats(fresh, T);
   assert.equal(recatDue(fresh), false, 'a new phone: nothing moved, nothing shown');
   assert.equal(recatOpen(fresh), false);
   const b = oldBooks();
-  C.upgradeCats(b, T);
+  U.upgradeCats(b, T);
   assert.equal(recatDue(b), true);
   const seenHere = { ...b, opt: { ...b.opt, recat: { ...b.opt.recat, seen: T + 5 } } };
   assert.equal(recatDue(seenHere), false);

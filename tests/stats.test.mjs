@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../public/lib/books.mjs';
+import * as U from '../public/lib/upgrade.mjs';
 import * as S from '../public/lib/stats.mjs';
 import * as C from '../public/lib/cats.mjs';
 
@@ -121,7 +122,7 @@ test('數位 is gone (Jay 12-12): what was under it lands by what it was for, on
   B.put(b, 'entries', { id: 'n', d: '2026-11-01', k: 'out', amt: 390, cat: 'digital', sub: 'digital:subs', note: 'Netflix' }, T);
   B.put(b, 'entries', { id: 's', d: '2026-11-01', k: 'out', amt: 990, cat: 'digital', sub: '', note: 'Steam 夏季特賣' }, T);
   B.put(b, 'entries', { id: 'x', d: '2026-11-01', k: 'out', amt: 99, cat: 'digital', sub: '', note: '' }, T);
-  assert.ok(C.upgradeCats(b, T + 1) >= 3);
+  assert.ok(U.upgradeCats(b, T + 1) >= 3);
   assert.equal(b.entries.i.sub, 'tech:software');
   assert.equal(b.entries.n.sub, 'fun:media');
   assert.equal(b.entries.s.sub, 'fun:games');
@@ -129,7 +130,7 @@ test('數位 is gone (Jay 12-12): what was under it lands by what it was for, on
   assert.equal(b.entries.x.cat, 'other');
   assert.deepEqual(b.opt.recat.loose, ['x']);
   B.put(b, 'entries', { ...b.entries.i, cat: 'fun', sub: 'fun:media' }, T + 2);
-  assert.equal(C.upgradeCats(b, T + 3), 0);
+  assert.equal(U.upgradeCats(b, T + 3), 0);
   assert.equal(b.entries.i.sub, 'fun:media');
 });
 

@@ -3,6 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../public/lib/books.mjs';
 import * as R from '../public/lib/renew.mjs';
+import * as U from '../public/lib/upgrade.mjs';
 
 // The phone in Taiwan unless a test moves it.
 process.env.TZ = 'Asia/Taipei';
@@ -80,18 +81,18 @@ test('abroad: told at the hour set where the phone is, not Taiwan\'s', () => {
 test('older books: the TPASS settings on the category become the list’s TPASS; a TPASS logged makes one; once', () => {
   const b = B.emptyBooks();
   B.put(b, 'cats', { id: 'transport:tpass', days: 30, start: '2026-10-10', remind: { on: true, at: [3] }, amt: 1200 }, T);
-  assert.equal(R.upgradeRenew(b, T + 1), 2);
+  assert.equal(U.oldTpass(b), 2);
   assert.deepEqual(b.renew.tpass && [b.renew.tpass.start, b.renew.tpass.n, b.renew.tpass.at], ['2026-10-10', 30, [3]]);
   assert.equal('days' in b.cats['transport:tpass'], false);
   assert.equal(b.cats['transport:tpass'].amt, 1200);
-  assert.equal(R.upgradeRenew(b, T + 2), 0);
+  assert.equal(U.oldTpass(b), 0);
   // Removed: stays removed.
   B.drop(b, 'renew', 'tpass', T + 3);
   B.put(b, 'entries', { id: 'e', d: '2026-11-01', k: 'out', amt: 1200, cat: 'transport', sub: 'transport:tpass', a: 'cash' }, T);
-  assert.equal(R.upgradeRenew(b, T + 4), 0);
+  assert.equal(R.tpassReminder(b), 0);
   const c = B.emptyBooks();
   B.put(c, 'entries', { id: 'e', d: '2026-11-01', k: 'out', amt: 1200, cat: 'transport', sub: 'transport:tpass', a: 'cash' }, T);
-  assert.equal(R.upgradeRenew(c, T), 1);
+  assert.equal(R.tpassReminder(c), 1);
   assert.equal(R.standing(c, c.renew.tpass, '2026-11-02').due, '2026-11-30');
 });
 
@@ -102,10 +103,10 @@ test('the TPASS reminder removed never comes back', () => {
   let b = B.emptyBooks();
   B.put(b, 'accts', { id: 'cash', name: '現金', kind: 'cash', open: 0, inTotal: true }, now);
   B.put(b, 'entries', { id: 'e1', d: '2026-11-01', k: 'out', amt: 1200, cat: 'transport', sub: 'transport:tpass', a: 'cash' }, now);
-  R.upgradeRenew(b);
+  R.tpassReminder(b);
   B.drop(b, 'renew', 'tpass', now);
   b = B.mergeBooks(b, B.unpackBooks(JSON.parse(JSON.stringify(B.packBooks(b)))), now + 200 * 86_400_000);
-  assert.equal(R.upgradeRenew(b), 0);
+  assert.equal(R.tpassReminder(b), 0);
   assert.equal(b.renew.tpass.del, 1);
 });
 

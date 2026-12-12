@@ -13,10 +13,10 @@ import * as kitUI from '#kit/ui.mjs';
 import { passSync } from '#kit/pass-sync.mjs';
 import * as orbitKit from '#kit/orbit.mjs';
 import { orbitSession, tabBar, topActions, installGate, watchUpdates, keepOffline, storedAccount, cachedPayload, schedulePush, setNotifyOn, enablePush } from '#kit/orbit.mjs';
-import { decodeBooks, encodeBooks, mergeBooks, runRepeats, upgradeBooks, put } from './lib/books.mjs';
+import { decodeBooks, encodeBooks, mergeBooks, runRepeats, put } from './lib/books.mjs';
 import { state, hooks, lang, W, today, dayLabel } from './shell.mjs';
-import { useBooksCats, upgradeCats, needsMeals, splitMeals } from './lib/cats.mjs';
-import { reminders, remindTimes, upgradeRenew } from './lib/renew.mjs';
+import { useBooksCats, needsUpgrade } from './lib/cats.mjs';
+import { reminders, remindTimes, tpassReminder } from './lib/renew.mjs';
 import { renderCal } from './views/calendar.mjs';
 import { renderAccts } from './views/accounts.mjs';
 import { renderStats } from './views/stats.mjs';
@@ -63,6 +63,8 @@ const pass = passSync(q, {
     absorb(theirs);
     keepLocal();
     quietRefresh();
+    // (A copy from a phone still on an old set: its records moved too.)
+    upgrade().then(moved => moved && hooks.changed());
   }
 });
 let timer = 0;
@@ -117,9 +119,30 @@ function settle() {
     changed = true;
   }
   if (runRepeats(b, today())) changed = true;
-  // (Books from before a change in what entries mean, brought up to date.)
-  if (upgradeBooks(b) + upgradeCats(b) + upgradeRenew(b)) changed = true;
+  if (tpassReminder(b)) changed = true;
   return changed;
+}
+// Books from before a change in what entries mean, brought up to date: the
+// moves load only for them (lib/upgrade.mjs). Offline before it was ever
+// loaded: tried again on the next opening or copy, nothing changed meanwhile.
+async function upgrade() {
+  if (!needsUpgrade(state.books)) return false;
+  try {
+    const { upgradeAll } = await import('./lib/upgrade.mjs');
+    if (!upgradeAll(state.books)) return false;
+    useBooksCats(state.books);
+    return true;
+  } catch {
+    return false;
+  }
+}
+// 早餐, 午餐 and 晚餐 apart again: read from a Pass copy from before the twelve (lib/upgrade.mjs mealsBack).
+async function mealsBack() {
+  if (!needsUpgrade(state.books)) return;
+  try {
+    const { mealsBack: back } = await import('./lib/upgrade.mjs');
+    if (await back(state.books, { q, signedIn: Boolean(storedAccount()) })) hooks.changed();
+  } catch {}
 }
 
 // ---- Drawing ----------------------------------------------------------------------
@@ -178,13 +201,15 @@ async function boot() {
   };
   if (mine) {
     absorb(mine);
+    await upgrade();
     settle();
     show();
   }
   const first = await starting;
   await pass.first(first, { local: Boolean(mine) });
   for (const item of first?.inbox || []) absorb(await decodeBooks(item.payload));
-  if (settle() || first?.inbox?.length) pass.changed();
+  const moved = await upgrade();
+  if (settle() || moved || first?.inbox?.length) pass.changed();
   keepLocal();
   show();
   // (The first open after the fifteen: what moved, to look over; views/recat.mjs.)
@@ -196,45 +221,6 @@ async function boot() {
   mealsBack();
 }
 
-// 早餐, 午餐 and 晚餐 apart again (Jay 2026-11-01, lib/cats.mjs splitMeals):
-// what the twelve put under 三餐 goes back to the meal it was logged under,
-// read from the books as they stood before the twelve (the Pass keeps past
-// versions 30 days). Offline or the Pass not answering: tried again on the
-// next opening, nothing changed meanwhile.
-const TWELVE_AT = Date.parse('2026-11-01T06:00:00Z');
-async function mealsBack() {
-  if (!needsMeals(state.books)) return;
-  let past = null;
-  if (storedAccount()) {
-    try {
-      const list = await q.past();
-      // (No list: the Pass didn't answer as it should; next time, not by the hour.)
-      if (!Array.isArray(list?.versions)) return;
-      const { versions } = list;
-      // The versions since the twelve went out, oldest first: the last one
-      // without it is the books just before; else the newest from before.
-      const since = versions.filter(v => v.at >= TWELVE_AT).reverse().slice(0, 12);
-      for (const v of since) {
-        const got = await q.past(v.updated);
-        if (typeof got?.payload !== 'string') return;
-        const old = await decodeBooks(got.payload);
-        if (!old) continue;
-        if (old.opt?.cats12) break;
-        past = old;
-      }
-      const before = !past && versions.find(v => v.at < TWELVE_AT);
-      if (before) {
-        const got = await q.past(before.updated);
-        if (typeof got?.payload !== 'string') return;
-        past = await decodeBooks(got.payload);
-      }
-    } catch {
-      return;
-    }
-  }
-  if (!needsMeals(state.books)) return;
-  if (splitMeals(state.books, past).n) hooks.changed();
-}
 if (!gated) boot();
 
 // The address: a tab (#stats).
