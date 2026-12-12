@@ -9,7 +9,7 @@ import { h, icons, tile, pickSeg, sheet, toast, menu, empty, toggle } from '#kit
 import { addDays } from '#kit/format.mjs';
 import { lines, budgetState, monthDays, shiftMonth, put, drop, live, ntOf } from '../lib/books.mjs';
 import { catList, catOf, catName, subOf, glyph } from '../lib/cats.mjs';
-import { byCat, byAccount, shape, largest, places, sameplace, placeOf, daysIn, weekdays, pace, months, kept, firstDay, total, trendOf, periodKey } from '../lib/stats.mjs';
+import { byCat, byAccount, shape, largest, places, sameplace, placeOf, daysIn, weekdays, pace, months, kept, firstDay, total, trendOf, periodKey, sameSoFar, usual, againstUsual, loggedFrom } from '../lib/stats.mjs';
 import { state, hooks, W, en, lang, money, plain, short, monthLabel, dayLabel, today, saved, acct, acctName, card, flow } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
 import { acctTile } from './pics.mjs';
@@ -131,9 +131,9 @@ export function renderStats(box) {
   }
   // (Then the quick facts, the categories with how each moved, and the rest;
   // what changed most is on each category's own line now.)
-  parts.push(catSection(kind, p, amt, prev));
+  parts.push(catSection(kind, p, amt, prev, now));
   if (kind === 'out') {
-    if (state.range === 'month') parts.push(budgetCard(p.from.slice(0, 7), now, redraw));
+    if (state.range === 'month') parts.push(usualCard(p, now), budgetCard(p.from.slice(0, 7), now, redraw));
     parts.push(dayCard(kind, p, now), payCard(kind, p, amt), placeCard(kind, p), bigCard(kind, p));
     if (daysIn(p.from, p.to, now) >= 14) parts.push(weekCard(p, now));
     parts.push(shapeCard(p));
@@ -274,6 +274,10 @@ function windowOf(range, p, now) {
   return { unit, from: keyStart(unit, start), to, start, end, older: firstKey < start, newer: end < nowKey };
 }
 
+// A period that counts toward an average: over, and logged from its start
+// (the month the books began late in would pull it down, Jay 2026-12-12).
+const wholePeriod = (unit, key, cur, now) => key < cur && keyStart(unit, key) <= now && loggedFrom(state.books, keyStart(unit, key)) && (unit !== 'day' || key >= firstDay(state.books));
+
 // The card (Jay 2026-11-03: "super densed", the 平均 tag on the figures, a
 // tap on a month moved things): rows with room, each always there and the
 // same height, so a pick or a step changes words and bars, never the card.
@@ -282,15 +286,18 @@ function windowOf(range, p, now) {
 // lit, the finished ones' average a dashed line named under the bars.
 function hero(kind, p, prev, amt, now, redraw) {
   const b = B();
-  const before = total(b, kind, prev.from, prev.to);
+  // (While the period runs, against the same days of the one before: half of
+  // December met all of November and looked like a drop, Jay 2026-12-12.)
+  const cmp = sameSoFar(state.books, p, prev, now);
+  const before = cmp ? total(b, kind, cmp.from, cmp.to) : 0;
   const gone = daysIn(p.from, p.to, now);
   const start = firstDay(state.books);
-  const vs = W(`比${p.prevName}`, `vs ${p.prevName.toLowerCase()}`);
+  const vs = cmp?.part ? W(`比${p.prevName}同期`, `vs ${p.prevName.toLowerCase()} so far`) : W(`比${p.prevName}`, `vs ${p.prevName.toLowerCase()}`);
   let one = fig(vs, '—');
   if (before) {
     const diff = Math.round(((amt - before) / before) * 100);
     one = fig(vs, diff ? `${diff > 0 ? '▲' : '▼'}${Math.abs(diff)}%` : W('持平', 'Same'));
-  } else if (start && start <= prev.to && amt) one = fig(vs, W('新', 'New'));
+  } else if (cmp && amt) one = fig(vs, W('新', 'New'));
   let two = null;
   if (kind === 'out') {
     // (A running month's heading first; else a day's average.)
@@ -338,9 +345,11 @@ function periodBars(kind, p, now, redraw, go) {
   const list = trendOf(B(), kind, w.from, w.to, w.unit);
   const cur = periodKey(w.unit, now);
   const on = periodKey(w.unit, p.from);
-  const max = Math.max(1, ...list.map(x => x.amt));
-  const done = list.filter(x => x.key < cur && x.key >= periodKey(w.unit, firstDay(state.books) || now));
-  const avg = done.length ? done.reduce((n, x) => n + x.amt, 0) / done.length : 0;
+  const done = list.filter(x => wholePeriod(w.unit, x.key, cur, now));
+  const avg = done.length > 1 ? done.reduce((n, x) => n + x.amt, 0) / done.length : 0;
+  // (A running month's bar shows, faint above it, where this pace ends it.)
+  const end = w.unit === 'month' ? pace(B(), cur, now) : null;
+  const max = Math.max(1, end || 0, ...list.map(x => x.amt));
   const md = k => `${Number(k.slice(5, 7))}/${Number(k.slice(8))}`;
   // (Days by their number, the month only on the first bar and a 1st: seven
   // dates fit at 320.)
@@ -353,7 +362,7 @@ function periodBars(kind, p, now, redraw, go) {
       if (x.key === on) return;
       state.at = x.key === cur ? now : keyStart(w.unit, x.key);
       redraw();
-    } }, [h('span', { class: 'mn-pbar-col' }, [h('i', { style: `height:${x.amt > 0 ? Math.max(4, (x.amt / max) * 100) : 0}%` })]), h('small', { class: 'num', text: (list.length - 1 - i) % every ? '' : tick(x.key, i) })])
+    } }, [h('span', { class: 'mn-pbar-col' }, [x.key === cur && end > x.amt ? h('i', { class: 'mn-pbar-ahead', style: `height:${(((end - x.amt) / max) * 100).toFixed(1)}%` }) : null, h('i', { style: `height:${x.amt > 0 ? Math.max(4, (x.amt / max) * 100) : 0}%` })]), h('small', { class: 'num', text: (list.length - 1 - i) % every ? '' : tick(x.key, i) })])
   );
   const row = h('div', { class: 'mn-pbars', style: `--n:${list.length}` }, [...cols, avg ? h('span', { class: 'mn-pbar-avg', style: `bottom:calc(20px + (100% - 20px) * ${(avg / max).toFixed(3)})` }) : null]);
   let x0 = null;
@@ -551,12 +560,13 @@ const catRow = (look, amt, whole, onclick, before = null) => {
 };
 // The categories opened to their subs, kept while the app is open.
 const unfolded = new Set();
-function catSection(kind, p, whole, prev = null) {
+function catSection(kind, p, whole, prev = null, now = today()) {
   const cats = byCat(B(), kind, p.from, p.to, id => subOf(id)?.parent || '');
   const subs = c => (c.subs.length > 1 ? c.subs : []);
   // (How each moved: against the period before, when the books reach back to it.)
-  const start = firstDay(state.books);
-  const was = prev && start && start <= prev.to ? Object.fromEntries(byCat(B(), kind, prev.from, prev.to).map(c => [c.cat, c.amt])) : null;
+  // (The same days of it while this one runs, as the card's figure.)
+  const cmp = prev && sameSoFar(state.books, p, prev, now);
+  const was = cmp ? Object.fromEntries(byCat(B(), kind, cmp.from, cmp.to).map(c => [c.cat, c.amt])) : null;
   // (The donut kept beside it, Jay 2026-10-31: categories inside, their subs
   // in their shades around them; a tap on a slice names it in the middle.)
   const outer = [];
@@ -611,7 +621,7 @@ function catSection(kind, p, whole, prev = null) {
     row.setAttribute('aria-expanded', String(!box.hidden));
     rows.push(row, box);
   }
-  const note = was ? W(`▲▼ 比${p.prevName}`, `▲▼ vs ${p.prevName.toLowerCase()}`) : '';
+  const note = was ? (cmp.part ? W(`▲▼ 比${p.prevName}同期`, `▲▼ vs same days`) : W(`▲▼ 比${p.prevName}`, `▲▼ vs ${p.prevName.toLowerCase()}`)) : '';
   return section(kind === 'in' ? W('收入分類', 'By category') : W('分類', 'By category'), h('div', { class: 'q-rowcard mn-cats-card' }, [head, ...rows]), note);
 }
 
@@ -820,8 +830,8 @@ function openCat(kind, cat, sub, p) {
     const subKeyOk = l => !sub || (sub === '-' ? !subKey(l) : l.sub === sub);
     const list = trendOf(B(), kind, w.from, w.to, w.unit, l => l.cat === cat && subKeyOk(l)).filter(x => x.key >= periodKey(w.unit, firstDay(state.books) || now));
     const cur = periodKey(w.unit, now);
-    const done = list.filter(x => x.key < cur);
-    const avg = done.length ? Math.round(done.reduce((n, x) => n + x.amt, 0) / done.length) : 0;
+    const done = list.filter(x => wholePeriod(w.unit, x.key, cur, now));
+    const avg = done.length > 1 ? Math.round(done.reduce((n, x) => n + x.amt, 0) / done.length) : 0;
     const name = k => (w.unit === 'year' ? (en ? k : `${k}年`) : w.unit === 'month' ? monthLabel(k) : w.unit === 'day' ? dayLabel(k) : W(`${dayLabel(k, { week: false })}那週`, `Week of ${dayLabel(k, { week: false })}`));
     const unitName = { day: W('每天', 'a day'), week: W('每週', 'a week'), month: W('每月', 'a month'), year: W('每年', 'a year') }[w.unit];
     if (list.filter(x => x.amt).length > 1)
@@ -850,6 +860,62 @@ function openPlace(kind, name, p) {
     .filter(l => l.k === kind && !l.fee && sameplace(placeOf(l.e), name))
     .sort(newest);
   sheet({ title: name, subtitle: `${p.label} · ${money(list.reduce((n, l) => n + l.amt, 0))}`, detent: 'large', body: [h('div', { class: 'q-rowcard' }, list.map(l => entryRow(l.e, { day: true, line: l })))] });
+}
+
+// ---- Against what's usual ----------------------------------------------------------
+
+// 跟平常比 (Jay 2026-12-12: "compare it with the last few months… so I know my
+// leisure is almost up my average… consider the flaw of average"): the month
+// and each category against the usual month (lib/stats.mjs usual: the median
+// of up to six whole months before, a month logged from late left out). Each
+// bar is the usual month; its fill what's spent; while the month runs, a mark
+// where usual is by today (rent paid on the 1st puts it early), and the words
+// say whether that's ahead. The head says what usual is made of: one month is
+// called last month, never an average.
+function usualCard(p, now) {
+  const ym = p.from.slice(0, 7);
+  const u = usual(B(), ym, now);
+  if (!u) return null;
+  const run = now.startsWith(ym);
+  const spent = new Map(byCat(B(), 'out', p.from, run ? now : p.to).map(c => [c.cat, c.amt]));
+  const all = [...spent.values()].reduce((n, v) => n + v, 0);
+  const cats = [...new Set([...spent.keys(), ...[...u.cats].filter(([, x]) => x.amt).map(([c]) => c)])]
+    .map(cat => ({ cat, amt: spent.get(cat) || 0, u: u.cats.get(cat) || { amt: 0, soFar: 0 } }))
+    .map(x => ({ ...x, v: againstUsual(x.amt, x.u, run) }))
+    .sort((a, b) => (a.v.say === 'none') - (b.v.say === 'none') || b.v.diff - a.v.diff || b.amt - a.amt);
+  // (Short, so they fit beside the amounts at 320; the bar's mark says "by now".)
+  const word = v =>
+    ({
+      none: W('平常沒有', 'Not usual'),
+      over: W('超過平常一整月', 'Past usual'),
+      near: W('快到平常一整月', 'Almost at usual'),
+      more: W(`比平常多 ${plain(v.diff)}`, `Over by ${plain(v.diff)}`),
+      less: W(`比平常少 ${plain(-v.diff)}`, `Under by ${plain(-v.diff)}`),
+      same: W('跟平常差不多', 'About usual')
+    })[v.say];
+  const row = (look, name, amt, x, onclick) => {
+    const v = { ...againstUsual(amt, x, run), u: x };
+    const tone = v.say === 'over' ? ' over' : v.say === 'more' || v.say === 'near' ? ' ahead' : '';
+    return h(onclick ? 'button' : 'div', { class: `q-ritem${onclick ? ' chevron' : ''} mn-row mn-budget mn-usual`, ...(onclick ? { type: 'button', onclick } : {}) }, [
+      look ? tile(glyph(look.icon), look.color) : tile(glyph('target'), '#8e8e93'),
+      h('span', { class: 'q-ritem-text' }, [
+        h('span', { class: 'q-ritem-title', text: name }),
+        h('span', { class: 'mn-usual-bar' }, [h('span', { class: `mn-share${tone}` }, [h('i', { style: `width:${Math.min(100, v.fill * 100)}%` })]), v.mark != null && v.mark > 0 && v.mark < 1 ? h('i', { class: 'mn-usual-mark', style: `left:${(v.mark * 100).toFixed(1)}%` }) : null]),
+        h('small', { text: word(v) })
+      ]),
+      h('span', { class: 'mn-catval' }, [h('b', { class: 'num', text: money(amt) }), h('small', { class: 'num', text: x.amt ? W(`平常 ${plain(x.amt)}`, `usual ${plain(x.amt)}`) : W('平常 0', 'usual 0') })])
+    ]);
+  };
+  const n = u.months.length;
+  const note = n === 1 ? W('平常＝上個月', 'last month') : n === 2 ? W('平常＝前 2 個月平均', '2-month average') : W(`平常＝前 ${n} 個月的中位數`, `median of ${n} months`);
+  return section(
+    W('跟平常比', 'Vs usual'),
+    h('div', { class: 'q-rowcard' }, [
+      row(null, W('全部支出', 'All spending'), all, { amt: u.amt, soFar: u.soFar }, null),
+      ...cats.map(x => row(catOf(x.cat), catName(catOf(x.cat), lang), x.amt, x.u, () => openCat('out', x.cat, '', p)))
+    ]),
+    note
+  );
 }
 
 // ---- Budgets ----------------------------------------------------------------------
