@@ -84,6 +84,29 @@ const WEEK = Object.values(COMMON).reduce((n, x) => n + x.week, 0);
 const amtNear = (a, amt, spread) => (a > 0 && amt > 0 ? 0.01 + 0.99 * Math.exp(-(Math.log(a / amt) ** 2) / (2 * spread * spread)) : 1);
 // One of the person's own: an amount this near theirs (the same, 1; double, about a tenth).
 const OWN_SPREAD = 0.3;
+// One of the person's own with the same note: worth this many more (half alike, half as many).
+const WORDS = 100;
+
+// The words of a note, to set against the person's own notes: each Latin
+// word or number, and each pair of Chinese characters side by side (a lone
+// character alone): 阿姨便當 and 雞腿便當 share 便當, 全家 and 全家便利商店 share 全家.
+export function wordsIn(text = '') {
+  const s = String(text || '').toLowerCase();
+  const out = new Set(s.match(/[a-z0-9]{2,}/g) || []);
+  for (const run of s.match(/[\u3400-\u9fff]+/g) || []) {
+    if (run.length === 1) out.add(run);
+    for (let i = 0; i + 1 < run.length; i++) out.add(run.slice(i, i + 2));
+  }
+  return out;
+}
+// How alike two notes' words are: 1 the same, 0 nothing shared.
+export function wordsAlike(a, b) {
+  if (!a.size || !b.size) return 0;
+  let both = 0;
+  for (const w of a) if (b.has(w)) both++;
+  return both / (a.size + b.size - both);
+}
+const noteOf = e => `${e.note || ''} ${e.inv?.seller || ''}`;
 
 // What an entry is, for counting habits: its kind, category and sub.
 const what = e => `${e.k}|${e.cat}|${e.sub || ''}`;
@@ -172,7 +195,7 @@ function nightShare(timed, day) {
 // it usually comes twice, and what usually follows the last one counts more.
 // With little history, what most people log at the hour comes in too, worth
 // about one entry (`PRIOR`), so a first week isn't all one category.
-export function cluesFor(books, { day, at = null, pl = '', amt = 0 }) {
+export function cluesFor(books, { day, at = null, pl = '', amt = 0, words = '' }) {
   const from = addDays(day, -DAYS);
   const list = live(books.entries).filter(e => (e.k === 'out' || e.k === 'in') && e.cat && e.d >= from && e.d <= day && !e.auto && !String(e.id).startsWith('r-'));
   // (Logged together with another of its day: its hour says little.)
@@ -225,7 +248,13 @@ export function cluesFor(books, { day, at = null, pl = '', amt = 0 }) {
   };
   // (An amount typed: the clues of about that amount count most.)
   const byAmt = e => (amt > 0 ? amtNear(amt, e.amt, OWN_SPREAD) : 1);
-  const clues = list.map(e => ({ e, w: end(e) * near(hourIs(e), want) * byAmt(e) }));
+  // (A note typed: the person's own entries with words like it count far
+  // more, one with other words less: their own 全家 is their own habit.)
+  const said = wordsIn(words);
+  const alike = new Map();
+  if (said.size) for (const e of list) if (noteOf(e).trim()) alike.set(e.id, wordsAlike(said, wordsIn(noteOf(e))));
+  const byWords = e => (!alike.has(e.id) ? 1 : alike.get(e.id) > 0 ? 1 + WORDS * alike.get(e.id) : 0.4);
+  const clues = list.map(e => ({ e, w: end(e) * near(hourIs(e), want) * byAmt(e) * byWords(e), alike: alike.get(e.id) || 0 }));
   // What most people log: at this hour, on this kind of day, for this amount,
   // worth less the more the person has of their own.
   const fade = PRIOR / (1 + list.length / 8);
@@ -323,10 +352,22 @@ export function guessNew(clues, { at = null, lastCat = {}, shown = () => true, f
   return { k, cat, sub, a: p?.a || '', via: p?.via || '' };
 }
 
+// A note typed (`words`) in a kind already set: what it is now. The person's
+// own entries with notes like it decide (the clues were made with the words);
+// with none of theirs alike, what the words say of a store or a brand
+// (`said`, lib/cats.mjs subFromWords: 星巴克 is 飲料) comes first; else the
+// clues as they are. → { cat, sub, own } | said | null (own: from the person's own notes).
+export function guessTyped(clues, { k, said = null }) {
+  const own = clues.filter(x => x.alike >= 0.5 && x.e.k === k).length >= (said ? 2 : 1);
+  if (!own && said) return said;
+  const g = guessWhat(clues, { k });
+  return g && { cat: g.cat, sub: g.sub, own };
+}
+
 // What was guessed for an entry when it was opened, kept on it (`g`) to see how
 // often the guesses are right: "cat|sub|a|via|amt|model". `MODEL` goes up when
 // the way of guessing changes, so the count is of the guesses made now.
-export const MODEL = '3';
+export const MODEL = '4';
 export const guessStamp = ({ cat = '', sub = '', a = '', via = '', amt = 0 }) => `${cat}|${sub}|${a}|${via}|${amt || 0}|${MODEL}`;
 // How the last `n` guessed entries went: { of, what, pay, amt } (each how many were right).
 export function guessScore(books, n = 50) {

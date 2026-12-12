@@ -10,7 +10,7 @@ import { adjSpends, put, drop, live, usualFor, replayReloads, touches, alsoOf, f
 import { catsFor, shownCat, catOf, catName, glyph, lookOf, subsOf, subOf, guessSub, subFromWords, defaultsOf, saveCat, guessCats } from '../lib/cats.mjs';
 import { state, W, en, lang, money, plain, dayLabel, today, saved, acct, acctName, card, allAccounts, openAccounts, cardsOf, payLabel, kindName } from '../shell.mjs';
 import { payPic, whatTile, acctTile } from './pics.mjs';
-import { cluesFor, guessWhat, guessNew, guessSubIn, guessPay, guessAmts, guessMove, movePair, guessStamp, cellOf } from '../lib/guess.mjs';
+import { cluesFor, guessTyped, guessWhat, guessNew, guessSubIn, guessPay, guessAmts, guessMove, movePair, guessStamp, cellOf } from '../lib/guess.mjs';
 import { snap, openReceipt, receiptLabel, mergeInto } from './photo.mjs';
 import { openSay } from './say.mjs';
 import { pickCat } from './recat.mjs';
@@ -142,7 +142,9 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   // with it (a NT$25 at 08:00 is the bus, a NT$60 breakfast), unless the
   // person has picked them.
   const fresh = !was && day === today();
-  const ctx = { day: was?.d || day, at: fresh ? Date.now() : null, pl: '', amt: was ? 0 : Number(amt) || 0 };
+  // (words: the note and the store, set against the person's own notes.)
+  const noteWords = () => `${f.note} ${inv?.seller || ''}`.trim();
+  const ctx = { day: was?.d || day, at: fresh ? Date.now() : null, pl: '', amt: was ? 0 : Number(amt) || 0, words: was ? '' : `${note || ''} ${inv?.seller || ''}`.trim() };
   let clues = cluesFor(b, ctx);
   // (Blank: the + alone, nothing handed in, so all of it is the guess's.)
   const blank = !was && !cat && !amt && !inv && !note && !from;
@@ -231,11 +233,13 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
       () => {
         if (chose || !s.el.isConnected) return;
         const typed = Number(f.amt) || 0;
-        if (typed !== ctx.amt) (ctx.amt = typed), (clues = cluesFor(b, ctx)), (usualKey = '');
-        const said = f.k === 'out' ? subFromWords(words()) : '';
+        if (typed !== ctx.amt || noteWords() !== ctx.words) (ctx.amt = typed), (ctx.words = noteWords()), (clues = cluesFor(b, ctx)), (usualKey = '');
+        const hit = f.k === 'out' ? subFromWords(words()) : '';
+        const said = hit && shown(f.k, subOf(hit)?.parent) ? { cat: subOf(hit).parent, sub: hit } : null;
+        const t = guessTyped(clues, { k: f.k, said });
         const was0 = `${f.cat}|${f.sub}|${f.a}|${f.via}`;
         const amt0 = f.amt;
-        if (said && shown('out', subOf(said)?.parent)) (f.cat = subOf(said).parent), (f.sub = said);
+        if (t && (t === said || t.own) && shown(f.k, t.cat)) (f.cat = t.cat), (f.sub = subsOf(t.cat).some(x => x.id === t.sub) ? t.sub : guess());
         else (f.cat = catFor(f.k)), (f.sub = guess());
         guessPayFor();
         applyDefaults({ pay: !payPicked && !from && !pay });
