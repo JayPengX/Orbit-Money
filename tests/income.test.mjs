@@ -5,6 +5,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../public/lib/books.mjs';
+import * as U from '../public/lib/upgrade.mjs';
 import * as C from '../public/lib/cats.mjs';
 import { recatDue } from '../public/views/recat.mjs';
 
@@ -51,7 +52,7 @@ test('the income set: every category says what goes in it, 獎金 is under 薪�
 
 test('what was logged moves by its words, once; the person\'s own 打工 is ours now; the sheet shows again', () => {
   const b = books();
-  assert.ok(C.redoCats(b, NOW) > 0);
+  assert.ok(U.redoCats(b, NOW) > 0);
   const at = id => `${b.entries[id].cat}|${b.entries[id].sub}`;
   assert.equal(at('bon'), 'salary|salary:bonus');
   assert.equal(at('ye'), 'salary|salary:bonus');
@@ -81,15 +82,15 @@ test('what was logged moves by its words, once; the person\'s own 打工 is ours
   assert.equal(b.opt.in16, 1);
   // Once: after it, a pick of the person's stands.
   B.put(b, 'entries', { ...b.entries.ye, sub: '' }, NOW + 1);
-  assert.equal(C.redoCats(b, NOW + 2), 0);
+  assert.equal(U.redoCats(b, NOW + 2), 0);
   assert.equal(b.entries.ye.sub, '');
 });
 
 test('a 獎金 from a phone still on the old set moves when it turns up; a phone that saw it, saw it', () => {
   const b = books();
-  C.redoCats(b, NOW);
+  U.redoCats(b, NOW);
   B.put(b, 'entries', { id: 'late', d: '2026-11-20', k: 'in', amt: 3000, cat: 'bonus', sub: '', a: 'cash' }, NOW + 1);
-  C.redoCats(b, NOW + 2);
+  U.redoCats(b, NOW + 2);
   assert.equal(b.entries.late.sub, 'salary:bonus');
   // Seen on the first update only, on the other phone: this round still shows.
   const other = books();

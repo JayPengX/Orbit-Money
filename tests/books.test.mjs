@@ -2,6 +2,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../public/lib/books.mjs';
+import * as U from '../public/lib/upgrade.mjs';
 
 const T = Date.UTC(2026, 9, 27);
 function sample() {
@@ -316,7 +317,7 @@ test('older books brought up: 退款 income becomes money back for its likeliest
   B.put(b, 'entries', { id: 'old2', d: '2026-10-09', k: 'in', amt: 99999, cat: 'refund', a: 'cash' }, T);
   B.put(b, 'entries', { id: 'rl', d: '2026-10-09', k: 'adj', amt: 500, cat: '', a: 'cash', auto: 'reload', for: 'e1' }, T);
   const bal0 = B.balances(b);
-  assert.equal(B.upgradeBooks(b, T + 1), 3);
+  assert.equal(U.upgradeBooks(b, T + 1), 3);
   // (500 back: only e2's 3,000 is big enough before it.)
   assert.equal(b.entries.old1.k, 'back');
   assert.equal(b.entries.old1.of, 'e2');
@@ -326,7 +327,7 @@ test('older books brought up: 退款 income becomes money back for its likeliest
   const t = B.totals(b, '2026-10-01', '2026-10-31');
   assert.equal(t.in, 40000 + 500);
   assert.equal(t.cats.find(c => c.cat === 'shop').amt, 2500);
-  assert.equal(B.upgradeBooks(b, T + 2), 0);
+  assert.equal(U.upgradeBooks(b, T + 2), 0);
 });
 
 test('older books brought up: a 自動加值 already under 其他 moves to its own 自動加值 income, hand-logged ones too; others stay', () => {
@@ -336,11 +337,11 @@ test('older books brought up: a 自動加值 already under 其他 moves to its o
   B.put(b, 'entries', { id: 'a3', d: '2026-10-11', k: 'in', amt: 200, cat: 'otherin', a: 'cash', note: '撿到錢' }, T);
   B.put(b, 'entries', { id: 'a4', d: '2026-10-12', k: 'in', amt: 500, cat: 'redenv', a: 'cash', auto: 'reload' }, T);
   const bal0 = B.balances(b);
-  assert.equal(B.upgradeBooks(b, T + 1), 2);
+  assert.equal(U.upgradeBooks(b, T + 1), 2);
   assert.deepEqual(['a1', 'a2', 'a3', 'a4'].map(id => b.entries[id].cat), ['topup', 'topup', 'otherin', 'redenv']);
   assert.deepEqual(B.balances(b), bal0);
   assert.equal(B.totals(b, '2026-10-01', '2026-10-31').incCats.find(c => c.cat === 'topup')?.amt, 1000);
-  assert.equal(B.upgradeBooks(b, T + 2), 0);
+  assert.equal(U.upgradeBooks(b, T + 2), 0);
 });
 
 test('a picture of something logged by hand is that entry (same kind and amount, within a day), never added twice', () => {
@@ -578,7 +579,7 @@ test('overBy: the part paid another way is no money back', () => {
 // (11-17) An upgrade's mark set on one device survives a copy with a later
 // entry from another: the upgrade never runs twice over what changed since.
 test('merging keeps a setting only the older copy has', async () => {
-  const { upgradeCats } = await import('../public/lib/cats.mjs');
+  const { upgradeCats } = await import('../public/lib/upgrade.mjs');
   const lap = B.emptyBooks();
   lap.st = 100;
   upgradeCats(lap, T);

@@ -11,7 +11,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 
 **Real money.**
 - 10-27 Never invent entries, balances or categories the person didn't give. Jay started fresh 2026-11-01; never re-add the 天天記帳 import or commit his CSV.
-- 10-27 Every change to what entries mean works on what's already logged (old books upgraded on open, `upgradeBooks`). Removing an account never loses history.
+- 10-27 Every change to what entries mean works on what's already logged: the move goes into `lib/upgrade.mjs` (loaded only for books that need one, `needsUpgrade`), with its own mark in `books.opt`, and `BOOKS_V` goes up. 12-12 No old-books code anywhere else in the app (Jay: no back-compat left in it); never on the server either (the books are locked on the phone, `../Orbit-Core/docs/PRIVACY.md`). Once every account has opened since a move, the file can be cut down. Removing an account never loses history.
 - 10-27 退款 is never income: it comes off its spend, all or part; a friend's share of what you paid comes off too, their cash counted once handed over. A 自動加值 nobody in the books paid for (a parent's card) is 收入.
 - 10-27 Fees (ATM, 境外交易手續費) are typed from the bill, with a 1.5% tap for a credit card; never calculated on their own.
 - 10-27 LINE Points (any points or gift card) can pay part of a spend. 悠遊卡/一卡通 are 儲值卡, never 電子錢包.
@@ -49,7 +49,8 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 
 - **Tabs:** 月曆 (the month's card: with a budget, what's left a day; the picked day's week, the whole month under its handle; a day's entries) · 帳戶 (總資產, accounts by kind, 固定收支) · 統計 (numbers in `lib/stats.mjs`, tested; 篩選 switches every category and sub off and on; every row opens its entries) · 更多 (the tools as rows, 拍照記帳 first). The + adds an entry anywhere. Wide screens: `shell.mjs columns`/`flow` and `lib/columns.mjs evenCuts`; 更多's tools a grid with full rows (`evenRows`).
 - **The books** (`lib/books.mjs`, pure, tested): accounts (cash, bank, 電子票證, 電子支付, credit, other; `inTotal: false` keeps one out of 總資產), debit cards on a bank, entries (`out`, `in`, `move`, `adj` a balance fix, `back` money back for a spend; `fee`, `also` a part paid another way), budgets, repeats (`r-<id>-<day>`, one to a month, week or year: moving its day never makes a second), 到期提醒 (`renew`, `lib/renew.mjs`). Every total goes through `lines` (one function); a fix down counts as spending (category 調整餘額) when it has `spend: true` or `opt.adjSpend` is `always` (`adjSpends`). Every record has `u`; a removal is a tombstone kept 120 days; devices merge record by record, newest `u` wins. Stored on the Pass as `m1:` + gzip base64 (`orbit-money`, 1 MB).
-- **Categories** (`lib/cats.mjs`): the one set; old books move once (`books.opt.cats12`); `views/cat-edit.mjs` orders them with the kit's `reorder`.
+- **Categories** (`lib/cats.mjs`): the one set; `views/cat-edit.mjs` orders them with the kit's `reorder`.
+- **Old books** (`lib/upgrade.mjs`, tested): every move since 2026-10 (money back, top-ups, the TPASS settings, the twelve, three meals, YouBike, the fifteen, income), each once by its mark; a record with an old id from a phone on an old set moves when it turns up (`needsUpgrade` sees it). app.mjs loads it before drawing, and after a Pass copy comes in.
 - **拍照記帳** (`views/photo.mjs`): a paper 電子發票's QR codes read on the phone (`lib/receipt-qr.mjs`, ZXing WebAssembly in `vendor/zxing`, loaded only here); anything else to Orbit-Core `/money-read` (`money-read.js`, 30 a day a Pass) with the person's own categories and ways to pay. Several entries are looked over in one sheet. Never twice: `sameAs` / `matchBuys` offer 合併.
 - **The guesses** (`lib/guess.mjs`, tested): every spend and income of the last half year is a clue, weighed by recency (half-life 45 days), weekday, place (`pl`, only with 用所在位置), the hour, what usually follows; monthly things count ten times; `COMMON`/`PRIOR` fill a first week; `guessAgain` once an amount or a note is typed: the person's own entries with notes like it (`wordsIn`, `wordsAlike`) count about a hundred times more, and decide over a store's words once two or more of theirs match (`guessTyped`). Each entry keeps what was guessed (`g`), so 智慧帶入 can count hits (`MODEL`, `guessReplay`).
 - **The family's AI** (code first): 用說的記帳 (`lib/say.mjs`: plain "words amount" lines read on the phone; only the rest to `money-say`); 幫我分 (`money-sort`, views/recat.mjs: what the category update couldn't place, its picks shown before they're applied); 問我的帳 (`lib/ask.mjs`: the phone builds the tables, `money-ask` picks one or two and writes one line, every number checked: one of the tables' own, or a share, total, gap or average it worked out and the Worker did again, ai-util.js `numbersWorked`; drawn as rows, never a paragraph); 每月回顧 is no AI (`lib/month.mjs`: last month's figures, its three biggest categories, the place gone to most, the biggest buy, weekends against weekdays, and one suggestion with its own number worked out from them, `suggestOf`; Jay 12-03: the AI's tip, kept from numbers, said nothing).
@@ -60,7 +61,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 | File | What |
 | --- | --- |
 | `app.mjs`, `shell.mjs`, `index.html`, `money.css`, `look.css` | Start, session and sync, tabs and columns, the page |
-| `lib/books.mjs`, `cats.mjs`, `stats.mjs` | The books and every total; the categories; 統計's numbers |
+| `lib/books.mjs`, `cats.mjs`, `stats.mjs`, `upgrade.mjs` | The books and every total; the categories; 統計's numbers; old books brought up to date |
 | `lib/guess.mjs`, `say.mjs`, `ask.mjs`, `month.mjs`, `receipt-qr.mjs` | The guesses; 用說的記帳; 問我的帳's tables; 每月回顧; 電子發票 QR |
 | `lib/renew.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; even columns; logos and card networks |
 | `testing.mjs` | Money's switches in the kit's hidden 測試工具 (display and reads only, nothing saved): `moneyRead` (拍照記帳 cap/fail), `moneyAiCap`, `moneyBudget` (low/over), `moneyTpass`, `moneyRide`, `moneyNoticeDenied`, `moneyGeoDenied` |
@@ -78,6 +79,6 @@ node ../Orbit-Core/tools/preview.mjs money cal accts stats inv --webkit --width 
 
 | This | Also check |
 | --- | --- |
-| What an entry means | `upgradeBooks` for books already logged; every total through `lines` |
+| What an entry means | a move in `lib/upgrade.mjs` and `BOOKS_V` up, for books already logged; every total through `lines` |
 | The guessing | `scripts/backtest-guess.mjs` before and after |
 | The payload | older copies open; the merge by `u` |

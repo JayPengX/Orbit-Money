@@ -3,6 +3,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import * as B from '../public/lib/books.mjs';
+import * as U from '../public/lib/upgrade.mjs';
 import * as C from '../public/lib/cats.mjs';
 
 // The phone in Taiwan unless a test moves it.
@@ -159,7 +160,7 @@ test('old 訂閱 and 遊戲 land in 娛樂 (12-12): entries, repeats and the per
   C.saveCat(b, { id: 'fun:subs', zh: '串流', amt: 390 }, T);
   C.saveCat(b, { id: 'refund', hidden: true }, T);
   b.opt = { ...b.opt, cats12: 1 };
-  assert.ok(C.upgradeCats(b, T + 1) >= 7);
+  assert.ok(U.upgradeCats(b, T + 1) >= 7);
   // (Then the fifteen, 12-12: games and streaming are 娛樂's, the name typed for it kept.)
   assert.equal(b.entries.g.cat, 'fun');
   assert.equal(b.entries.g.sub, 'fun:games');
@@ -167,7 +168,7 @@ test('old 訂閱 and 遊戲 land in 娛樂 (12-12): entries, repeats and the per
   assert.equal(b.cats['fun:media'].zh, '串流');
   assert.equal(C.subOf('fun:media').zh, '串流');
   assert.equal(b.cats['fun:subs'].del, 1);
-  assert.equal(C.upgradeCats(b, T + 2), 0);
+  assert.equal(U.upgradeCats(b, T + 2), 0);
   C.useCats({});
 });
 
@@ -189,7 +190,7 @@ test('a project’s upkeep is 工作 › 專案費用, tools for oneself 科技 
   B.put(b, 'entries', { id: 'g', d: '2026-10-01', k: 'out', amt: 30, cat: 'digital', sub: 'digital:cloud', note: 'Google One' }, 1);
   B.put(b, 'entries', { id: 't', d: '2026-10-01', k: 'out', amt: 300, cat: 'digital', sub: 'digital:cloud', note: 'TDX' }, 1);
   b.opt = { ...b.opt, dig2: 1, cats12: 1 };
-  C.upgradeCats(b, 2);
+  U.upgradeCats(b, 2);
   assert.equal(b.entries.a.sub, 'tech:software');
   assert.equal(b.entries.g.sub, 'tech:software');
   assert.equal(b.entries.t.sub, 'work:project');
@@ -227,7 +228,7 @@ test('the twelve (Jay 2026-11-01): what was logged under the old set moves once,
   const mine = C.addCat(b, { k: 'out', parent: 'drink', zh: '咖啡豆' }, T);
   e('bean', 'drink', mine.id);
   b.opt = { ...b.opt, preset: 'student', picked: 1 };
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   C.useBooksCats(b);
   const at = id => `${b.entries[id].cat} ${b.entries[id].sub}`;
   // (宵夜 is 晚餐 now; 早餐, 午餐 and 晚餐 stay themselves.)
@@ -267,7 +268,7 @@ test('the twelve (Jay 2026-11-01): what was logged under the old set moves once,
   // One set: no preset, nothing of the old hides.
   assert.equal(b.opt.preset, undefined);
   assert.ok(C.catList('out').some(c => c.id === 'home'));
-  assert.equal(C.upgradeCats(b, T + 2), 0);
+  assert.equal(U.upgradeCats(b, T + 2), 0);
   C.useCats({});
 });
 
@@ -329,8 +330,8 @@ test('three meals again: what the twelve put under 三餐 goes back to the meal 
   C.saveCat(b, { id: 'food:meals', pay: { a: 'easy', via: '' } }, T);
   const before = JSON.parse(JSON.stringify(b));
   const sum = x => B.live(x.entries).reduce((s, e) => s + e.amt, 0);
-  assert.ok(C.needsMeals(b));
-  const r = C.splitMeals(b, old, T + 1);
+  assert.ok(U.needsMeals(b));
+  const r = U.splitMeals(b, old, T + 1);
   const sub = id => b.entries[id].sub;
   assert.deepEqual([sub('b1'), sub('l1'), sub('d1'), sub('n1')], ['food:breakfast', 'food:lunch', 'food:dinner', 'food:dinner']);
   assert.equal(b.entries.b1.g, 'food|food:breakfast|cash||0');
@@ -346,11 +347,11 @@ test('three meals again: what the twelve put under 三餐 goes back to the meal 
   C.useBooksCats(b);
   assert.deepEqual(C.defaultsOf('food', 'food:lunch').pay, { a: 'easy', via: '' });
   assert.ok(!C.subsOf('food').some(x => x.id === 'food:meals'));
-  assert.ok(!C.needsMeals(b));
+  assert.ok(!U.needsMeals(b));
   // Without the old books (no Pass): by the hour alone.
   const c = B.emptyBooks();
   B.put(c, 'entries', { id: 'y', d: '2026-10-20', k: 'out', amt: 90, cat: 'food', sub: 'food:meals', a: 'cash', t: tw('2026-10-20', 7) }, T);
-  C.splitMeals(c, null, T + 1);
+  U.splitMeals(c, null, T + 1);
   assert.equal(c.entries.y.sub, 'food:breakfast');
   C.useCats({});
 });
@@ -364,7 +365,7 @@ test('no 聚餐 (Jay 2026-11-03): what was under it goes to its meal, nothing lo
   B.put(b, 'entries', { id: 'x', d: '2026-11-01', k: 'out', amt: 500, cat: 'food', sub: 'food:out', a: 'cash', t: tw('2026-11-02', '09:00') }, T);
   B.put(b, 'cats', { id: 'food:out', pay: { a: 'card1', via: '' } }, T);
   B.put(b, 'cats', { id: 'food:lunch', pay: { a: 'cash', via: '' } }, T);
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   const e = id => b.entries[id];
   assert.deepEqual(['l', 'n', 'x'].map(id => e(id).sub), ['food:lunch', 'food:dinner', 'food:dinner']);
   assert.equal(e('l').g, 'food|food:lunch|cash||0');
@@ -374,7 +375,7 @@ test('no 聚餐 (Jay 2026-11-03): what was under it goes to its meal, nothing lo
   assert.equal(b.cats['food:lunch'].pay.a, 'cash');
   assert.equal(b.cats['food:dinner'].pay.a, 'card1');
   assert.ok(!C.subsOf('food').some(s => s.id === 'food:out'));
-  assert.equal(C.upgradeCats(b, T + 2), 0, 'once moved, nothing more to do');
+  assert.equal(U.upgradeCats(b, T + 2), 0, 'once moved, nothing more to do');
 });
 
 test('a dragged order (分類 grips) is saved as each one’s order, nothing else changed', () => {
@@ -396,8 +397,8 @@ test('abroad: a meal is told by the hour where the phone is', () => {
   process.env.TZ = 'America/Los_Angeles';
   try {
     const t = Date.parse('2026-11-06T08:00:00-08:00');
-    assert.equal(C.mealOf({ t, d: '2026-11-06' }), 'food:breakfast');
-    assert.equal(C.mealOf({ t: Date.parse('2026-11-06T19:00:00-08:00'), d: '2026-11-06' }), 'food:dinner');
+    assert.equal(U.mealOf({ t, d: '2026-11-06' }), 'food:breakfast');
+    assert.equal(U.mealOf({ t: Date.parse('2026-11-06T19:00:00-08:00'), d: '2026-11-06' }), 'food:dinner');
   } finally {
     process.env.TZ = 'Asia/Taipei';
   }
@@ -411,15 +412,15 @@ test('a copy from before an upgrade, brought up to date, never undoes a change o
   B.put(old, 'entries', { id: 'rf', d: '2026-10-22', k: 'in', amt: 70, cat: 'refund', a: 'cash' }, T);
   // One phone brought them up to date, then changed one and removed the others.
   const phone = structuredClone(old);
-  C.upgradeCats(phone, T + 5 * DAY);
-  B.upgradeBooks(phone, T + 5 * DAY);
+  U.upgradeCats(phone, T + 5 * DAY);
+  U.upgradeBooks(phone, T + 5 * DAY);
   B.put(phone, 'entries', { ...phone.entries.c1, amt: 65 }, T + 10 * DAY);
   B.drop(phone, 'entries', 'c2', T + 11 * DAY);
   B.drop(phone, 'entries', 'rf', T + 11 * DAY);
   // Another, its own copy from before, opens later: brought up to date first, then the Pass's copy read.
   const other = structuredClone(old);
-  C.upgradeCats(other, T + 20 * DAY);
-  B.upgradeBooks(other, T + 20 * DAY);
+  U.upgradeCats(other, T + 20 * DAY);
+  U.upgradeBooks(other, T + 20 * DAY);
   const merged = B.mergeBooks(other, phone, T + 20 * DAY);
   assert.equal(merged.entries.c1.amt, 65);
   assert.equal(merged.entries.c1.sub, 'food:drink');
@@ -430,8 +431,8 @@ test('a copy from before an upgrade, brought up to date, never undoes a change o
   // Two phones bring the same records up to date as the very same records.
   const a = structuredClone(old);
   const b = structuredClone(old);
-  C.upgradeCats(a, T + DAY);
-  C.upgradeCats(b, T + 9 * DAY);
+  U.upgradeCats(a, T + DAY);
+  U.upgradeCats(b, T + 9 * DAY);
   assert.deepEqual(a.entries, b.entries);
   C.useCats({});
 });
@@ -446,7 +447,7 @@ test('YouBike on its own again (Jay 2026-11-19): a 搭車 that says YouBike move
   e('mrt', '捷運');
   e('none', '');
   B.put(b, 'recur', { id: 'r', k: 'out', amt: 10, cat: 'transport', sub: 'transport:ride', a: 'ez', note: 'U-bike', every: 'month', day: 1, from: '2026-11-01' }, T);
-  C.upgradeCats(b, T + 1);
+  U.upgradeCats(b, T + 1);
   C.useBooksCats(b);
   for (const id of ['yb', 'ub', 'wx']) assert.equal(b.entries[id].sub, 'transport:youbike', id);
   assert.equal(b.recur.r.sub, 'transport:youbike');
@@ -457,7 +458,7 @@ test('YouBike on its own again (Jay 2026-11-19): a 搭車 that says YouBike move
   assert.equal(b.opt.yb, 1);
   // Once: a later pick of 搭車 stands.
   B.put(b, 'entries', { ...b.entries.yb, sub: 'transport:ride' }, T + 5);
-  C.upgradeCats(b, T + 6);
+  U.upgradeCats(b, T + 6);
   assert.equal(b.entries.yb.sub, 'transport:ride');
   // It's offered, and the words pick it.
   assert.ok(C.subsOf('transport').some(x => x.id === 'transport:youbike'));

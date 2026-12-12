@@ -4,7 +4,8 @@
 // --old: as books stood before the fifteen (12-12), so the app moves them
 // and opens 分類更新了 (views/recat.mjs).
 import { emptyBooks, put, encodeBooks, autoReload, live } from '../public/lib/books.mjs';
-import { useCats, upgradeCats } from '../public/lib/cats.mjs';
+import { useCats } from '../public/lib/cats.mjs';
+import { upgradeAll } from '../public/lib/upgrade.mjs';
 import { addDays } from '#kit/format.mjs';
 
 // --lang en: the same books in English names (Jay 11-14: an English screenshot shows English).
@@ -85,7 +86,7 @@ if (process.argv.includes('--old')) {
   put(b, 'budgets', { id: 'b-shop', cat: 'shop', amt: 4000 }, now);
 } else {
   useCats({});
-  upgradeCats(b, now);
+  upgradeAll(b, now);
   b.opt.recat = { ...b.opt.recat, seen: now };
 }
 process.stdout.write(await encodeBooks(b));
