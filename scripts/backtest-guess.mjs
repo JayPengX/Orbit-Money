@@ -33,33 +33,33 @@ const PEOPLE = {
   // A high-school student in 新竹: breakfast shop, the bus or YouBike, lunch, a drink after school, dinner.
   student: {
     live: 0.6, night: 0.3,
-    weekday: [H(0.85, 6.6, 7.4, 'food', 'food:breakfast', [45, 55, 60, 70], 'cash'), H(0.5, 7.0, 7.4, 'transport', 'transport:ride', [15], 'ez'), H(0.7, 12.0, 12.6, 'food', 'food:lunch', [80, 95, 110], 'cash'), H(0.45, 15.5, 17.5, 'food', 'food:drink', [50, 60, 75], 'linepay'), H(0.5, 17.0, 17.6, 'transport', 'transport:ride', [15, 10], 'ez'), H(0.5, 18.0, 19.5, 'food', 'food:dinner', [90, 120, 150], 'cash'), H(0.1, 19.5, 22, 'shop', 'shop:daily', [39, 89, 129], 'linepay'), H(0.06, 20, 23, 'digital', 'digital:games', [150, 300], 'cc'), H(0.05, 16, 19, 'learn', 'learn:books', [280, 350], 'cash')],
-    weekendDay: [H(0.6, 9.5, 11, 'food', 'food:breakfast', [70, 90], 'cash'), H(0.5, 12, 13.5, 'food', 'food:lunch', [120, 160], 'cash'), H(0.5, 14, 17, 'food', 'food:drink', [55, 75], 'linepay'), H(0.3, 13, 18, 'fun', 'fun:leisure', [200, 350], 'linepay'), H(0.2, 14, 18, 'shop', 'shop:style', [390, 590], 'linepay'), H(0.3, 18, 20, 'food', 'food:out', [250, 400], 'cash'), H(0.4, 13, 19, 'transport', 'transport:ride', [15, 20], 'ez')],
+    weekday: [H(0.85, 6.6, 7.4, 'food', 'food:breakfast', [45, 55, 60, 70], 'cash'), H(0.5, 7.0, 7.4, 'transport', 'transport:ride', [15], 'ez'), H(0.7, 12.0, 12.6, 'food', 'food:lunch', [80, 95, 110], 'cash'), H(0.45, 15.5, 17.5, 'food', 'food:drink', [50, 60, 75], 'linepay'), H(0.5, 17.0, 17.6, 'transport', 'transport:ride', [15, 10], 'ez'), H(0.5, 18.0, 19.5, 'food', 'food:dinner', [90, 120, 150], 'cash'), H(0.1, 19.5, 22, 'home', 'home:daily', [39, 89, 129], 'linepay'), H(0.06, 20, 23, 'fun', 'fun:games', [150, 300], 'cc'), H(0.05, 16, 19, 'learn', 'learn:books', [280, 350], 'cash')],
+    weekendDay: [H(0.6, 9.5, 11, 'food', 'food:breakfast', [70, 90], 'cash'), H(0.5, 12, 13.5, 'food', 'food:lunch', [120, 160], 'cash'), H(0.5, 14, 17, 'food', 'food:drink', [55, 75], 'linepay'), H(0.3, 13, 18, 'fun', 'fun:leisure', [200, 350], 'linepay'), H(0.2, 14, 18, 'look', 'look:clothes', [390, 590], 'linepay'), H(0.3, 18, 20, 'food', 'food:out', [250, 400], 'cash'), H(0.4, 13, 19, 'transport', 'transport:ride', [15, 20], 'ez')],
     monthly: [[1, 9.0, 'transport', 'transport:tpass', 799, 'bank']],
     weekly: [[0, 20.0, 'allowance', '', 1500, 'cash', 'in']]
   },
   // An office worker in 台北: MRT both ways, coffee, lunch on LINE Pay, groceries on the card at the weekend.
   office: {
     live: 0.8, night: 0.2,
-    weekday: [H(0.6, 7.8, 8.4, 'food', 'food:breakfast', [65, 85], 'linepay'), H(0.9, 8.2, 8.6, 'transport', 'transport:ride', [25, 30], 'ez'), H(0.6, 9.5, 10.5, 'food', 'food:drink', [55, 65], 'linepay'), H(0.95, 12.0, 12.8, 'food', 'food:lunch', [120, 150, 180], 'linepay'), H(0.9, 18.3, 19.0, 'transport', 'transport:ride', [25, 30], 'ez'), H(0.7, 19.0, 20.5, 'food', 'food:dinner', [100, 160], 'cash'), H(0.12, 20, 23, 'shop', 'shop:daily', [199, 399], 'cc')],
-    weekendDay: [H(0.6, 10, 12, 'shop', 'shop:daily', [600, 900, 1200], 'cc'), H(0.6, 12, 14, 'food', 'food:lunch', [180, 250], 'cc'), H(0.4, 14, 20, 'fun', 'fun:leisure', [300, 600], 'cc'), H(0.4, 18, 20.5, 'food', 'food:out', [500, 800], 'cc'), H(0.3, 15, 17, 'food', 'food:drink', [60, 80], 'linepay')],
-    monthly: [[5, 10.0, 'salary', '', 52000, 'bank', 'in'], [10, 21.0, 'home', 'home:bills', 800, 'bank'], [15, 21.0, 'digital', 'digital:subs', 390, 'cc']],
+    weekday: [H(0.6, 7.8, 8.4, 'food', 'food:breakfast', [65, 85], 'linepay'), H(0.9, 8.2, 8.6, 'transport', 'transport:ride', [25, 30], 'ez'), H(0.6, 9.5, 10.5, 'food', 'food:drink', [55, 65], 'linepay'), H(0.95, 12.0, 12.8, 'food', 'food:lunch', [120, 150, 180], 'linepay'), H(0.9, 18.3, 19.0, 'transport', 'transport:ride', [25, 30], 'ez'), H(0.7, 19.0, 20.5, 'food', 'food:dinner', [100, 160], 'cash'), H(0.12, 20, 23, 'home', 'home:daily', [199, 399], 'cc')],
+    weekendDay: [H(0.6, 10, 12, 'home', 'home:daily', [600, 900, 1200], 'cc'), H(0.6, 12, 14, 'food', 'food:lunch', [180, 250], 'cc'), H(0.4, 14, 20, 'fun', 'fun:leisure', [300, 600], 'cc'), H(0.4, 18, 20.5, 'food', 'food:out', [500, 800], 'cc'), H(0.3, 15, 17, 'food', 'food:drink', [60, 80], 'linepay')],
+    monthly: [[5, 10.0, 'salary', '', 52000, 'bank', 'in'], [10, 21.0, 'home', 'home:bills', 800, 'bank'], [15, 21.0, 'fun', 'fun:media', 390, 'cc']],
     weekly: []
   },
   // A nurse on night shifts in 台中: meals at odd hours, a taxi home, the convenience store, a scooter.
   nurse: {
     live: 0.7, night: 0.1,
-    weekday: [H(0.7, 17.5, 18.5, 'food', 'food:breakfast', [70, 90], 'cash'), H(0.6, 18.5, 19.2, 'transport', 'transport:car', [100, 150], 'cash'), H(0.75, 0.5, 1.5, 'food', 'food:lunch', [100, 130], 'linepay'), H(0.6, 3, 4.5, 'food', 'food:drink', [45, 65], 'linepay'), H(0.5, 7.5, 8.5, 'food', 'food:dinner', [90, 140], 'cash'), H(0.35, 8, 9, 'shop', 'shop:daily', [89, 159, 239], 'linepay')],
-    weekendDay: [H(0.6, 11, 13, 'food', 'food:lunch', [150, 220], 'cc'), H(0.3, 14, 18, 'shop', 'shop:style', [690, 990], 'cc'), H(0.5, 18, 20, 'food', 'food:dinner', [200, 350], 'cc'), H(0.3, 10, 17, 'health', 'health:meds', [180, 260], 'cash')],
+    weekday: [H(0.7, 17.5, 18.5, 'food', 'food:breakfast', [70, 90], 'cash'), H(0.6, 18.5, 19.2, 'transport', 'transport:car', [100, 150], 'cash'), H(0.75, 0.5, 1.5, 'food', 'food:lunch', [100, 130], 'linepay'), H(0.6, 3, 4.5, 'food', 'food:drink', [45, 65], 'linepay'), H(0.5, 7.5, 8.5, 'food', 'food:dinner', [90, 140], 'cash'), H(0.35, 8, 9, 'home', 'home:daily', [89, 159, 239], 'linepay')],
+    weekendDay: [H(0.6, 11, 13, 'food', 'food:lunch', [150, 220], 'cc'), H(0.3, 14, 18, 'look', 'look:clothes', [690, 990], 'cc'), H(0.5, 18, 20, 'food', 'food:dinner', [200, 350], 'cc'), H(0.3, 10, 17, 'health', 'health:meds', [180, 260], 'cash')],
     monthly: [[25, 9.5, 'salary', '', 48000, 'bank', 'in'], [5, 20.0, 'home', 'home:rent', 9500, 'bank']],
     weekly: []
   },
   // A parent in 高雄: groceries most days, the kids' things, the car, nothing on a bus.
   parent: {
     live: 0.5, night: 0.4,
-    weekday: [H(0.5, 7.0, 7.6, 'food', 'food:breakfast', [120, 160, 200], 'cash'), H(0.7, 9.5, 11, 'shop', 'shop:daily', [180, 350, 520], 'cc'), H(0.5, 12, 13, 'food', 'food:lunch', [90, 120], 'cash'), H(0.4, 16, 17.5, 'family', 'family:kids', [150, 300, 600], 'cc'), H(0.3, 17, 18, 'transport', 'transport:car', [600, 900], 'cc'), H(0.5, 18, 19.5, 'food', 'food:dinner', [250, 400], 'cash')],
-    weekendDay: [H(0.6, 10, 12, 'shop', 'shop:daily', [1200, 1800, 2500], 'cc'), H(0.5, 12, 14, 'food', 'food:out', [800, 1200], 'cc'), H(0.4, 14, 18, 'fun', 'fun:leisure', [300, 600], 'cc'), H(0.3, 15, 17, 'family', 'family:kids', [300, 500], 'cc')],
-    monthly: [[10, 21.0, 'home', 'home:bills', 1600, 'bank'], [10, 21.1, 'home', 'home:net', 999, 'cc'], [5, 10.0, 'salary', '', 56000, 'bank', 'in']],
+    weekday: [H(0.5, 7.0, 7.6, 'food', 'food:breakfast', [120, 160, 200], 'cash'), H(0.7, 9.5, 11, 'home', 'home:daily', [180, 350, 520], 'cc'), H(0.5, 12, 13, 'food', 'food:lunch', [90, 120], 'cash'), H(0.4, 16, 17.5, 'family', 'family:kids', [150, 300, 600], 'cc'), H(0.3, 17, 18, 'transport', 'transport:car', [600, 900], 'cc'), H(0.5, 18, 19.5, 'food', 'food:dinner', [250, 400], 'cash')],
+    weekendDay: [H(0.6, 10, 12, 'home', 'home:daily', [1200, 1800, 2500], 'cc'), H(0.5, 12, 14, 'food', 'food:out', [800, 1200], 'cc'), H(0.4, 14, 18, 'fun', 'fun:leisure', [300, 600], 'cc'), H(0.3, 15, 17, 'family', 'family:kids', [300, 500], 'cc')],
+    monthly: [[10, 21.0, 'home', 'home:bills', 1600, 'bank'], [10, 21.1, 'tech', 'tech:telecom', 999, 'cc'], [5, 10.0, 'salary', '', 56000, 'bank', 'in']],
     weekly: []
   },
   // The student's habits, written down mostly at night or the next morning.

@@ -17,7 +17,7 @@ test('plain lines read on the phone, meals by their words', () => {
     ['2026-11-10', '咖啡', 50, 'food:drink']
   ], 'a drink stays a drink after a meal');
   assert.deepEqual(read('昨天 全聯 356、星巴克 150').map(r => r[0]), ['2026-11-09', '2026-11-09']);
-  assert.deepEqual(read('前天 ｕｂｅｒ ２３０元'), [['2026-11-08', 'uber', 230, 'transport:ride']], 'full-width read as narrow');
+  assert.deepEqual(read('前天 ｕｂｅｒ ２３０元'), [['2026-11-08', 'uber', 230, 'transport:taxi']], 'full-width read as narrow');
 });
 
 test('a meal that doesn’t say which is asked by the phone, not the AI', () => {

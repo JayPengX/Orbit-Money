@@ -27,47 +27,125 @@ export const GLYPHS = {
 };
 const icon = name => GLYPHS[name] || kitIcons[name] || kitIcons.grid;
 
-// Spending: twelve broad ones, each with two to five broad subs (Jay
-// 2026-11-01, "one set for everyone": 統計 is built on them, so a sub is a
-// meaningful bucket, never a single shop or line; the old 20 categories and
-// 61 subs, and the presets that hid some of them, went; upgradeCats moves
-// what was logged under them). The person can still add their own.
-const S = (cat, list) => list.map(([key, zh, en]) => ({ id: `${cat}:${key}`, zh, en, parent: cat }));
+// Spending (Jay 2026-12-12, the big redo): fifteen, each by what the money
+// was FOR, never by the form it took or where it was bought ("digital",
+// "shopping" and "3C" were forms: an NBA app's match pass was both 數位 and
+// 娛樂, a basketball both 購物 and 運動). Each sub has a line of what goes in
+// it (`hint`: shown under it in 分類, searched by 記一筆's 找, told to the
+// AI that reads photos and sentences), so one place is plainly right. Where
+// two could seem to fit, the line settles it: a screen at home is 影音, going
+// out is 休閒; made for a sport is 運動, everyday wear is 服飾鞋包; washing
+// and cleaning are 日用品, how you look is 美妝保養; everything on an
+// overnight trip is 旅遊; for a project or side work is 工作, for yourself 科技.
+// The person can still add, rename, hide or delete their own (and ours).
+const S = (cat, list) => list.map(([key, zh, en, hz, he]) => ({ id: `${cat}:${key}`, zh, en, hint: hz || '', hintEn: he || '', parent: cat }));
 export const OUT = [
-  { id: 'food', zh: '餐飲', en: 'Food', icon: 'food', color: '#ff8d28', subs: S('food', [['breakfast', '早餐', 'Breakfast'], ['lunch', '午餐', 'Lunch'], ['dinner', '晚餐', 'Dinner'], ['drink', '飲料點心', 'Drinks & snacks']]) },
-  // (The family's Orbit Transit: TPASS on its own, Jay 2026-10-27; YouBike
-  // on its own again, Jay 2026-11-19: priced by the half hour, not a ride.)
-  { id: 'transport', zh: '交通', en: 'Transport', icon: 'bus', color: '#0088ff', subs: S('transport', [['tpass', 'TPASS', 'TPASS'], ['ride', '搭車', 'Rides'], ['youbike', 'YouBike', 'YouBike'], ['long', '長途', 'Long trips'], ['car', '汽機車', 'Car & scooter']]) },
-  { id: 'shop', zh: '購物', en: 'Shopping', icon: 'bag', color: '#ff2d55', subs: S('shop', [['style', '服飾美妝', 'Clothes & beauty'], ['tech', '3C 家電', 'Tech'], ['daily', '日用品', 'Household']]) },
-  { id: 'home', zh: '居住', en: 'Housing', icon: 'home', color: '#6155f5', subs: S('home', [['rent', '房租房貸', 'Rent & mortgage'], ['bills', '水電瓦斯', 'Utilities'], ['net', '電信網路', 'Phone & internet'], ['fix', '管理修繕', 'Upkeep']]) },
-  { id: 'fun', zh: '娛樂', en: 'Fun', icon: 'tv', color: '#cb30e0', subs: S('fun', [['leisure', '休閒', 'Going out'], ['travel', '旅遊', 'Travel'], ['sport', '運動', 'Sport']]) },
+  { id: 'food', zh: '餐飲', en: 'Food', icon: 'food', color: '#ff8d28', subs: S('food', [
+    ['breakfast', '早餐', 'Breakfast', '早餐店、早午餐', 'Breakfast, brunch'],
+    ['lunch', '午餐', 'Lunch', '便當、自助餐、午間外送', 'Lunch boxes, buffets'],
+    ['dinner', '晚餐', 'Dinner', '晚餐、宵夜、聚餐', 'Dinner, late-night food'],
+    ['drink', '飲料', 'Drinks', '咖啡、手搖飲、瓶裝飲料、酒', 'Coffee, bubble tea, bottled drinks'],
+    ['snack', '點心零食', 'Snacks', '甜點、蛋糕、麵包、零食、冰品', 'Desserts, bakery, snacks, ice cream'],
+    ['grocery', '食材', 'Groceries', '買菜、生鮮、蔬果、肉、自己煮的', 'Fresh food, vegetables, meat to cook']
+  ]) },
+  // (TPASS on its own, Jay 2026-10-27; YouBike on its own, 11-19.)
+  { id: 'transport', zh: '交通', en: 'Transport', icon: 'bus', color: '#0088ff', subs: S('transport', [
+    ['tpass', 'TPASS', 'TPASS', 'TPASS、定期票、月票', 'TPASS, monthly passes'],
+    ['ride', '捷運公車', 'Metro & bus', '捷運、公車、輕軌、渡輪', 'Metro, bus, light rail, ferry'],
+    ['taxi', '計程車', 'Taxi', '計程車、Uber、yoxi、大車隊', 'Taxi, Uber, yoxi'],
+    ['youbike', 'YouBike', 'YouBike', 'YouBike、WeMo、GoShare', 'YouBike, shared scooters'],
+    ['long', '長途', 'Long trips', '高鐵、台鐵、客運', 'High-speed rail, trains, coaches'],
+    ['car', '汽機車', 'Car & scooter', '加油、充電、停車、ETC、保養', 'Fuel, charging, parking, tolls, servicing']
+  ]) },
+  { id: 'home', zh: '居住', en: 'Home', icon: 'home', color: '#6155f5', subs: S('home', [
+    ['rent', '房租房貸', 'Rent & mortgage', '房租、房貸、押金', 'Rent, mortgage, deposit'],
+    ['bills', '水電瓦斯', 'Utilities', '電費、水費、瓦斯費', 'Power, water, gas'],
+    ['daily', '日用品', 'Household', '衛生紙、清潔用品、洗髮精、牙膏、雨傘', 'Tissues, cleaning, toiletries, umbrellas'],
+    ['goods', '家具家電', 'Furniture & appliances', '家具、寢具、廚具、收納、冰箱、吹風機', 'Furniture, bedding, kitchenware, appliances'],
+    ['fix', '居家服務', 'Home services', '管理費、修繕、搬家、洗衣、打掃', 'Building fees, repairs, moving, laundry']
+  ]) },
+  { id: 'look', zh: '服飾美容', en: 'Clothes & beauty', icon: 'bag', color: '#ff2d55', subs: S('look', [
+    ['clothes', '服飾鞋包', 'Clothes & shoes', '衣服、鞋子、包包、飾品', 'Clothes, shoes, bags, accessories'],
+    ['beauty', '美妝保養', 'Beauty', '化妝品、保養品、香水', 'Make-up, skincare, perfume'],
+    ['hair', '美髮美容', 'Hair & salon', '剪髮、染髮、美甲、美睫、按摩', 'Haircuts, nails, lashes, massage']
+  ]) },
+  { id: 'tech', zh: '科技', en: 'Tech', icon: 'phone', color: '#5e5ce6', subs: S('tech', [
+    ['device', '3C 設備', 'Devices', '手機、電腦、平板、耳機、配件、維修', 'Phones, computers, earbuds, accessories, repairs'],
+    ['telecom', '電信網路', 'Phone & internet', '手機月租、家裡網路、預付卡', 'Phone plans, home internet'],
+    ['software', '軟體訂閱', 'Software', 'iCloud、AI 方案、App、雲端空間', 'iCloud, AI plans, apps, cloud storage']
+  ]) },
+  { id: 'fun', zh: '娛樂', en: 'Fun', icon: 'tv', color: '#cb30e0', subs: S('fun', [
+    ['media', '影音', 'Watching & music', 'Netflix、Spotify、YouTube、單場轉播、線上看', 'Streaming, match passes, music'],
+    ['games', '遊戲', 'Games', 'Steam、Switch、手遊儲值、點數卡', 'Games, in-game top-ups'],
+    ['leisure', '休閒', 'Going out', '電影院、演唱會、球賽門票、KTV、展覽、酒吧', 'Cinema, concerts, game tickets, KTV, bars'],
+    ['sport', '運動', 'Sport', '健身房、球場、球、球鞋、運動用品、報名費', 'Gym, courts, balls, sports gear, race fees'],
+    ['hobby', '嗜好', 'Hobbies', '模型、攝影、樂器、收藏、手作', 'Models, photography, instruments, collecting']
+  ]) },
+  { id: 'travel', zh: '旅遊', en: 'Travel', icon: 'plane', color: '#34c759', subs: S('travel', [
+    ['stay', '住宿', 'Stays', '飯店、民宿、Airbnb', 'Hotels, B&Bs, Airbnb'],
+    ['go', '交通', 'Getting there', '機票、旅途車票、租車', 'Flights, trip tickets, car hire'],
+    ['eat', '吃喝', 'Food', '旅途中的吃喝', 'Eating and drinking on the trip'],
+    ['play', '玩樂購物', 'Fun & shopping', '門票、行程、伴手禮、紀念品', 'Tickets, tours, souvenirs']
+  ]) },
+  { id: 'health', zh: '健康', en: 'Health', icon: 'health', color: '#ff383c', subs: S('health', [
+    ['clinic', '看診', 'Doctor', '掛號、看醫生、牙醫、住院', 'Doctor, dentist, hospital'],
+    ['meds', '藥品', 'Medicine', '藥局、成藥、處方藥', 'Pharmacy, medicine'],
+    ['care', '保健', 'Wellbeing', '保健食品、眼鏡、隱形眼鏡、健康檢查', 'Supplements, glasses, contacts, check-ups']
+  ]) },
+  { id: 'insure', zh: '保險', en: 'Insurance', icon: 'shield', color: '#64748b', subs: S('insure', [
+    ['life', '人身', 'Life & health', '壽險、醫療險、意外險', 'Life, health, accident'],
+    ['property', '產險車險', 'Car & property', '汽機車險、房屋險、旅平險', 'Car, scooter, home, travel']
+  ]) },
+  { id: 'learn', zh: '學習', en: 'Learning', icon: 'book', color: '#00c8b3', subs: S('learn', [
+    ['fees', '學費', 'Tuition', '學費、註冊費、學雜費', 'Tuition, school fees'],
+    ['class', '課程考試', 'Classes & exams', '補習、課程、線上課、考試報名、證照', 'Cram school, courses, exam fees'],
+    ['books', '書籍', 'Books', '書、電子書、雜誌、漫畫', 'Books, e-books, magazines, comics'],
+    ['supplies', '文具', 'Stationery', '文具、筆記本、影印', 'Stationery, notebooks, printing']
+  ]) },
   // (Jay 2026-10-31: what keeps a project of his running (TDX, the domain,
-  // hosting) is 專案維運 and stays under 數位; 工具訂閱 the tools for oneself.)
-  { id: 'digital', zh: '數位', en: 'Digital', icon: 'cloud', color: '#5e5ce6', subs: S('digital', [['cloud', '專案維運', 'Project upkeep'], ['ai', '工具訂閱', 'Tools'], ['subs', '影音串流', 'Media'], ['games', '遊戲', 'Games']]) },
-  { id: 'health', zh: '醫療', en: 'Health', icon: 'health', color: '#ff383c', subs: S('health', [['clinic', '看診', 'Doctor'], ['meds', '藥品', 'Medicine'], ['insure', '保險', 'Insurance']]) },
-  { id: 'learn', zh: '學習', en: 'Learning', icon: 'book', color: '#00c8b3', subs: S('learn', [['books', '書', 'Books'], ['class', '課程', 'Classes']]) },
-  { id: 'social', zh: '人情', en: 'Gifts', icon: 'gift', color: '#f59e0b', subs: S('social', [['gift', '禮物', 'Gifts'], ['redenv', '紅包', 'Red envelopes'], ['treat', '請客', 'Treating']]) },
-  { id: 'family', zh: '家人', en: 'Family', icon: 'user', color: '#ec4899', subs: S('family', [['parents', '孝親', 'Parents'], ['kids', '育兒', 'Kids'], ['pet', '寵物', 'Pets']]) },
+  // hosting); 12-12: one for everyone, 專案費用 under 工作.)
+  { id: 'work', zh: '工作', en: 'Work', icon: 'work', color: '#ac7f5e', subs: S('work', [
+    ['project', '專案費用', 'Project costs', '網域、主機、API、外包、上架費', 'Domains, hosting, APIs, contractors'],
+    ['tools', '工作用品', 'Work gear', '工作器材、辦公用品、名片', 'Work equipment, office supplies']
+  ]) },
+  { id: 'social', zh: '人情', en: 'Gifts', icon: 'gift', color: '#f59e0b', subs: S('social', [
+    ['gift', '禮物', 'Gifts', '送人的禮物、生日禮', 'Presents for others'],
+    ['redenv', '紅包禮金', 'Red envelopes', '紅包、禮金、白包', 'Red envelopes, wedding gifts'],
+    ['treat', '請客', 'Treating', '請朋友吃喝', 'Paying for others'],
+    ['donate', '捐款', 'Donations', '捐款、募資贊助', 'Donations, crowdfunding']
+  ]) },
+  { id: 'family', zh: '家人', en: 'Family', icon: 'user', color: '#ec4899', subs: S('family', [
+    ['parents', '孝親', 'Parents', '給爸媽的錢、孝親費', 'Money for parents'],
+    ['kids', '育兒', 'Kids', '尿布、奶粉、小孩用品、托育', 'Nappies, formula, childcare'],
+    ['pet', '寵物', 'Pets', '飼料、寵物用品、動物醫院', 'Pet food, supplies, vet']
+  ]) },
   // (手續費: an entry's own fee is counted here, books.mjs FEE.)
-  { id: 'tax', zh: '稅費', en: 'Tax & fees', icon: 'bank', color: '#78716c', subs: S('tax', [['fee', '手續費', 'Fees'], ['tax', '稅金', 'Taxes'], ['fine', '罰單', 'Fines']]) },
+  { id: 'tax', zh: '稅費', en: 'Tax & fees', icon: 'bank', color: '#78716c', subs: S('tax', [
+    ['fee', '手續費', 'Fees', '轉帳、提款、刷卡手續費、年費', 'Transfer, ATM, card fees'],
+    ['tax', '稅金規費', 'Taxes', '所得稅、牌照稅、規費', 'Income tax, licence tax, government fees'],
+    ['fine', '罰單', 'Fines', '交通罰單、罰款', 'Traffic tickets, fines'],
+    ['interest', '利息', 'Interest', '卡費循環利息、貸款利息', 'Card and loan interest']
+  ]) },
   { id: 'other', zh: '其他', en: 'Other', icon: 'grid', color: '#8e8e93', subs: [] }
 ];
 // Income.
 export const IN = [
   { id: 'salary', zh: '薪水', en: 'Salary', icon: 'wallet', color: '#16a34a', subs: [] },
   { id: 'bonus', zh: '獎金', en: 'Bonus', icon: 'spark', color: '#eab308', subs: [] },
-  { id: 'side', zh: '兼職', en: 'Side work', icon: 'work', color: '#2563eb', subs: [] },
+  { id: 'side', zh: '兼職接案', en: 'Side work', icon: 'work', color: '#2563eb', subs: [] },
   { id: 'invest', zh: '投資', en: 'Investing', icon: 'chart', color: '#0d9488', subs: S('invest', [['dividend', '股利', 'Dividends'], ['interest', '利息', 'Interest'], ['gain', '買賣', 'Gains']]) },
   { id: 'allowance', zh: '零用錢', en: 'Allowance', icon: 'coin', color: '#65a30d', subs: [] },
   { id: 'redenv', zh: '紅包', en: 'Red envelope', icon: 'gift', color: '#dc2626', subs: [] },
   { id: 'prize', zh: '中獎', en: 'Prize', icon: 'trophy', color: '#f59e0b', subs: [] },
   // (No 退款: money back comes off what it was for, Jay 2026-10-27.)
   { id: 'cashback', zh: '回饋', en: 'Cashback', icon: 'star', color: '#0891b2', subs: S('cashback', [['points', '點數', 'Points'], ['cash', '現金回饋', 'Cash back']]) },
+  { id: 'grant', zh: '補助', en: 'Grants', icon: 'shield', color: '#7c3aed', subs: [], hint: '政府補助、獎學金、退稅、普發現金', hintEn: 'Subsidies, scholarships, tax refunds' },
+  { id: 'resell', zh: '二手轉賣', en: 'Sold', icon: 'swap', color: '#ea580c', subs: [], hint: '二手拍賣、轉賣', hintEn: 'Selling used things' },
   // A card's 自動加值 paid by nobody in the books (a parent's card): its own, not 其他 (Jay 2026-10-29).
   { id: 'topup', zh: '自動加值', en: 'Auto top-up', icon: 'swap', color: '#0ea5e9', subs: [] },
   { id: 'otherin', zh: '其他', en: 'Other', icon: 'grid', color: '#8e8e93', subs: [] }
 ];
-const BUILT = new Map([...OUT, ...IN].flatMap(c => [[c.id, { ...c, k: IN.includes(c) ? 'in' : 'out', parent: '' }], ...c.subs.map(x => [x.id, { ...x, k: IN.includes(c) ? 'in' : 'out' }])]));
+const BUILT = new Map([...OUT, ...IN].flatMap(c => [[c.id, { ...c, k: IN.includes(c) ? 'in' : 'out', parent: '', mine: false }], ...c.subs.map(x => [x.id, { ...x, k: IN.includes(c) ? 'in' : 'out', mine: false }])]));
 export const MOVE = { id: 'move', zh: '轉帳', en: 'Transfer', icon: 'exchange', color: '#8e8e93' };
 export const ADJ = { id: 'adj', zh: '調整餘額', en: 'Balance fix', icon: 'pencil', color: '#8e8e93' };
 
@@ -76,12 +154,17 @@ export const ADJ = { id: 'adj', zh: '調整餘額', en: 'Balance fix', icon: 'pe
 // moves it; a new id adds one (a sub when it has a parent). app.mjs hands
 // them in before anything is drawn.
 let table = BUILT;
+// Each carries `mine` (the person made it: 自訂) or not (ours: 預設), and a
+// default renamed keeps its own name as `orig` (Jay 2026-12-12: which is whose
+// must always be plain). `gone`: a default the person deleted (off every list;
+// 分類 offers them back).
 export function useCats(cats) {
   table = new Map(BUILT);
   for (const r of Object.values(cats || {})) {
     if (!r || r.del) continue;
     const base = BUILT.get(r.id);
-    table.set(r.id, { ...(base || { icon: 'grid', color: '#8e8e93' }), ...r, zh: r.zh || base?.zh || '', en: r.zh || base?.en || '' });
+    const renamed = Boolean(base && r.zh && r.zh !== base.zh && r.zh !== base.en);
+    table.set(r.id, { ...(base || { icon: 'grid', color: '#8e8e93' }), ...r, mine: !base, zh: r.zh || base?.zh || '', en: r.zh || base?.en || '', orig: renamed ? { zh: base.zh, en: base.en } : null });
   }
 }
 export const useBooksCats = books => useCats(books.cats);
@@ -95,10 +178,39 @@ export function shownCat(kind, id) {
 const ordered = list => list.map((c, i) => ({ c, i })).sort((x, y) => (x.c.order ?? x.i) - (y.c.order ?? y.i)).map(x => x.c);
 // A kind's categories (hidden ones too with `all`), each with its subs.
 export function catList(kind, { all = false } = {}) {
-  const tops = ordered([...table.values()].filter(c => c.k === kind && !c.parent && (all || !c.hidden)));
+  const tops = ordered([...table.values()].filter(c => c.k === kind && !c.parent && !c.gone && (all || !c.hidden)));
   return tops.map(c => ({ ...c, subs: subsOf(c.id, { all }) }));
 }
-export const subsOf = (id, { all = false } = {}) => ordered([...table.values()].filter(x => x.parent === id && (all || !x.hidden)));
+export const subsOf = (id, { all = false } = {}) => ordered([...table.values()].filter(x => x.parent === id && !x.gone && (all || !x.hidden)));
+// The defaults the person deleted, to offer back.
+export const goneDefaults = () => [...table.values()].filter(c => c.gone && BUILT.has(c.id));
+export const backDefaults = (books, now = Date.now()) => goneDefaults().forEach(c => saveCat(books, { id: c.id, gone: false, hidden: false }, now));
+// What goes in one, in the app's language ('' none: the person's own).
+export const hintOf = (c, lang) => (lang === 'en' ? c?.hintEn || '' : c?.hint || '');
+
+// 找 (Jay 2026-12-12: "I often struggle to find a category fitting"): the
+// subs (and subless categories) whose name or what-goes-in-it holds the
+// words, then the ones the word rules point to. [{ cat, sub }], best first.
+export function findCats(text, kind = 'out') {
+  const q = String(text || '').trim().toLowerCase();
+  if (!q) return [];
+  const out = [];
+  const add = (cat, sub) => !out.some(x => x.cat === cat && x.sub === sub) && out.push({ cat, sub });
+  const has = s => String(s || '').toLowerCase().includes(q);
+  const words = c => [c.zh, c.en, ...(c.hint || '').split('、'), ...(c.hintEn || '').split(', ')];
+  for (const c of catList(kind)) {
+    if (has(c.zh) || has(c.en)) add(c.id, '');
+    for (const x of c.subs) if (words(x).some(has)) add(c.id, x.id);
+    if (!c.subs.length && words(c).some(has)) add(c.id, '');
+  }
+  if (kind === 'out') {
+    const sub = subFromWords(text);
+    if (sub) add(table.get(sub).parent, sub);
+    const cat = guessCat(text);
+    if (cat) add(cat, '');
+  }
+  return out.slice(0, 8);
+}
 // A category by id (a hidden one too: its history still shows it), else 其他.
 export const catOf = id => {
   // (A balance fix counted as spending: its own, 調整餘額, never one of the person's: books adjSpends.)
@@ -193,10 +305,15 @@ export function catUndo(books) {
 export const CAT_ICONS = ['food', 'cup', 'bus', 'car', 'bag', 'basket', 'home', 'bolt', 'phone', 'tv', 'health', 'book', 'gift', 'plane', 'paw', 'baby', 'user', 'shield', 'bank', 'wallet', 'coin', 'spark', 'chart', 'work', 'trophy', 'swap', 'grid'];
 export const CAT_COLORS = ['#ff8d28', '#ff383c', '#ff2d55', '#cb30e0', '#6155f5', '#0088ff', '#00c3d0', '#34c759', '#e3a008', '#ac7f5e', '#64748b', '#8e8e93'];
 
-// Gone when nothing uses it (a built-in only ever hidden); false when it has history.
+// Gone when nothing uses it (a default kept as `gone`, so 分類 can offer it
+// back, Jay 2026-12-12); false when it has history.
 export function removeCat(books, id, now = Date.now()) {
   if (usesOf(books, id)) return false;
-  if (isBuiltIn(id)) saveCat(books, { id, hidden: true }, now);
+  if (isBuiltIn(id)) {
+    saveCat(books, { id, gone: true }, now);
+    useBooksCats(books);
+    for (const s of subsOf(id, { all: true })) if (!isBuiltIn(s.id)) removeCat(books, s.id, now);
+  }
   else {
     useBooksCats(books);
     for (const s of subsOf(id, { all: true })) removeCat(books, s.id, now);
@@ -213,15 +330,18 @@ export const lookOf = e => (e.k === 'move' ? MOVE : e.k === 'adj' ? ADJ : catOf(
 // invoice): '' when nothing fits, for the caller's own default.
 const GUESS = [
   ['food', /咖啡|星巴克|路易莎|cama|85度C|清心|50嵐|迷客夏|可不可|茶湯會|麻古|鮮茶|手搖|飲料|coffee|starbucks|louisa/i],
-  ['transport', /tpass|定期票|月票|u-?bike|微笑單車|捷運|高鐵|台鐵|臺鐵|鐵路|客運|公車|悠遊卡|一卡通|uber|計程車|台灣大車隊|加油|中油|台塑石化|全國加油|停車|輪胎|機車行|保養|遠通電收/i],
-  ['shop', /全聯|家樂福|大潤發|好市多|costco|愛買|美聯社|頂好|超市|寶雅|屈臣氏|康是美|小北百貨|日藥本舖|文具|文化用品/i],
-  ['health', /藥局|藥房|醫院|診所|牙醫|醫療|大樹藥|丁丁藥|保險|人壽|產險/i],
-  ['home', /中華電信|台灣大哥大|遠傳|台灣之星|亞太電信|電信|台灣電力|台電|自來水|瓦斯|天然氣|房租|租金|管理費|房貸/i],
-  ['learn', /書店|誠品|博客來|金石堂|補習/i],
-  ['digital', /cloudflare|anthropic|claude|openai|chatgpt|gemini|github|google one|icloud|netflix|spotify|youtube premium|disney\+|kkbox|app store|apple\.com\/bill|google play|steam|playstation|nintendo|xbox|epic games|網域|tdx/i],
-  ['fun', /影城|威秀|秀泰|電影|ktv|錢櫃|好樂迪|遊樂|飯店|酒店|旅館|旅行社|民宿|航空|機場|booking|agoda|airbnb|健身|運動中心/i],
-  ['family', /寵物|動物醫院|毛孩|孝親/i],
-  ['shop', /momo|蝦皮|shopee|pchome|uniqlo|zara|h&m|無印良品|百貨|新光三越|遠東|sogo|3c|燦坤|全國電子|順發|apple|小米/i],
+  ['transport', /tpass|定期票|月票|u-?bike|微笑單車|wemo|goshare|捷運|高鐵|台鐵|臺鐵|鐵路|客運|公車|悠遊卡|一卡通|uber|計程車|台灣大車隊|yoxi|加油|中油|台塑石化|全國加油|停車|輪胎|機車行|保養|遠通電收/i],
+  ['travel', /飯店|酒店|旅館|旅行社|民宿|航空|機場|booking|agoda|airbnb|機票|klook|kkday/i],
+  ['insure', /保險|保費|人壽|產險/],
+  ['health', /藥局|藥房|醫院|診所|牙醫|醫療|大樹藥|丁丁藥|眼鏡|保健/],
+  ['tech', /中華電信|台灣大哥大|遠傳|台灣之星|亞太電信|電信|寬頻|燦坤|全國電子|順發|apple store|小米|光華|icloud|google one|anthropic|claude|openai|chatgpt|gemini|notion|adobe|microsoft 365|dropbox|app store|google play|apple\.com\/bill/i],
+  ['home', /台灣電力|台電|自來水|瓦斯|天然氣|房租|租金|管理費|房貸|ikea|宜得利|特力屋|hola|全聯|家樂福|大潤發|好市多|costco|愛買|美聯社|頂好|超市|小北百貨|生活用品|洗衣/i],
+  ['look', /屈臣氏|康是美|寶雅|日藥本舖|uniqlo|zara|h&m|\bgu\b|net服飾|服飾|美妝|化妝|保養品|剪髮|髮廊|美髮|美甲|美睫/i],
+  ['learn', /書店|誠品|博客來|金石堂|補習|學費|文具|文化用品/],
+  ['work', /cloudflare|github|aws|google cloud|vercel|netlify|digitalocean|godaddy|namecheap|porkbun|網域|域名|主機|hosting|tdx/i],
+  ['fun', /netflix|spotify|youtube|disney\+|kkbox|friday|動畫瘋|league pass|steam|playstation|nintendo|xbox|epic games|mycard|影城|威秀|秀泰|電影|ktv|錢櫃|好樂迪|遊樂|演唱會|kktix|拓元|健身|運動中心|球場|迪卡儂|decathlon/i],
+  ['family', /寵物|動物醫院|毛孩|孝親/],
+  ['social', /捐款|紅包|禮金/],
   ['food', /便利商店|統一超商|7-?eleven|全家|萊爾富|ok超商|ok便利|麥當勞|肯德基|摩斯|漢堡|餐|麵|飯|食|小吃|便當|鍋|燒肉|壽司|拉麵|早午餐|吃/i]
 ];
 export function guessCat(text) {
@@ -229,37 +349,60 @@ export function guessCat(text) {
   for (const [id, re] of GUESS) if (re.test(s) && !table.get(id)?.hidden) return id;
   return '';
 }
-// (Ubike, U-bike and YouBike all.)
-const YOUBIKE = /u-?bike|微笑單車/i;
-// The finer kind too, where the words say it ('' when not, or when the person hid it).
+// (Ubike, U-bike and YouBike all; shared scooters with them.)
+const YOUBIKE = /u-?bike|微笑單車|wemo|goshare/i;
+// The finer kind too, where the words say it ('' when not, or when the person
+// hid it). (A store that sells many kinds, 蝦皮 or momo, says nothing: what the
+// money was for decides, Jay 2026-12-12.)
 const SUB_GUESS = [
-  ['food:drink', /咖啡|星巴克|路易莎|cama|coffee|starbucks|louisa|50嵐|清心|迷客夏|可不可|茶湯會|麻古|鮮茶|手搖|飲料|甜點|蛋糕|麵包/i],
+  ['food:snack', /甜點|蛋糕|麵包|零食|餅乾|冰淇淋|雪花冰|豆花|鬆餅|甜甜圈/],
+  ['food:drink', /咖啡|星巴克|路易莎|cama|coffee|starbucks|louisa|50嵐|清心|迷客夏|可不可|茶湯會|麻古|鮮茶|手搖|飲料|奶茶|啤酒/i],
+  ['food:grocery', /買菜|菜市場|傳統市場|生鮮|蔬菜|水果|豬肉|雞肉|牛肉|雞蛋|食材/],
   ['transport:tpass', /tpass|定期票|月票/i],
   ['transport:long', /高鐵|台鐵|臺鐵|客運|國光|統聯|和欣/],
-  ['transport:car', /加油|中油|台塑石化|停車|輪胎|機車行|保養|遠通電收|\betc\b/i],
+  ['transport:car', /加油|中油|台塑石化|充電(?!器)|停車|輪胎|機車行|保養|遠通電收|\betc\b/i],
   ['transport:youbike', YOUBIKE],
-  ['transport:ride', /捷運|公車|uber|計程車|大車隊|55688|yoxi/i],
-  ['shop:daily', /全聯|家樂福|大潤發|好市多|costco|愛買|美聯社|頂好|超市|寶雅|小北百貨|文具|文化用品|生活用品/i],
-  ['shop:style', /uniqlo|zara|h&m|\bgu\b|net服飾|服飾|美妝|化妝|屈臣氏|康是美|日藥本舖/i],
-  ['shop:tech', /3c|燦坤|全國電子|順發|apple store|小米|光華/i],
-  ['digital:cloud', /cloudflare|github|aws|google cloud|gcp|azure|vercel|netlify|render\.com|fly\.io|heroku|digitalocean|linode|godaddy|namecheap|gandi|porkbun|網域|域名|domain|主機|hosting|tdx|\bapi\b/i],
-  ['digital:ai', /anthropic|claude|openai|chatgpt|gemini|perplexity|midjourney|notion|adobe|microsoft 365|office 365|icloud|google one|dropbox|onedrive|雲端硬碟|app store|google play|apple\.com\/bill/i],
-  ['digital:games', /steam|playstation|nintendo|xbox|epic games|遊戲|點數卡|mycard|gash/i],
-  ['digital:subs', /netflix|spotify|youtube|disney|apple music|apple tv|kkbox|friday|catchplay|hbo|動畫瘋|愛奇藝|iqiyi/i],
-  ['fun:leisure', /ktv|錢櫃|好樂迪|影城|威秀|秀泰|電影|展覽|演唱會|kktix|拓元|年代售票/i],
-  ['fun:travel', /飯店|酒店|旅館|旅行社|民宿|航空|機場|booking|agoda|airbnb|機票/i],
-  ['fun:sport', /健身|運動中心|游泳|球場|\bgym\b/i],
-  ['home:rent', /房租|租金|房貸/],
-  ['home:fix', /管理費|修繕|水電行/],
-  ['home:bills', /台灣電力|台電|自來水|瓦斯|天然氣/],
-  ['home:net', /中華電信|台灣大哥大|遠傳|台灣之星|亞太電信|電信|寬頻/],
+  ['transport:taxi', /uber|計程車|大車隊|55688|yoxi|小黃/i],
+  ['transport:ride', /捷運|公車|輕軌|渡輪/],
+  ['travel:stay', /飯店|酒店|旅館|民宿|booking|agoda|airbnb|hotel/i],
+  ['travel:go', /航空|機場|機票|租車|airline/i],
+  ['travel:play', /旅行社|klook|kkday|伴手禮|紀念品/i],
+  ['insure:property', /車險|機車險|產險|房屋險|火險|旅平險/],
+  ['insure:life', /壽險|醫療險|意外險|人壽/],
   ['health:meds', /藥局|藥房|大樹藥|丁丁藥/],
-  ['health:clinic', /醫院|診所|牙醫/],
-  ['health:insure', /保險|保費|人壽|產險/],
-  ['learn:books', /書店|誠品|博客來|金石堂/],
-  ['learn:class', /補習|課程|學費/],
-  ['family:pet', /寵物|動物醫院|毛孩/],
-  ['family:parents', /孝親/]
+  ['health:care', /保健|維他命|益生菌|眼鏡|隱形眼鏡|健檢|健康檢查/],
+  ['health:clinic', /醫院|診所|牙醫|掛號/],
+  ['look:hair', /剪髮|染髮|燙髮|髮廊|美髮|美甲|美睫|按摩|spa/i],
+  ['look:beauty', /屈臣氏|康是美|日藥本舖|美妝|化妝|保養品|香水|面膜|乳液/],
+  ['home:goods', /ikea|宜得利|特力屋|hola|家具|寢具|床墊|廚具|收納|冰箱|洗衣機|吹風機|電鍋|吸塵器|dyson|冷氣/i],
+  ['home:daily', /全聯|家樂福|大潤發|好市多|costco|愛買|美聯社|頂好|超市|寶雅|小北百貨|生活用品|衛生紙|洗髮|牙膏|沐浴|清潔/i],
+  ['home:rent', /房租|租金|房貸|押金/],
+  ['home:fix', /管理費|修繕|水電行|搬家|洗衣|打掃/],
+  ['home:bills', /台灣電力|台電|電費|自來水|水費|瓦斯|天然氣/],
+  ['tech:telecom', /中華電信|台灣大哥大|遠傳|台灣之星|亞太電信|電信|寬頻|月租|預付卡/],
+  ['tech:software', /anthropic|claude|openai|chatgpt|gemini|perplexity|midjourney|notion|adobe|microsoft 365|office 365|icloud|google one|dropbox|onedrive|雲端硬碟|app store|google play|apple\.com\/bill/i],
+  ['tech:device', /3c|燦坤|全國電子|順發|apple store|小米|光華|手機|筆電|耳機|充電器|平板/i],
+  ['work:project', /cloudflare|github|aws|google cloud|gcp|azure|vercel|netlify|render\.com|fly\.io|heroku|digitalocean|linode|godaddy|namecheap|gandi|porkbun|網域|域名|domain|主機|hosting|tdx|\bapi\b/i],
+  ['fun:media', /netflix|spotify|youtube|disney|apple music|apple tv|kkbox|friday|catchplay|hbo|動畫瘋|愛奇藝|iqiyi|league pass|轉播|單場/i],
+  ['fun:games', /steam|playstation|nintendo|switch|xbox|epic games|遊戲|點數卡|mycard|gash|手遊儲值|遊戲儲值/i],
+  ['fun:sport', /健身|運動中心|游泳|球場|\bgym\b|迪卡儂|decathlon|籃球|羽球|網球|排球|足球|球鞋|跑鞋|路跑|馬拉松/i],
+  ['fun:leisure', /ktv|錢櫃|好樂迪|影城|威秀|秀泰|電影|展覽|演唱會|kktix|拓元|年代售票|門票|酒吧|樂園/i],
+  ['look:clothes', /uniqlo|zara|h&m|\bgu\b|net服飾|服飾|衣服|褲|外套|鞋|包包/i],
+  ['fun:hobby', /模型|樂高|lego|攝影|相機|樂器|吉他|公仔|扭蛋|手作/i],
+  ['learn:fees', /學費|註冊費|學雜費/],
+  ['learn:class', /補習|課程|線上課|考試|報名|證照|多益|toeic|ielts|托福/i],
+  ['learn:books', /書店|誠品|博客來|金石堂|電子書|漫畫|雜誌/],
+  ['learn:supplies', /文具|文化用品|筆記本|影印/],
+  ['social:donate', /捐款|捐贈|募資|贊助/],
+  ['social:redenv', /紅包|禮金|白包/],
+  ['social:gift', /禮物|生日禮/],
+  ['family:pet', /寵物|動物醫院|毛孩|飼料|貓砂/],
+  ['family:kids', /尿布|奶粉|托育|保母/],
+  ['family:parents', /孝親/],
+  ['tax:interest', /循環利息|利息/],
+  ['tax:fine', /罰單|罰款|罰鍰/],
+  ['tax:tax', /所得稅|牌照稅|燃料稅|地價稅|房屋稅|規費/],
+  ['tax:fee', /手續費|年費/]
 ];
 // A meal by the hour it's eaten (a new entry for today under 餐飲): the
 // afternoon's is 飲料點心; late at night is 晚餐 (no 宵夜 of its own: three
@@ -293,7 +436,8 @@ export function guessSub(cat, text = '', at = null) {
 // the person's stands. → how many records changed.
 // 2026-10-31: 軟體 went into 工具訂閱 (digital:ai), and storage logged under
 // 雲端網域 (now 專案維運) moves to 工具訂閱 too (once, books.opt.dig3).
-const MOVED = { 'fun:subs': 'digital:subs', 'fun:games': 'digital:games', 'digital:apps': 'digital:ai' };
+// (Not 娛樂's 遊戲 any more: it is 娛樂's own again in the fifteen, 12-12.)
+const MOVED = { 'fun:subs': 'digital:subs', 'digital:apps': 'digital:ai' };
 const STORAGE = /icloud|google one|dropbox|onedrive|雲端硬碟/i;
 export function upgradeCats(books, now = Date.now()) {
   let n = 0;
@@ -323,6 +467,7 @@ export function upgradeCats(books, now = Date.now()) {
   n += broadCats(books, now);
   n += outMeals(books, now);
   n += bikesBack(books);
+  n += redoCats(books, now);
   if (books.cats?.refund && !books.cats.refund.del) drop(books, 'cats', 'refund', now), n++;
   if (split) (books.opt ||= {}).dig2 = 1, n++;
   if (broad) (books.opt ||= {}).dig3 = 1, n++;
@@ -557,4 +702,210 @@ function bikesBack(books) {
     }
   (books.opt ||= {}).yb = 1;
   return n + 1;
+}
+
+// ---- The fifteen (2026-12-12) -----------------------------------------------------------
+// Jay: "categorizing is the backbone of the statistics": the set is by what
+// the money was for (OUT above). What was logged under a category or sub that
+// changed moves to the new one, by its words where a split needs them, in the
+// books themselves (amounts, days, notes untouched); one whose old place says
+// nothing honest (just 購物 or 數位, no sub, no words) goes to 其他 and is
+// listed as 待分類 for the person to pick. What moved is kept (books.opt.recat)
+// for the sheet on the first open (views/recat.mjs): each group with where it
+// went, each changeable. Once (books.opt.cats15): the person's own categories
+// that are now ours merge into them, a sub of theirs under a category that's
+// gone finds a new home, and every default hidden or deleted comes back. The
+// moves of records have no flag: one logged on a phone still on the old set
+// moves the same way when it turns up.
+const REDO = {
+  'shop:daily': ['home:daily', ['learn:supplies', 'food:grocery']],
+  'shop:style': ['look:clothes', ['look:hair', 'look:beauty']],
+  'shop:tech': ['tech:device', ['home:goods']],
+  'home:net': ['tech:telecom'],
+  'fun:travel': ['travel', ['travel:stay', 'travel:go', 'travel:play']],
+  'digital:cloud': ['work:project'],
+  'digital:ai': ['tech:software'],
+  'digital:subs': ['fun:media'],
+  'digital:games': ['fun:games'],
+  'health:insure': ['insure', ['insure:property', 'insure:life']],
+  'food:drink': ['food:drink', ['food:snack']],
+  'transport:ride': ['transport:ride', ['transport:taxi', 'transport:youbike']]
+};
+const OLD_NAMES = {
+  shop: ['購物', 'Shopping'], digital: ['數位', 'Digital'], 'shop:daily': ['購物 › 日用品', 'Shopping › Household'], 'shop:style': ['購物 › 服飾美妝', 'Shopping › Clothes & beauty'], 'shop:tech': ['購物 › 3C 家電', 'Shopping › Tech'],
+  'home:net': ['居住 › 電信網路', 'Housing › Phone & internet'], 'fun:travel': ['娛樂 › 旅遊', 'Fun › Travel'], 'digital:cloud': ['數位 › 專案維運', 'Digital › Project upkeep'], 'digital:ai': ['數位 › 工具訂閱', 'Digital › Tools'],
+  'digital:subs': ['數位 › 影音串流', 'Digital › Media'], 'digital:games': ['數位 › 遊戲', 'Digital › Games'], 'health:insure': ['醫療 › 保險', 'Health › Insurance'], 'food:drink': ['餐飲 › 飲料點心', 'Food › Drinks & snacks'], 'transport:ride': ['交通 › 搭車', 'Transport › Rides']
+};
+const GONE_TOPS = new Set(['shop', 'digital']);
+const split = to => (to.includes(':') ? { cat: to.split(':')[0], sub: to } : { cat: to, sub: '' });
+const ruleOf = id => SUB_GUESS.find(([x]) => x === id)?.[1];
+export const wordsOf = e => `${e.note || ''} ${e.name || ''} ${e.inv?.seller || ''} ${(e.inv?.items || []).map(x => x.name).join(' ')}`;
+
+// Where one record's cat and sub go now: null when they stay; `loose` when
+// nothing says (then 其他). `mine`: where the person's own subs went (id → to).
+// (A split that keeps its id, 飲料 or 捷運公車, splits only the first time:
+// after that the person's own pick stands.)
+export function placeNow(r, words = '', mine = {}, first = true) {
+  const cat = r.cat || '';
+  const sub = r.sub || '';
+  const same = x => x.cat === cat && x.sub === sub;
+  if (REDO[sub] && (first || !BUILT.has(sub))) {
+    const [to, alts = []] = REDO[sub];
+    const next = split(alts.find(id => ruleOf(id)?.test(words)) || to);
+    return same(next) ? null : { ...next, from: sub };
+  }
+  if (sub && mine[sub]) return same(mine[sub]) ? null : { ...mine[sub], from: sub };
+  if (mine[cat] && !sub) return same(mine[cat]) ? null : { ...mine[cat], from: cat };
+  if (!GONE_TOPS.has(cat)) return null;
+  const hit = subFromWords(words);
+  if (hit) return { ...split(hit), from: cat };
+  const top = guessCat(words);
+  if (top) return { cat: top, sub: '', from: cat };
+  return { cat: r.k === 'in' ? 'otherin' : 'other', sub: '', from: cat, loose: true };
+}
+
+// The person's own categories against ours: a name that is one of ours (its
+// name, or a word of what goes in it) is that one. → { id: { cat, sub } }.
+const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+const ALSO = { 旅行: 'travel', 出遊: 'travel', 醫療: 'health', 看病: 'health:clinic', 購物: '', 數位: '', 稅: 'tax:tax', 訂閱: 'tech:software', 串流: 'fun:media', 健身: 'fun:sport', 美容: 'look:hair', 美髮: 'look:hair', 保養: 'look:beauty', 衣服: 'look:clothes', 服飾: 'look:clothes', '3c': 'tech:device', 電話費: 'tech:telecom', 網路費: 'tech:telecom', 點心: 'food:snack', 零食: 'food:snack', 菜錢: 'food:grocery', 宵夜: 'food:dinner', 專案: 'work:project', 交際: 'social:treat', 罰款: 'tax:fine' };
+export function sameAsOurs(name, k = 'out') {
+  const n = norm(name);
+  if (!n) return null;
+  if (n in ALSO) return ALSO[n] ? split(ALSO[n]) : null;
+  for (const c of BUILT.values()) {
+    if (c.k !== k) continue;
+    const words = [c.zh, c.en, ...(c.hint || '').split('、'), ...(c.hintEn || '').split(', ')].map(norm);
+    if (norm(c.zh) === n || norm(c.en) === n) return c.parent ? { cat: c.parent, sub: c.id } : { cat: c.id, sub: '' };
+    if (c.parent && words.includes(n)) return { cat: c.parent, sub: c.id };
+  }
+  return null;
+}
+
+export function redoCats(books, now = Date.now()) {
+  let n = 0;
+  const first = !books.opt?.cats15;
+  const rec = books.opt?.recat || { at: now, groups: [], loose: [], seen: 0 };
+  const groups = new Map(rec.groups.map(g => [`${g.fromId}>${g.to}`, g]));
+  const note = (from, to, col, id, name) => {
+    const key = `${from}>${to}`;
+    const g = groups.get(key) || groups.set(key, { fromId: from, from: name || OLD_NAMES[from] || [from, from], to, e: [], r: [] }).get(key);
+    const list = g[col === 'recur' ? 'r' : 'e'];
+    if (!list.includes(id)) list.push(id);
+  };
+  // The person's own (once): mine[id] = where its entries go.
+  const mine = {};
+  const names = Object.fromEntries(Object.values(books.cats || {}).filter(r => r && !r.del && !BUILT.has(r.id)).map(r => [r.id, [`你的「${r.zh}」`, `Your “${r.zh}”`]]));
+  // (After the first time, a sub of theirs is wherever it now stands: one
+  // logged on a phone still on the old set follows it.)
+  if (!first)
+    for (const r of Object.values(books.cats || {}))
+      if (r && !r.del && !BUILT.has(r.id) && r.parent) mine[r.id] = { cat: r.parent, sub: r.id };
+  if (first)
+    for (const r of Object.values(books.cats || {})) {
+      if (!r || r.del || BUILT.has(r.id) || OLD_NAMES[r.id]) continue;
+      const k = r.k === 'in' ? 'in' : 'out';
+      const same = sameAsOurs(r.zh, k);
+      if (same) {
+        // (Theirs is ours now: its entries there, its fill-in kept where ours has none.)
+        mine[r.id] = same;
+        const ours = books.cats[same.sub || same.cat];
+        if (r.pay?.a && !ours?.pay?.a) put(books, 'cats', { ...(ours && !ours.del ? ours : {}), id: same.sub || same.cat, pay: r.pay, amt: r.amt || 0, unit: r.unit || 0 }, upgradedAt(r, ours));
+        drop(books, 'cats', r.id, now);
+        n++;
+        continue;
+      }
+      if (r.parent && (GONE_TOPS.has(r.parent) || mine[r.parent])) {
+        // (A sub of theirs whose category went: the category its name fits, else one of its own.)
+        const to = mine[r.parent]?.cat || findCats(r.zh, k)[0]?.cat;
+        put(books, 'cats', to ? { ...r, parent: to } : { ...r, parent: '', icon: r.icon || 'grid', color: r.color || '#8e8e93' }, upgradedAt(r));
+        mine[r.id] = { cat: to || r.id, sub: to ? r.id : '' };
+        n++;
+      }
+    }
+  // A sub of theirs under a category of theirs that merged into ours goes under ours.
+  if (first)
+    for (const r of Object.values(books.cats || {}))
+      if (r && !r.del && r.parent && mine[r.parent] && !mine[r.id]) {
+        put(books, 'cats', { ...r, parent: mine[r.parent].cat }, upgradedAt(r));
+        mine[r.id] = { cat: mine[r.parent].cat, sub: r.id };
+        n++;
+      }
+  // Every record.
+  const loose = new Set(rec.loose);
+  for (const col of ['entries', 'recur', 'renew'])
+    for (const e of live(books[col] || {})) {
+      if (e.k === 'back' && e.of) continue;
+      const to = (e.k === 'out' || e.k === 'in' || col !== 'entries') && placeNow(e, wordsOf(e), mine, first);
+      const [gc, gs, ...gr] = typeof e.g === 'string' ? e.g.split('|') : [];
+      const gt = gc != null && placeNow({ cat: gc, sub: gs, k: e.k }, wordsOf(e), mine, first);
+      if (!to && !gt) continue;
+      const next = { ...e };
+      if (to) {
+        Object.assign(next, col === 'renew' && to.loose ? { cat: '', sub: '' } : { cat: to.cat, sub: to.sub });
+        if (col !== 'renew') {
+          if (to.loose) loose.add(e.id);
+          else {
+            note(to.from, to.sub || to.cat, col, e.id, OLD_NAMES[to.from] ? null : names[to.from] || null);
+          }
+        }
+      }
+      if (gt) next.g = [gt.loose ? '' : gt.cat, gt.loose ? '' : gt.sub, ...gr].join('|');
+      put(books, col, next, upgradedAt(e));
+      n++;
+    }
+  // Money back follows what it came off.
+  for (const e of live(books.entries))
+    if (e.k === 'back' && e.of && books.entries[e.of] && !books.entries[e.of].del) {
+      const p = books.entries[e.of];
+      if ((e.cat || '') !== (p.cat || '') || (e.sub || '') !== (p.sub || '')) put(books, 'entries', { ...e, cat: p.cat || '', sub: p.sub || '' }, upgradedAt(e)), n++;
+    }
+  if (first) {
+    // Budgets on what's gone: where most of that money went.
+    for (const x of live(books.budgets || {})) {
+      const from = GONE_TOPS.has(x.cat) ? x.cat : mine[x.cat] && !mine[x.cat].sub ? x.cat : null;
+      if (!from) continue;
+      const sums = {};
+      for (const g of groups.values()) if (g.fromId === from || g.fromId.startsWith(`${from}:`)) for (const id of g.e) sums[split(g.to).cat] = (sums[split(g.to).cat] || 0) + (Number(books.entries[id]?.amt) || 0);
+      const to = mine[from]?.cat || Object.entries(sums).sort((a, b) => b[1] - a[1])[0]?.[0];
+      const there = to && live(books.budgets).find(y => y.cat === to && y.id !== x.id);
+      if (there) put(books, 'budgets', { ...there, amt: (Number(there.amt) || 0) + (Number(x.amt) || 0) }, upgradedAt(there, x)), drop(books, 'budgets', x.id, now);
+      else if (to) put(books, 'budgets', { ...x, cat: to }, upgradedAt(x));
+      else drop(books, 'budgets', x.id, now);
+      rec.budgets = [...(rec.budgets || []), { from, to: to || '', amt: Number(x.amt) || 0 }];
+      n++;
+    }
+    // Ours: what the person set on one that changed goes where it went (a
+    // name of theirs too: they named that thing); every default back, in our order.
+    for (const r of Object.values(books.cats || {})) {
+      if (!r || r.del) continue;
+      if (OLD_NAMES[r.id] || REDO[r.id]) {
+        const to = REDO[r.id] ? REDO[r.id][0] : '';
+        const there = to && to !== r.id && books.cats[to] && !books.cats[to].del ? books.cats[to] : null;
+        if (to && to !== r.id) {
+          const carry = { ...(r.pay?.a && !there?.pay?.a ? { pay: r.pay } : {}), ...(r.zh && !there?.zh && r.zh !== BUILT.get(r.id)?.zh ? { zh: r.zh } : {}), ...((r.amt || r.unit) && !there?.amt && !there?.unit ? { amt: r.amt || 0, unit: r.unit || 0 } : {}) };
+          if (Object.keys(carry).length) put(books, 'cats', { ...(there || {}), id: to, ...carry }, upgradedAt(r, there));
+          drop(books, 'cats', r.id, now);
+          n++;
+          continue;
+        }
+        if (!REDO[r.id]) {
+          drop(books, 'cats', r.id, now);
+          n++;
+          continue;
+        }
+      }
+      if (r.hidden || r.gone || r.order != null) {
+        const { hidden, gone, order, ...rest } = r;
+        put(books, 'cats', rest, upgradedAt(r));
+        n++;
+      }
+    }
+  }
+  if (first || groups.size !== rec.groups.length || loose.size !== rec.loose.length || n) {
+    const keep = { ...rec, groups: [...groups.values()], loose: [...loose] };
+    if (first || keep.groups.length || keep.loose.length) (books.opt ||= {}).recat = keep;
+  }
+  if (first) (books.opt ||= {}).cats15 = 1;
+  if (n || first) useBooksCats(books);
+  return n + (first ? 1 : 0);
 }
