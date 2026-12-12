@@ -172,7 +172,8 @@ test('找: a word finds where it goes, by its name or what goes in it', () => {
   assert.deepEqual(top('網域'), { cat: 'work', sub: 'work:project' });
   assert.deepEqual(top('衛生紙'), { cat: 'home', sub: 'home:daily' });
   assert.deepEqual(top('旅遊'), { cat: 'travel', sub: '' });
-  assert.deepEqual(C.findCats('獎學金', 'in')[0], { cat: 'grant', sub: '' });
+  assert.deepEqual(C.findCats('獎學金', 'in')[0], { cat: 'grant', sub: 'grant:scholar' });
+  assert.deepEqual(C.findCats('年終', 'in')[0], { cat: 'salary', sub: 'salary:bonus' });
   assert.deepEqual(C.findCats(''), []);
 });
 

@@ -7,6 +7,7 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 餐飲's 早餐, 午餐, 晚餐 apart (Jay 11-01) — `public/lib/cats.mjs`: `'breakfast', '早餐'`, `'lunch', '午餐'`, `'dinner', '晚餐'`, `splitMeals`
 - The twelve categories, old books moved once — `public/lib/cats.mjs`: `broadCats`
 - The fifteen, by what the money was for, every sub saying what goes in it; old books moved on the first open, 待分類 when nothing says (Jay 12-12) — `public/lib/cats.mjs`: `redoCats`, `hintOf`
+- Income by where it came from, with subs (薪水 › 獎金, 兼職接案 › 家教…); old income moved once by its words, 分類更新了 shown again (Jay 12-12) — `public/lib/cats.mjs`: `IN`, `in16`, `ALSO_IN`
 - 分類更新了 on the first open: each group changeable as one, 待分類 to pick or 幫我分 (AI) — `public/views/recat.mjs`: `openRecat`, `money-sort`, `moveGroup`; `public/app.mjs`: `recatDue(state.books)`
 - 預設 and 自訂 on every category; defaults deletable and always offered back; a renamed default's own name (Jay 12-12) — `public/views/cat-edit.mjs`: `whose`, `backDefaults`, `origOf`
 - 找: a category by what was bought or what for — `public/views/entry.mjs`: `mn-catfind`; `public/views/recat.mjs`: `pickCat`; `public/lib/cats.mjs`: `findCats`

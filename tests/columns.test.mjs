@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { evenCuts, evenRows } from '../public/lib/columns.mjs';
+import { evenCuts, evenRows, subCols } from '../public/lib/columns.mjs';
 
 // 統計 on Jay's iPad (2026-11-11): the first column tallest whatever the cut,
 // so every cut tied on it and the first found left 預算 alone in the middle.
@@ -22,4 +22,9 @@ test('tools fill every row evenly', () => {
   assert.deepEqual(evenRows(7, 3), { tracks: 6, spans: [2, 2, 2, 3, 3, 3, 3] });
   assert.deepEqual(evenRows(8, 2), { tracks: 2, spans: Array(8).fill(1) });
   assert.deepEqual(evenRows(0, 3), { tracks: 1, spans: [] });
+});
+
+// Sub chips (2026-12-12): five were four and one alone, its names cut.
+test('sub chips: never one alone on a row', () => {
+  assert.deepEqual([1, 3, 4, 5, 6, 7, 8].map(subCols), [1, 3, 4, 3, 3, 4, 4]);
 });

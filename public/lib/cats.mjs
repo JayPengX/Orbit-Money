@@ -128,21 +128,57 @@ export const OUT = [
   ]) },
   { id: 'other', zh: '其他', en: 'Other', icon: 'grid', color: '#8e8e93', subs: [] }
 ];
-// Income.
+// Income (Jay 2026-12-12, "earning categorizing remake as well"): by where
+// the money came from, each with what goes in it. Work you're employed for is
+// 薪水 (its 獎金 one of its own now); work you take on yourself 兼職接案; money
+// from family 家人給的; what your money earns 理財; what's given for a day 紅包禮金;
+// what a government, a school or an insurer pays 補助; money back off spending
+// is never income (it comes off what it was for, 10-27).
 export const IN = [
-  { id: 'salary', zh: '薪水', en: 'Salary', icon: 'wallet', color: '#16a34a', subs: [] },
-  { id: 'bonus', zh: '獎金', en: 'Bonus', icon: 'spark', color: '#eab308', subs: [] },
-  { id: 'side', zh: '兼職接案', en: 'Side work', icon: 'work', color: '#2563eb', subs: [] },
-  { id: 'invest', zh: '投資', en: 'Investing', icon: 'chart', color: '#0d9488', subs: S('invest', [['dividend', '股利', 'Dividends'], ['interest', '利息', 'Interest'], ['gain', '買賣', 'Gains']]) },
-  { id: 'allowance', zh: '零用錢', en: 'Allowance', icon: 'coin', color: '#65a30d', subs: [] },
-  { id: 'redenv', zh: '紅包', en: 'Red envelope', icon: 'gift', color: '#dc2626', subs: [] },
-  { id: 'prize', zh: '中獎', en: 'Prize', icon: 'trophy', color: '#f59e0b', subs: [] },
-  // (No 退款: money back comes off what it was for, Jay 2026-10-27.)
-  { id: 'cashback', zh: '回饋', en: 'Cashback', icon: 'star', color: '#0891b2', subs: S('cashback', [['points', '點數', 'Points'], ['cash', '現金回饋', 'Cash back']]) },
-  { id: 'grant', zh: '補助', en: 'Grants', icon: 'shield', color: '#7c3aed', subs: [], hint: '政府補助、獎學金、退稅、普發現金', hintEn: 'Subsidies, scholarships, tax refunds' },
+  { id: 'salary', zh: '薪水', en: 'Pay', icon: 'wallet', color: '#16a34a', subs: S('salary', [
+    ['pay', '月薪', 'Salary', '每月薪水、時薪月結', 'Monthly salary, wages'],
+    ['bonus', '獎金', 'Bonuses', '年終、三節、績效、分紅', 'Year-end, festival, performance bonuses'],
+    ['extra', '加班加給', 'Overtime', '加班費、全勤、伙食費、交通補助', 'Overtime, meal and travel allowances']
+  ]) },
+  { id: 'side', zh: '兼職接案', en: 'Side work', icon: 'work', color: '#2563eb', subs: S('side', [
+    ['shift', '打工', 'Shifts', '打工、排班、時薪', 'Part-time shifts'],
+    ['gig', '接案', 'Freelance', '接案、外包、設計、翻譯', 'Freelance and contract work'],
+    ['tutor', '家教', 'Tutoring', '家教、教課', 'Tutoring, teaching'],
+    ['create', '創作', 'Creating', 'YouTube、業配、稿費、版稅、分潤', 'YouTube, sponsorships, royalties']
+  ]) },
+  { id: 'allowance', zh: '家人給的', en: 'From family', icon: 'coin', color: '#65a30d', subs: S('allowance', [
+    ['pocket', '零用錢', 'Pocket', '零用錢', 'Pocket money'],
+    ['living', '生活費', 'Living', '生活費、房租補貼', 'Living costs, rent help'],
+    ['help', '資助', 'Help', '學費資助、急用、大筆的', 'Tuition help, emergencies']
+  ]) },
+  { id: 'invest', zh: '理財', en: 'Investing', icon: 'chart', color: '#0d9488', subs: S('invest', [
+    ['dividend', '股利', 'Dividends', '股利、配息、ETF', 'Dividends, ETF payouts'],
+    ['interest', '利息', 'Interest', '存款利息、定存', 'Savings and deposit interest'],
+    ['gain', '買賣價差', 'Gains', '賣股票、基金贖回、加密貨幣', 'Selling shares, funds, crypto'],
+    ['rent', '租金', 'Rent', '出租房子、車位', 'Renting out a room, a parking space']
+  ]) },
+  { id: 'redenv', zh: '紅包禮金', en: 'Gift money', icon: 'gift', color: '#dc2626', subs: S('redenv', [
+    ['new', '過年紅包', 'New Year', '過年紅包、壓歲錢', 'Lunar New Year red envelopes'],
+    ['gift', '禮金', 'Gifts', '生日、結婚、滿月紅包', 'Birthday, wedding gift money']
+  ]) },
+  { id: 'grant', zh: '補助', en: 'Grants', icon: 'shield', color: '#7c3aed', subs: S('grant', [
+    ['gov', '政府補助', 'Subsidy', '普發現金、育兒津貼、租金補貼', 'Cash handouts, child and rent subsidies'],
+    ['scholar', '獎學金', 'Study aid', '獎學金、助學金', 'Scholarships, bursaries'],
+    ['tax', '退稅', 'Tax back', '所得稅退稅', 'Income tax refunds'],
+    ['claim', '保險理賠', 'Insurance', '理賠、保險金', 'Insurance payouts'],
+    ['pension', '年金', 'Pensions', '退休金、勞保年金、國民年金', 'Retirement pensions']
+  ]) },
+  { id: 'cashback', zh: '回饋', en: 'Cashback', icon: 'star', color: '#0891b2', subs: S('cashback', [
+    ['points', '點數', 'Points', 'LINE Points、信用卡點數', 'LINE Points, card points'],
+    ['cash', '現金回饋', 'Cash back', '刷卡現金回饋、回饋金', 'Card cash back']
+  ]) },
+  { id: 'prize', zh: '中獎', en: 'Prizes', icon: 'trophy', color: '#f59e0b', subs: S('prize', [
+    ['invoice', '發票中獎', 'Receipts', '統一發票', 'Uniform invoice lottery'],
+    ['lucky', '抽獎彩券', 'Draws', '抽獎、尾牙、樂透、刮刮樂', 'Raffles, lottery, scratch cards']
+  ]) },
   { id: 'resell', zh: '二手轉賣', en: 'Sold', icon: 'swap', color: '#ea580c', subs: [], hint: '二手拍賣、轉賣', hintEn: 'Selling used things' },
   // A card's 自動加值 paid by nobody in the books (a parent's card): its own, not 其他 (Jay 2026-10-29).
-  { id: 'topup', zh: '自動加值', en: 'Auto top-up', icon: 'swap', color: '#0ea5e9', subs: [] },
+  { id: 'topup', zh: '自動加值', en: 'Auto top-up', icon: 'swap', color: '#0ea5e9', subs: [], hint: '卡片自己加值、別人的卡付的', hintEn: 'A card topped up by someone else' },
   { id: 'otherin', zh: '其他', en: 'Other', icon: 'grid', color: '#8e8e93', subs: [] }
 ];
 const BUILT = new Map([...OUT, ...IN].flatMap(c => [[c.id, { ...c, k: IN.includes(c) ? 'in' : 'out', parent: '', mine: false }], ...c.subs.map(x => [x.id, { ...x, k: IN.includes(c) ? 'in' : 'out', mine: false }])]));
@@ -203,12 +239,10 @@ export function findCats(text, kind = 'out') {
     for (const x of c.subs) if (words(x).some(has)) add(c.id, x.id);
     if (!c.subs.length && words(c).some(has)) add(c.id, '');
   }
-  if (kind === 'out') {
-    const sub = subFromWords(text);
-    if (sub) add(table.get(sub).parent, sub);
-    const cat = guessCat(text);
-    if (cat) add(cat, '');
-  }
+  const sub = subFromWords(text, kind);
+  if (sub) add(table.get(sub).parent, sub);
+  const cat = kind === 'out' && guessCat(text);
+  if (cat) add(cat, '');
   return out.slice(0, 8);
 }
 // A category by id (a hidden one too: its history still shows it), else 其他.
@@ -402,20 +436,47 @@ const SUB_GUESS = [
   ['tax:interest', /循環利息|利息/],
   ['tax:fine', /罰單|罰款|罰鍰/],
   ['tax:tax', /所得稅|牌照稅|燃料稅|地價稅|房屋稅|規費/],
-  ['tax:fee', /手續費|年費/]
+  ['tax:fee', /手續費|年費/],
+  // Income.
+  ['salary:bonus', /年終|獎金|三節|績效|分紅|bonus/i],
+  ['salary:extra', /加班|全勤|伙食費|交通補助|職務加給/],
+  ['salary:pay', /薪水|薪資|月薪|工資|salary|payroll/i],
+  ['side:tutor', /家教/],
+  ['side:create', /youtube|業配|稿費|版稅|分潤|抖音|podcast|patreon|斗內/i],
+  ['side:gig', /接案|外包|設計費|翻譯費|freelance/i],
+  ['side:shift', /打工|排班|時薪|兼職/],
+  ['allowance:pocket', /零用錢/],
+  ['allowance:living', /生活費/],
+  ['allowance:help', /資助/],
+  ['invest:dividend', /股利|股息|配息|除息|dividend/i],
+  ['invest:interest', /利息|定存|活存|interest/i],
+  ['invest:rent', /租金|房租收入|出租|車位/],
+  ['invest:gain', /賣股|價差|贖回|加密貨幣|crypto/i],
+  ['redenv:new', /過年|壓歲|新年|春節/],
+  ['redenv:gift', /禮金|生日紅包|結婚|滿月/],
+  ['grant:scholar', /獎學金|助學金/],
+  ['grant:tax', /退稅/],
+  ['grant:claim', /理賠|保險金/],
+  ['grant:pension', /年金|退休金|勞退/],
+  ['grant:gov', /普發|補助|補貼|津貼|振興|消費券|紓困/],
+  ['cashback:cash', /現金回饋|刷卡金|回饋金|cash ?back/i],
+  ['cashback:points', /點數|points/i],
+  ['prize:invoice', /發票/],
+  ['prize:lucky', /抽獎|樂透|彩券|刮刮樂|尾牙|威力彩/]
 ];
 // A meal by the hour it's eaten (a new entry for today under 餐飲): the
 // afternoon's is 飲料點心; late at night is 晚餐 (no 宵夜 of its own: three
 // meals, Jay 2026-11-01).
 const MEAL = h => (h < 4 ? 'dinner' : h < 10.5 ? 'breakfast' : h < 14.5 ? 'lunch' : h < 17 ? 'drink' : 'dinner');
 // What the words say it is, whatever the category (a store, a brand: 星巴克 is
-// 飲料點心 from the first entry): a spend's sub id, '' when they don't say or it's hidden.
-export function subFromWords(text = '') {
+// 飲料點心 from the first entry; 年終 is 薪水 › 獎金): a sub id of the kind, '' when
+// they don't say or it's hidden.
+export function subFromWords(text = '', kind = 'out') {
   const s = String(text || '');
   if (!s.trim()) return '';
   for (const [id, re] of SUB_GUESS) {
     const x = re.test(s) && table.get(id);
-    if (x && !x.hidden && !table.get(x.parent)?.hidden) return id;
+    if (x && x.k === kind && !x.hidden && !table.get(x.parent)?.hidden) return id;
   }
   return '';
 }
@@ -729,12 +790,15 @@ const REDO = {
   'digital:games': ['fun:games'],
   'health:insure': ['insure', ['insure:property', 'insure:life']],
   'food:drink': ['food:drink', ['food:snack']],
-  'transport:ride': ['transport:ride', ['transport:taxi', 'transport:youbike']]
+  'transport:ride': ['transport:ride', ['transport:taxi', 'transport:youbike']],
+  // (Income, 12-12: 獎金 is 薪水's own now.)
+  bonus: ['salary:bonus']
 };
 const OLD_NAMES = {
   shop: ['購物', 'Shopping'], digital: ['數位', 'Digital'], 'shop:daily': ['購物 › 日用品', 'Shopping › Household'], 'shop:style': ['購物 › 服飾美妝', 'Shopping › Clothes & beauty'], 'shop:tech': ['購物 › 3C 家電', 'Shopping › Tech'],
   'home:net': ['居住 › 電信網路', 'Housing › Phone & internet'], 'fun:travel': ['娛樂 › 旅遊', 'Fun › Travel'], 'digital:cloud': ['數位 › 專案維運', 'Digital › Project upkeep'], 'digital:ai': ['數位 › 工具訂閱', 'Digital › Tools'],
-  'digital:subs': ['數位 › 影音串流', 'Digital › Media'], 'digital:games': ['數位 › 遊戲', 'Digital › Games'], 'health:insure': ['醫療 › 保險', 'Health › Insurance'], 'food:drink': ['餐飲 › 飲料點心', 'Food › Drinks & snacks'], 'transport:ride': ['交通 › 搭車', 'Transport › Rides']
+  'digital:subs': ['數位 › 影音串流', 'Digital › Media'], 'digital:games': ['數位 › 遊戲', 'Digital › Games'], 'health:insure': ['醫療 › 保險', 'Health › Insurance'], 'food:drink': ['餐飲 › 飲料點心', 'Food › Drinks & snacks'], 'transport:ride': ['交通 › 搭車', 'Transport › Rides'],
+  bonus: ['獎金', 'Bonus']
 };
 const GONE_TOPS = new Set(['shop', 'digital']);
 const split = to => (to.includes(':') ? { cat: to.split(':')[0], sub: to } : { cat: to, sub: '' });
@@ -745,17 +809,24 @@ export const wordsOf = e => `${e.note || ''} ${e.name || ''} ${e.inv?.seller || 
 // nothing says (then 其他). `mine`: where the person's own subs went (id → to).
 // (A split that keeps its id, 飲料 or 捷運公車, splits only the first time:
 // after that the person's own pick stands.)
-export function placeNow(r, words = '', mine = {}, first = true) {
+// `firstIn`: the income one's first time (books.opt.in16): an income logged
+// at a category's top gets the sub its words say (年終 under 薪水 is 獎金).
+export function placeNow(r, words = '', mine = {}, first = true, firstIn = first) {
   const cat = r.cat || '';
   const sub = r.sub || '';
   const same = x => x.cat === cat && x.sub === sub;
-  if (REDO[sub] && (first || !BUILT.has(sub))) {
-    const [to, alts = []] = REDO[sub];
+  const key = sub || cat;
+  if (REDO[key] && (first || !BUILT.has(key))) {
+    const [to, alts = []] = REDO[key];
     const next = split(alts.find(id => ruleOf(id)?.test(words)) || to);
-    return same(next) ? null : { ...next, from: sub };
+    return same(next) ? null : { ...next, from: key };
   }
   if (sub && mine[sub]) return same(mine[sub]) ? null : { ...mine[sub], from: sub };
   if (mine[cat] && !sub) return same(mine[cat]) ? null : { ...mine[cat], from: cat };
+  if (firstIn && r.k === 'in' && !sub && BUILT.get(cat)?.k === 'in') {
+    const hit = guessSub(cat, words);
+    return hit ? { cat, sub: hit, from: cat } : null;
+  }
   if (!GONE_TOPS.has(cat)) return null;
   const hit = subFromWords(words);
   if (hit) return { ...split(hit), from: cat };
@@ -767,11 +838,13 @@ export function placeNow(r, words = '', mine = {}, first = true) {
 // The person's own categories against ours: a name that is one of ours (its
 // name, or a word of what goes in it) is that one. → { id: { cat, sub } }.
 const norm = s => String(s || '').replace(/\s+/g, '').toLowerCase();
+const ALSO_IN = { 薪資: 'salary', 工資: 'salary', 年終: 'salary:bonus', 年終獎金: 'salary:bonus', 加班費: 'salary:extra', 兼職: 'side', 外包: 'side:gig', 稿費: 'side:create', 業配: 'side:create', 零用金: 'allowance:pocket', 家人: 'allowance', 投資: 'invest', 股息: 'invest:dividend', 配息: 'invest:dividend', 定存: 'invest:interest', 房租收入: 'invest:rent', 紅包: 'redenv', 壓歲錢: 'redenv:new', 補貼: 'grant:gov', 理賠: 'grant:claim', 退休金: 'grant:pension', 發票: 'prize:invoice', 彩券: 'prize:lucky', 樂透: 'prize:lucky', 點數回饋: 'cashback:points', 刷卡回饋: 'cashback:cash' };
 const ALSO = { 旅行: 'travel', 出遊: 'travel', 醫療: 'health', 看病: 'health:clinic', 購物: '', 數位: '', 稅: 'tax:tax', 訂閱: 'tech:software', 串流: 'fun:media', 健身: 'fun:sport', 美容: 'look:hair', 美髮: 'look:hair', 保養: 'look:beauty', 衣服: 'look:clothes', 服飾: 'look:clothes', '3c': 'tech:device', 電話費: 'tech:telecom', 網路費: 'tech:telecom', 點心: 'food:snack', 零食: 'food:snack', 菜錢: 'food:grocery', 宵夜: 'food:dinner', 專案: 'work:project', 交際: 'social:treat', 罰款: 'tax:fine' };
 export function sameAsOurs(name, k = 'out') {
   const n = norm(name);
   if (!n) return null;
-  if (n in ALSO) return ALSO[n] ? split(ALSO[n]) : null;
+  const also = k === 'in' ? ALSO_IN : ALSO;
+  if (n in also) return also[n] ? split(also[n]) : null;
   for (const c of BUILT.values()) {
     if (c.k !== k) continue;
     const words = [c.zh, c.en, ...(c.hint || '').split('、'), ...(c.hintEn || '').split(', ')].map(norm);
@@ -783,26 +856,29 @@ export function sameAsOurs(name, k = 'out') {
 
 export function redoCats(books, now = Date.now()) {
   let n = 0;
+  // (Spending's first time, cats15; income's, in16: each kind's own once.)
   const first = !books.opt?.cats15;
+  const firstIn = !books.opt?.in16;
+  const kindOf = r => BUILT.get(r.id)?.k || (r.id === 'bonus' || r.parent === 'bonus' || BUILT.get(r.parent)?.k === 'in' || r.k === 'in' ? 'in' : 'out');
+  const once = r => (kindOf(r) === 'in' ? firstIn : first);
   const rec = books.opt?.recat || { at: now, groups: [], loose: [], seen: 0 };
   const groups = new Map(rec.groups.map(g => [`${g.fromId}>${g.to}`, g]));
+  const builtName = id => BUILT.get(id) && [BUILT.get(id).zh, BUILT.get(id).en];
+  let inMoved = 0;
   const note = (from, to, col, id, name) => {
     const key = `${from}>${to}`;
-    const g = groups.get(key) || groups.set(key, { fromId: from, from: name || OLD_NAMES[from] || [from, from], to, e: [], r: [] }).get(key);
+    const g = groups.get(key) || groups.set(key, { fromId: from, from: name || OLD_NAMES[from] || builtName(from) || [from, from], to, e: [], r: [], at: now }).get(key);
     const list = g[col === 'recur' ? 'r' : 'e'];
     if (!list.includes(id)) list.push(id);
   };
   // The person's own (once): mine[id] = where its entries go.
-  const mine = {};
+  const mine = firstIn ? { bonus: split(REDO.bonus[0]) } : {};
   const names = Object.fromEntries(Object.values(books.cats || {}).filter(r => r && !r.del && !BUILT.has(r.id)).map(r => [r.id, [`你的「${r.zh}」`, `Your “${r.zh}”`]]));
   // (After the first time, a sub of theirs is wherever it now stands: one
   // logged on a phone still on the old set follows it.)
-  if (!first)
-    for (const r of Object.values(books.cats || {}))
-      if (r && !r.del && !BUILT.has(r.id) && r.parent) mine[r.id] = { cat: r.parent, sub: r.id };
-  if (first)
-    for (const r of Object.values(books.cats || {})) {
-      if (!r || r.del || BUILT.has(r.id) || OLD_NAMES[r.id]) continue;
+  for (const r of Object.values(books.cats || {})) if (r && !r.del && !BUILT.has(r.id) && r.parent && !once(r)) mine[r.id] = { cat: r.parent, sub: r.id };
+  for (const r of Object.values(books.cats || {})) {
+      if (!r || r.del || BUILT.has(r.id) || OLD_NAMES[r.id] || !once(r)) continue;
       const k = r.k === 'in' ? 'in' : 'out';
       const same = sameAsOurs(r.zh, k);
       if (same) {
@@ -823,9 +899,8 @@ export function redoCats(books, now = Date.now()) {
       }
     }
   // A sub of theirs under a category of theirs that merged into ours goes under ours.
-  if (first)
-    for (const r of Object.values(books.cats || {}))
-      if (r && !r.del && r.parent && mine[r.parent] && !mine[r.id]) {
+  for (const r of Object.values(books.cats || {}))
+      if (r && !r.del && r.parent && mine[r.parent] && !mine[r.id] && once(r)) {
         put(books, 'cats', { ...r, parent: mine[r.parent].cat }, upgradedAt(r));
         mine[r.id] = { cat: mine[r.parent].cat, sub: r.id };
         n++;
@@ -835,9 +910,10 @@ export function redoCats(books, now = Date.now()) {
   for (const col of ['entries', 'recur', 'renew'])
     for (const e of live(books[col] || {})) {
       if (e.k === 'back' && e.of) continue;
-      const to = (e.k === 'out' || e.k === 'in' || col !== 'entries') && placeNow(e, wordsOf(e), mine, first);
+      const to = (e.k === 'out' || e.k === 'in' || col !== 'entries') && placeNow(e, wordsOf(e), mine, first, firstIn);
       const [gc, gs, ...gr] = typeof e.g === 'string' ? e.g.split('|') : [];
-      const gt = gc != null && placeNow({ cat: gc, sub: gs, k: e.k }, wordsOf(e), mine, first);
+      const gt = gc != null && placeNow({ cat: gc, sub: gs, k: e.k }, wordsOf(e), mine, first, firstIn);
+      if (to && e.k === 'in') inMoved++;
       if (!to && !gt) continue;
       const next = { ...e };
       if (to) {
@@ -845,7 +921,7 @@ export function redoCats(books, now = Date.now()) {
         if (col !== 'renew') {
           if (to.loose) loose.add(e.id);
           else {
-            note(to.from, to.sub || to.cat, col, e.id, OLD_NAMES[to.from] ? null : names[to.from] || null);
+            note(to.from, to.sub || to.cat, col, e.id, OLD_NAMES[to.from] ? null : names[to.from] || builtName(to.from) || null);
           }
         }
       }
@@ -874,10 +950,12 @@ export function redoCats(books, now = Date.now()) {
       rec.budgets = [...(rec.budgets || []), { from, to: to || '', amt: Number(x.amt) || 0 }];
       n++;
     }
+  }
+  {
     // Ours: what the person set on one that changed goes where it went (a
     // name of theirs too: they named that thing); every default back, in our order.
     for (const r of Object.values(books.cats || {})) {
-      if (!r || r.del) continue;
+      if (!r || r.del || !once(r)) continue;
       if (OLD_NAMES[r.id] || REDO[r.id]) {
         const to = REDO[r.id] ? REDO[r.id][0] : '';
         const there = to && to !== r.id && books.cats[to] && !books.cats[to].del ? books.cats[to] : null;
@@ -901,11 +979,14 @@ export function redoCats(books, now = Date.now()) {
       }
     }
   }
-  if (first || groups.size !== rec.groups.length || loose.size !== rec.loose.length || n) {
+  if (first || firstIn || groups.size !== rec.groups.length || loose.size !== rec.loose.length || n) {
     const keep = { ...rec, groups: [...groups.values()], loose: [...loose] };
+    // (Income moved on books that saw the first update: shown again, from now.)
+    if (firstIn && inMoved && rec.seen) Object.assign(keep, { at: now, seen: 0 });
     if (first || keep.groups.length || keep.loose.length) (books.opt ||= {}).recat = keep;
   }
   if (first) (books.opt ||= {}).cats15 = 1;
-  if (n || first) useBooksCats(books);
-  return n + (first ? 1 : 0);
+  if (firstIn) (books.opt ||= {}).in16 = 1;
+  if (n || first || firstIn) useBooksCats(books);
+  return n + (first || firstIn ? 1 : 0);
 }

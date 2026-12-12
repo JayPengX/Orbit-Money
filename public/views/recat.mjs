@@ -114,9 +114,9 @@ export function openRecat(onDone = () => {}) {
   function paint() {
     useBooksCats(b);
     const r = b.opt.recat;
-    const groups = r.groups.map(g => ({ g, n: liveIds(b, g).length })).filter(x => x.n).sort((x, y) => y.n - x.n);
+    const groups = r.groups.map(g => ({ g, n: liveIds(b, g).length })).filter(x => x.n).sort((x, y) => (y.g.at || 0) - (x.g.at || 0) || y.n - x.n);
     const waiting = loose(b);
-    const parts = [h('p', { class: 'mn-recat-lead', text: W('分類換成用途來分，更好找。舊的紀錄已經自動搬好；搬得不對，點「改」就整組換。', 'Categories now go by what the money was for. Your entries have moved; if a group landed wrong, tap Change to move it all.') })];
+    const parts = [h('p', { class: 'mn-recat-lead', text: W('分類換成用途來分，收入看錢從哪來，更好找。舊的紀錄已經自動搬好；搬得不對，點「改」就整組換。', 'Categories now go by what the money was for, and income by where it came from. Your entries have moved; if a group landed wrong, tap Change to move it all.') })];
     if (groups.length)
       parts.push(
         h('section', { class: 'q-section' }, [
