@@ -211,3 +211,82 @@ export function trendOf(books, kind, from, to, unit = 'month', only = null) {
   }
   return list;
 }
+
+// ---- Against what's usual (Jay 2026-12-12: mid-month the whole of last month
+// made this one look like a drop; "compare it with the last few months on
+// category… consider the flaw of average when I only got a few month of log or
+// certain month only log from late") -----------------------------------------------
+
+// The books reach back to a day: logged from it, or within two days after (a
+// first entry on the 2nd still covers that month). A range the books start in
+// the middle of is never compared as if it were whole.
+export const loggedFrom = (books, d) => {
+  const start = firstDay(books);
+  return Boolean(start) && start <= addDays(d, 2);
+};
+
+// What a period is compared with: the period before, the same days of it while
+// this one still runs (Dec 1–12 against Nov 1–12, a week to its weekday, a
+// year to its date), so half a month never meets a whole one. null when the
+// books don't reach back to it.
+export function sameSoFar(books, p, prev, today) {
+  let to = prev.to;
+  if (p.from <= today && today < p.to) {
+    const cut = addDays(prev.from, daysIn(p.from, p.to, today) - 1);
+    if (cut < to) to = cut;
+  }
+  return loggedFrom(books, prev.from) ? { from: prev.from, to, part: to !== prev.to } : null;
+}
+
+const median = list => {
+  const s = [...list].sort((a, b) => a - b);
+  const m = s.length >> 1;
+  return !s.length ? 0 : s.length % 2 ? s[m] : Math.round((s[m - 1] + s[m]) / 2);
+};
+
+// The usual month before `ym`: up to `n` whole months before it, each logged
+// from its start (a month the books begin late in says nothing about a whole
+// one), and the middle of them (the median: one big month can't drag it; with
+// two, their average; with one, that month as it was). For each, the whole
+// month and the same days as `ym` so far (`soFar`; the whole while `ym` isn't
+// running), the total and each category's: a category a month didn't have
+// counts as 0 there, so a one-off isn't usual. null with no whole month before.
+// { months: [ym newest first], amt, soFar, cats: Map(cat → { amt, soFar }) }.
+export function usual(books, ym, today, n = 6) {
+  const list = [];
+  for (let m = shiftMonth(ym, -1); list.length < n && loggedFrom(books, `${m}-01`); m = shiftMonth(m, -1)) list.push(m);
+  if (!list.length) return null;
+  const day = today.startsWith(ym) ? Number(today.slice(8, 10)) : 0;
+  const each = list.map(m => {
+    const end = `${m}-${String(monthDays(m)).padStart(2, '0')}`;
+    const cut = day ? `${m}-${String(Math.min(day, monthDays(m))).padStart(2, '0')}` : end;
+    const whole = new Map();
+    const part = new Map();
+    for (const l of of(books, 'out', `${m}-01`, end)) {
+      whole.set(l.cat, (whole.get(l.cat) || 0) + l.amt);
+      if (l.d <= cut) part.set(l.cat, (part.get(l.cat) || 0) + l.amt);
+    }
+    return { whole, part };
+  });
+  const tot = map => [...map.values()].reduce((a, b) => a + b, 0);
+  const cats = new Map();
+  for (const cat of new Set(each.flatMap(x => [...x.whole.keys()])))
+    cats.set(cat, { amt: median(each.map(x => x.whole.get(cat) || 0)), soFar: median(each.map(x => x.part.get(cat) || 0)) });
+  return { months: list, amt: median(each.map(x => tot(x.whole))), soFar: median(each.map(x => tot(x.part))), cats };
+}
+
+// One line against its usual: how far along, and what to say. `run`: the
+// month is still running (soFar is where usual stands by today).
+// { fill (share of the usual month), mark (where usual is by today, null when
+// done), say: 'none' | 'over' | 'near' | 'more' | 'less' | 'same', diff }.
+// 'near': ahead, and most of a usual month already spent (a category bought
+// in one or two goes is ahead of nothing by the 12th; what counts is that the
+// month's worth is nearly gone).
+export function againstUsual(amt, u, run) {
+  if (!u?.amt) return { fill: 0, mark: null, say: amt > 0 ? 'none' : 'same', diff: amt };
+  const ref = run ? u.soFar : u.amt;
+  const diff = amt - ref;
+  const near = Math.max(100, ref * 0.15);
+  const say = run && amt > u.amt ? 'over' : Math.abs(diff) < near ? 'same' : diff < 0 ? 'less' : run && amt >= u.amt * 0.85 ? 'near' : 'more';
+  return { fill: amt / u.amt, mark: run ? u.soFar / u.amt : null, say, diff };
+}

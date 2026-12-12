@@ -63,3 +63,8 @@ html[data-look='native'] .mn-pbar-avg {
 html[data-look='native'] .mn-units .mn-subchip.num {
   font-variant-numeric: normal;
 }
+html[data-look='native'] .mn-pbar .mn-pbar-col i.mn-pbar-ahead,
+html[data-look='native'] .mn-pbar.on .mn-pbar-col i.mn-pbar-ahead {
+  border-color: color-mix(in srgb, var(--q-accent) 55%, transparent);
+  background: none;
+}

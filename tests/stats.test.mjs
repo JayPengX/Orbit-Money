@@ -168,3 +168,64 @@ test('統計 redraws through the app, keeping its title', async () => {
   assert.match(src, /const redraw = \(\) => hooks\.render\(\);/);
   assert.doesNotMatch(src.replace(/export function renderStats\(box\)/, ''), /renderStats\(box\)/);
 });
+
+// Jay 12-12: mid-month 統計 compared half of December with all of November
+// ("my budget drop a lot but it's the middle of the month"), and wanted each
+// category against the last few months, honest when only a few are logged or
+// one was logged from late.
+function usualBooks() {
+  C.useCats({});
+  const b = B.emptyBooks();
+  const e = (id, d, amt, cat = 'fun', sub = '') => B.put(b, 'entries', { id, d, k: 'out', amt, cat, sub, a: 'cash' }, T);
+  e('aug', '2026-08-20', 9000); // the books start on Aug 20: August is not a whole month
+  e('sep1', '2026-09-05', 1000);
+  e('sep2', '2026-09-25', 2000); // September's big trip
+  e('oct1', '2026-10-03', 300);
+  e('oct2', '2026-10-20', 200);
+  e('nov1', '2026-11-10', 400);
+  e('nov2', '2026-11-28', 300);
+  e('trip', '2026-10-15', 5000, 'shop'); // once in three months: not usual
+  e('dec1', '2026-12-04', 600);
+  return b;
+}
+
+test('a running period meets the same days of the one before, never all of it', () => {
+  const b = usualBooks();
+  const dec = { from: '2026-12-01', to: '2026-12-31' };
+  const nov = { from: '2026-11-01', to: '2026-11-30' };
+  assert.deepEqual(S.sameSoFar(b, dec, nov, '2026-12-12'), { from: '2026-11-01', to: '2026-11-12', part: true });
+  // (Done: all of it. March's 30th meets February's last day, not March's.)
+  assert.deepEqual(S.sameSoFar(b, dec, nov, '2027-01-05'), { from: '2026-11-01', to: '2026-11-30', part: false });
+  assert.equal(S.sameSoFar(b, { from: '2027-03-01', to: '2027-03-31' }, { from: '2027-02-01', to: '2027-02-28' }, '2027-03-30').to, '2027-02-28');
+  // (A month the books start late in is no measure: nothing to compare with.)
+  assert.equal(S.sameSoFar(b, { from: '2026-09-01', to: '2026-09-30' }, { from: '2026-08-01', to: '2026-08-31' }, '2026-10-01'), null);
+});
+
+test('usual is the middle of the whole months before, by the same day too', () => {
+  const u = S.usual(usualBooks(), '2026-12', '2026-12-12');
+  // (August, logged from the 20th, is left out; the median, not the mean, so
+  // September's trip doesn't make every month look cheap.)
+  assert.deepEqual(u.months, ['2026-11', '2026-10', '2026-09']);
+  assert.equal(u.cats.get('fun').amt, 700);
+  assert.equal(u.cats.get('fun').soFar, 400); // (by the 12th: 1000, 300, 400)
+  // (A one-off in one month of three is not usual.)
+  assert.equal(u.cats.get('shop').amt, 0);
+  assert.equal(u.amt, 3000);
+  // (A finished month's usual is whole months; one whole month is just that month.)
+  assert.equal(S.usual(usualBooks(), '2026-10', '2026-12-12').amt, 3000);
+  assert.deepEqual(S.usual(usualBooks(), '2026-10', '2026-12-12').months, ['2026-09']);
+  assert.equal(S.usual(usualBooks(), '2026-09', '2026-12-12'), null);
+});
+
+test('against usual: ahead of where usual is by today, over the whole, or about the same', () => {
+  const u = { amt: 1000, soFar: 400 };
+  assert.equal(S.againstUsual(700, u, true).say, 'more');
+  assert.equal(S.againstUsual(700, u, true).mark, 0.4);
+  assert.equal(S.againstUsual(1200, u, true).say, 'over');
+  assert.equal(S.againstUsual(420, u, true).say, 'same');
+  assert.equal(S.againstUsual(950, u, true).say, 'near');
+  assert.equal(S.againstUsual(950, { amt: 1000, soFar: 900 }, true).say, 'same');
+  assert.equal(S.againstUsual(100, u, true).say, 'less');
+  assert.equal(S.againstUsual(900, u, false).say, 'same');
+  assert.equal(S.againstUsual(300, { amt: 0, soFar: 0 }, true).say, 'none');
+});
