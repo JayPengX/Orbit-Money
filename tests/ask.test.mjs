@@ -17,7 +17,7 @@ test('the facts: tables by id (by category, how it was paid, inside a category, 
   const e = (id, d, amt, more = {}) => B.put(b, 'entries', { id, d, k: 'out', amt, cat: 'food', sub: 'food:lunch', a: 'cash', via: '', note: '', ...more }, T);
   e('a', '2026-11-03', 120, { note: '全家' });
   e('b', '2026-11-04', 95, { note: '全家', a: 'cc', via: 'lp' });
-  e('c', '2026-11-09', 1290, { cat: 'digital', sub: 'digital:games', note: 'Steam', a: 'cc', via: 'v', also: [{ a: 'cash', amt: 90 }] });
+  e('c', '2026-11-09', 1290, { cat: 'fun', sub: 'fun:games', note: 'Steam', a: 'cc', via: 'v', also: [{ a: 'cash', amt: 90 }] });
   e('d', '2026-10-05', 300, { sub: 'food:dinner' });
   e('i', '2026-11-01', 2000, { k: 'in', cat: 'allowance', sub: '' });
   B.put(b, 'budgets', { id: 'all', cat: '', amt: 5000 }, T);
@@ -27,7 +27,7 @@ test('the facts: tables by id (by category, how it was paid, inside a category, 
   assert.deepEqual(tables.pay0.rows.map(r => r.amt), [1200, 210, 95]);
   assert.deepEqual(tables.budget.rows.map(r => r.amt), [5000, 1505, 3495]);
   const f = booksFacts(b, '2026-11-10');
-  assert.match(f, /^\[cat0\] 11月（到今天）花在哪: 數位 1290; 餐飲 215$/m);
+  assert.match(f, /^\[cat0\] 11月（到今天）花在哪: 娛樂 1290; 餐飲 215$/m);
   assert.match(f, /^\[pay0\] .*實體卡 •8812 1200 \(1 times\); 現金 210 \(2 times\)/m);
   assert.match(f, /^\[place0\] .*全家 215 \(2 times\)/m);
   assert.match(f, /^\[vs\] .*餐飲 215 \(was 300\)/m);
@@ -45,7 +45,7 @@ test('每月回顧: last month in the first week, against the month before; one 
   const e = (id, d, amt, more = {}) => B.put(b, 'entries', { id, d, k: 'out', amt, cat: 'food', sub: 'food:lunch', a: 'cash', via: '', note: '', ...more }, T);
   e('a', '2026-10-03', 120, { note: '全家' });
   e('b', '2026-10-04', 95, { note: '全家' });
-  e('c', '2026-10-09', 1290, { cat: 'digital', sub: 'digital:games' });
+  e('c', '2026-10-09', 1290, { cat: 'fun', sub: 'fun:games' });
   e('d', '2026-09-05', 300);
   e('i', '2026-10-01', 2000, { k: 'in', cat: 'allowance', sub: '' });
   assert.equal(reviewMonth('2026-11-03'), '2026-10');
@@ -53,8 +53,8 @@ test('每月回顧: last month in the first week, against the month before; one 
   const v = reviewOf(b, '2026-10');
   assert.equal(v.spent, 1505);
   assert.equal(v.before, 300);
-  assert.equal(v.top.cat, 'digital');
-  assert.equal(v.up.cat, 'digital');
+  assert.equal(v.top.cat, 'fun');
+  assert.equal(v.up.cat, 'fun');
   assert.equal(v.kept, 25);
   assert.equal(v.n, 3);
   assert.equal(v.perDay, 49);

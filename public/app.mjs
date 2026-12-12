@@ -22,6 +22,7 @@ import { renderAccts } from './views/accounts.mjs';
 import { renderStats } from './views/stats.mjs';
 import { renderMore } from './views/more.mjs';
 import { openEntry } from './views/entry.mjs';
+import { openRecat, recatDue } from './views/recat.mjs';
 import './testing.mjs';
 
 document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
@@ -186,6 +187,8 @@ async function boot() {
   if (settle() || first?.inbox?.length) pass.changed();
   keepLocal();
   show();
+  // (The first open after the fifteen: what moved, to look over; views/recat.mjs.)
+  if (recatDue(state.books)) openRecat(() => render());
   pass.watch();
   plan();
   await sync();

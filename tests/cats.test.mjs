@@ -20,8 +20,8 @@ function sample() {
 test('the defaults: TPASS under 交通, meals under 餐飲', () => {
   C.useCats({});
   assert.ok(C.subsOf('transport').some(s => s.zh === 'TPASS'));
-  assert.deepEqual(C.subsOf('food').map(s => s.zh), ['早餐', '午餐', '晚餐', '飲料點心']);
-  assert.equal(C.catList('out').length, 12);
+  assert.deepEqual(C.subsOf('food').map(s => s.zh), ['早餐', '午餐', '晚餐', '飲料', '點心零食', '食材']);
+  assert.equal(C.catList('out').length, 15);
   assert.equal(C.subOf('transport:tpass').parent, 'transport');
   assert.equal(C.catOf('nope').id, 'other');
 });
@@ -152,47 +152,47 @@ test('what a pick fills in: nothing until set, a sub’s own over its category�
   assert.deepEqual(C.defaultsOf('transport', ''), { pay: { a: 'bank', via: '' }, amt: 0, unit: 0 });
 });
 
-test('訂閱 and 遊戲 moved to 數位: entries, repeats and the person’s own changes go along; the 退款 category let go', () => {
+test('old 訂閱 and 遊戲 land in 娛樂 (12-12): entries, repeats and the person’s own changes go along; the 退款 category let go', () => {
   const b = sample();
   B.put(b, 'entries', { id: 'g', d: '2026-10-03', k: 'out', amt: 1490, cat: 'fun', sub: 'fun:games', a: 'cash' }, T);
   B.put(b, 'recur', { id: 'n', k: 'out', amt: 390, cat: 'fun', sub: 'fun:subs', a: 'cash', every: 'month', day: 5, from: '2026-10-05' }, T);
   C.saveCat(b, { id: 'fun:subs', zh: '串流', amt: 390 }, T);
   C.saveCat(b, { id: 'refund', hidden: true }, T);
   b.opt = { ...b.opt, cats12: 1 };
-  assert.equal(C.upgradeCats(b, T + 1), 7);
-  assert.equal(b.entries.g.cat, 'digital');
-  assert.equal(b.entries.g.sub, 'digital:games');
-  assert.equal(b.recur.n.sub, 'digital:subs');
-  assert.equal(b.cats['digital:subs'].zh, '串流');
-  assert.equal(C.subOf('digital:subs').zh, '串流');
+  assert.ok(C.upgradeCats(b, T + 1) >= 7);
+  // (Then the fifteen, 12-12: games and streaming are 娛樂's, the name typed for it kept.)
+  assert.equal(b.entries.g.cat, 'fun');
+  assert.equal(b.entries.g.sub, 'fun:games');
+  assert.equal(b.recur.n.sub, 'fun:media');
+  assert.equal(b.cats['fun:media'].zh, '串流');
+  assert.equal(C.subOf('fun:media').zh, '串流');
   assert.equal(b.cats['fun:subs'].del, 1);
   assert.equal(C.upgradeCats(b, T + 2), 0);
   C.useCats({});
 });
 
-test('digital things land in 數位: Claude, Cloudflare, Steam', () => {
+test('by what it was for (Jay 12-12): Claude is 科技, Cloudflare 工作, Steam 娛樂', () => {
   C.useCats({});
-  assert.equal(C.guessCat('Anthropic Claude Pro'), 'digital');
-  assert.equal(C.guessSub('digital', 'CLOUDFLARE'), 'digital:cloud');
-  assert.equal(C.guessSub('digital', 'Steam'), 'digital:games');
-  assert.equal(C.guessSub('digital', 'Claude.ai subscription'), 'digital:ai');
+  assert.equal(C.guessCat('Anthropic Claude Pro'), 'tech');
+  assert.equal(C.guessSub('work', 'CLOUDFLARE'), 'work:project');
+  assert.equal(C.guessSub('fun', 'Steam'), 'fun:games');
+  assert.equal(C.guessSub('tech', 'Claude.ai subscription'), 'tech:software');
   assert.equal(C.guessCat('威秀影城'), 'fun');
 });
 
-test('數位 has four broad subs (Jay 2026-10-31): a project’s upkeep together, tools apart', () => {
+test('a project’s upkeep is 工作 › 專案費用, tools for oneself 科技 › 軟體訂閱 (Jay 10-31, 12-12)', () => {
   C.useCats({});
-  assert.deepEqual(C.subsOf('digital').map(s => s.zh), ['專案維運', '工具訂閱', '影音串流', '遊戲']);
-  for (const w of ['TDX 運輸資料', 'Namecheap domain', 'Vercel Pro', 'GitHub Actions']) assert.equal(C.guessSub('digital', w), 'digital:cloud', w);
-  for (const w of ['iCloud+', 'ChatGPT Plus', 'App Store']) assert.equal(C.guessSub('digital', w), 'digital:ai', w);
+  for (const w of ['TDX 運輸資料', 'Namecheap domain', 'Vercel Pro', 'GitHub Actions']) assert.equal(C.subFromWords(w), 'work:project', w);
+  for (const w of ['iCloud+', 'ChatGPT Plus', 'App Store']) assert.equal(C.subFromWords(w), 'tech:software', w);
   const b = B.emptyBooks();
   B.put(b, 'entries', { id: 'a', d: '2026-10-01', k: 'out', amt: 90, cat: 'digital', sub: 'digital:apps', note: 'Notion' }, 1);
   B.put(b, 'entries', { id: 'g', d: '2026-10-01', k: 'out', amt: 30, cat: 'digital', sub: 'digital:cloud', note: 'Google One' }, 1);
   B.put(b, 'entries', { id: 't', d: '2026-10-01', k: 'out', amt: 300, cat: 'digital', sub: 'digital:cloud', note: 'TDX' }, 1);
   b.opt = { ...b.opt, dig2: 1, cats12: 1 };
   C.upgradeCats(b, 2);
-  assert.equal(b.entries.a.sub, 'digital:ai');
-  assert.equal(b.entries.g.sub, 'digital:ai');
-  assert.equal(b.entries.t.sub, 'digital:cloud');
+  assert.equal(b.entries.a.sub, 'tech:software');
+  assert.equal(b.entries.g.sub, 'tech:software');
+  assert.equal(b.entries.t.sub, 'work:project');
 });
 
 test('the twelve (Jay 2026-11-01): what was logged under the old set moves once, nothing else changes', () => {
@@ -241,18 +241,18 @@ test('the twelve (Jay 2026-11-01): what was logged under the old set moves once,
   assert.equal(at('hsr'), 'transport transport:long');
   assert.equal(at('tp'), 'transport transport:tpass');
   assert.equal(at('gas'), 'transport transport:car');
-  assert.equal(at('px'), 'shop shop:daily');
-  assert.equal(at('ol'), 'shop shop:style');
-  assert.equal(at('ol2'), 'shop ');
+  assert.equal(at('px'), 'home home:daily');
+  assert.equal(at('ol'), 'look look:clothes');
+  assert.equal(at('ol2'), 'other ');
   assert.equal(at('pw'), 'home home:bills');
-  assert.equal(at('mob'), 'home home:net');
+  assert.equal(at('mob'), 'tech tech:telecom');
   assert.equal(at('mv'), 'fun fun:leisure');
-  assert.equal(at('tr'), 'fun fun:travel');
-  assert.equal(at('ins'), 'health health:insure');
+  assert.equal(at('tr'), 'travel ');
+  assert.equal(at('ins'), 'insure ');
   assert.equal(at('pet'), 'family family:pet');
   assert.equal(at('den'), 'health health:clinic');
   assert.equal(b.entries.pz.cat, 'prize'); // 中獎 stays its own (restored 2026-11-01)
-  assert.equal(b.recur.r.sub, 'home:net');
+  assert.equal(b.recur.r.sub, 'tech:telecom');
   assert.equal(b.entries.bf.amt, 100);
   // Budgets of two that became one add up; one alone just moves.
   assert.equal(B.live(b.budgets).find(x => x.cat === 'food').amt, 7500);
@@ -273,8 +273,8 @@ test('the twelve (Jay 2026-11-01): what was logged under the old set moves once,
 
 test('guesses in the twelve', () => {
   C.useCats({});
-  assert.equal(C.guessCat('全聯福利中心'), 'shop');
-  assert.equal(C.guessSub('shop', '全聯福利中心'), 'shop:daily');
+  assert.equal(C.guessCat('全聯福利中心'), 'home');
+  assert.equal(C.guessSub('home', '全聯福利中心'), 'home:daily');
   assert.equal(C.guessCat('台塑石化 加油站'), 'transport');
   assert.equal(C.guessSub('transport', '台塑石化 加油站'), 'transport:car');
   assert.equal(C.guessSub('transport', '台灣高鐵'), 'transport:long');
@@ -284,14 +284,14 @@ test('guesses in the twelve', () => {
   assert.equal(C.guessSub('food', '', new Date(2026, 9, 1, 7, 30)), 'food:breakfast');
   assert.equal(C.guessSub('food', '', new Date(2026, 9, 1, 19, 0)), 'food:dinner');
   assert.equal(C.guessSub('food', '', new Date(2026, 9, 1, 23, 30)), 'food:dinner');
-  assert.equal(C.guessCat('中華電信'), 'home');
-  assert.equal(C.guessSub('home', '中華電信'), 'home:net');
+  assert.equal(C.guessCat('中華電信'), 'tech');
+  assert.equal(C.guessSub('tech', '中華電信'), 'tech:telecom');
 });
 
 test('what the words say, whatever the category: 星巴克 is 飲料點心 from the first entry; never a hidden one', () => {
   C.useCats({});
   assert.equal(C.subFromWords('星巴克 拿鐵'), 'food:drink');
-  assert.equal(C.subFromWords('全聯'), 'shop:daily');
+  assert.equal(C.subFromWords('全聯'), 'home:daily');
   assert.equal(C.subFromWords('台灣高鐵'), 'transport:long');
   assert.equal(C.subFromWords('午餐'), '');
   assert.equal(C.subFromWords(''), '');

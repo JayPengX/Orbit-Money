@@ -6,9 +6,13 @@ drop a feature silently (2026-11-03, after the lost-features audit).
 To remove a feature on purpose, delete its line here in the same commit and say why.
 - 餐飲's 早餐, 午餐, 晚餐 apart (Jay 11-01) — `public/lib/cats.mjs`: `'breakfast', '早餐'`, `'lunch', '午餐'`, `'dinner', '晚餐'`, `splitMeals`
 - The twelve categories, old books moved once — `public/lib/cats.mjs`: `broadCats`
+- The fifteen, by what the money was for, every sub saying what goes in it; old books moved on the first open, 待分類 when nothing says (Jay 12-12) — `public/lib/cats.mjs`: `redoCats`, `hintOf`
+- 分類更新了 on the first open: each group changeable as one, 待分類 to pick or 幫我分 (AI) — `public/views/recat.mjs`: `openRecat`, `money-sort`, `moveGroup`; `public/app.mjs`: `recatDue(state.books)`
+- 預設 and 自訂 on every category; defaults deletable and always offered back; a renamed default's own name (Jay 12-12) — `public/views/cat-edit.mjs`: `whose`, `backDefaults`, `origOf`
+- 找: a category by what was bought or what for — `public/views/entry.mjs`: `mn-catfind`; `public/views/recat.mjs`: `pickCat`; `public/lib/cats.mjs`: `findCats`
 - 收入's 中獎 — `public/lib/cats.mjs`: `id: 'prize'`
 - TPASS and YouBike show their own logos — `public/views/pics.mjs`: `'transport:tpass': 'tpass'`, `'transport:youbike': 'youbike'`
-- YouBike is 交通's own sub (Ubike, U-bike, 微笑單車 in the words pick it) — `public/lib/cats.mjs`: `['youbike', 'YouBike', 'YouBike']`
+- YouBike is 交通's own sub (Ubike, U-bike, 微笑單車 in the words pick it) — `public/lib/cats.mjs`: `['youbike', 'YouBike', 'YouBike',`
 - 拍照記帳, a match offered to merge — `public/views/photo.mjs`: `拍照記帳`, `mergeInto`
 - A paper 電子發票's QR codes read on the phone before the AI — `public/views/photo.mjs`, `public/lib/receipt-qr.mjs`: `fromQr`, `readInvoices`
 - 自動帶入 per category, guesses from your own entries — `public/lib/cats.mjs`, `public/views/more.mjs`: `智慧帶入`

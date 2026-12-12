@@ -13,6 +13,7 @@ import { payPic, whatTile, acctTile } from './pics.mjs';
 import { cluesFor, guessWhat, guessNew, guessSubIn, guessPay, guessAmts, guessMove, movePair, guessStamp, cellOf } from '../lib/guess.mjs';
 import { snap, openReceipt, receiptLabel, mergeInto } from './photo.mjs';
 import { openSay } from './say.mjs';
+import { pickCat } from './recat.mjs';
 
 // ---- A row ----------------------------------------------------------------------
 
@@ -91,11 +92,20 @@ export function lastPay() {
 // The categories as tiles, all in view five across (Jay 2026-10-27: pages
 // to swipe hid half of them and cut their names), the picked one lit: the
 // entry sheet's and a repeat's, one look.
-export function catTiles(kind, cur, onPick) {
+// 找 (Jay 12-12, "I often struggle to find a category fitting"): the last
+// tile opens the one picker with a search, by what was bought or what for
+// (views/recat.mjs pickCat) → onFind({ cat, sub }).
+export function catTiles(kind, cur, onPick, { find = null, query = () => '' } = {}) {
   // (An older entry's category the set doesn't show stays in view while it's picked.)
   const list = catsFor(kind);
   if (cur && !list.some(c => c.id === cur) && catOf(cur).id === cur && catOf(cur).k === kind) list.push(catOf(cur));
-  return list.map(c => h('button', { class: 'mn-cat', type: 'button', role: 'radio', 'data-cat': c.id, 'aria-checked': String(c.id === cur), onclick: () => (tick(), onPick(c.id)) }, [tile(glyph(c.icon), c.color), h('span', { class: 'q-fit', text: catName(c, lang) })]));
+  const tiles = list.map(c => h('button', { class: 'mn-cat', type: 'button', role: 'radio', 'data-cat': c.id, 'aria-checked': String(c.id === cur), onclick: () => (tick(), onPick(c.id)) }, [tile(glyph(c.icon), c.color), h('span', { class: 'q-fit', text: catName(c, lang) })]));
+  if (find)
+    tiles.push(h('button', { class: 'mn-cat mn-catfind', type: 'button', 'aria-label': W('找分類', 'Find a category'), onclick: async () => {
+      const to = await pickCat({ kind, query: query(), title: W('找分類', 'Find a category') });
+      if (to) find(to);
+    } }, [tile(icons.search, 'var(--q-fill)'), h('span', { class: 'q-fit', text: W('找', 'Find') })]));
+  return tiles;
 }
 
 // A category's subs as chips under the tiles: one lit, tapped again to let go
@@ -384,7 +394,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   // A category picked: its tile and the ticks, the grid not drawn again.
   function paintCat() {
     paintWhat();
-    for (const el of cats.children) el.setAttribute('aria-checked', String(el.dataset.cat === f.cat));
+    for (const el of cats.children) if (el.dataset.cat) el.setAttribute('aria-checked', String(el.dataset.cat === f.cat));
     paintSubs();
   }
   // What the amount goes under, beside it: the sub when one's picked (午餐, TPASS), else the category.
@@ -417,7 +427,23 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     paintExtras();
     if (!cats.hidden && catsKind !== f.k) {
       catsKind = f.k;
-      cats.replaceChildren(...catTiles(f.k, f.cat, id => ((touched = chose = true), id !== f.cat && ((f.cat = id), (f.sub = guess()), guessPayFor(), applyDefaults(), paintAmount(), paintPay()), paintCat())));
+      cats.replaceChildren(
+        ...catTiles(f.k, f.cat, id => ((touched = chose = true), id !== f.cat && ((f.cat = id), (f.sub = guess()), guessPayFor(), applyDefaults(), paintAmount(), paintPay()), paintCat()), {
+          query: () => f.note.trim().slice(0, 20),
+          find: to => {
+            touched = chose = true;
+            f.cat = to.cat;
+            f.sub = to.sub;
+            guessPayFor();
+            applyDefaults();
+            paintAmount();
+            paintPay();
+            // (One the tiles don't show, a hidden one, joins them while it's picked.)
+            catsKind = '';
+            paint();
+          }
+        })
+      );
       paintSubs();
     } else if (!cats.hidden) paintCat();
     else paintSubs();

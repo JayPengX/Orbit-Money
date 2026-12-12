@@ -692,3 +692,28 @@ html.q-tabrail:not(.q-float) .mn-entry .mn-cat .q-tile { width: 32px; height: 32
 .mn-pbar-col { flex-direction: column; align-items: center; justify-content: flex-end; }
 .mn-pbar .mn-pbar-col i.mn-pbar-ahead, .mn-pbar.on .mn-pbar-col i.mn-pbar-ahead { box-sizing: border-box; flex: none; border: 1.5px dashed rgba(246, 196, 83, 0.55); border-bottom: 0; border-radius: 5px 5px 0 0; background: none; }
 .mn-pbar-col i.mn-pbar-ahead + i { border-top-left-radius: 0; border-top-right-radius: 0; }
+/* 預設 / 自訂 (Jay 12-12): ours a quiet word, theirs the app's capsule. */
+.mn-whose-row { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.mn-whose-name { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-whose { flex: none; }
+.mn-whose.gray { color: var(--q-label-3); font-size: 12px; }
+.mn-catname-box { display: grid; gap: 4px; min-width: 0; justify-items: start; }
+.mn-catname-box > .mn-catname { max-width: 100%; }
+.mn-catname-who { display: flex; align-items: center; gap: 6px; min-width: 0; padding-left: 4px; }
+.mn-catname-who small { color: var(--q-label-3); font-size: 12px; }
+/* 分類更新了 (views/recat.mjs) and the one picker with 找. */
+.mn-recat { display: grid; gap: 14px; }
+.mn-recat .q-section, .mn-recat .q-rowcard { margin: 0; }
+.mn-recat-lead { margin: 0; color: var(--q-label-2); font-size: 15px; line-height: 1.5; }
+.mn-recat-row .q-ritem-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mn-recat-row > .q-btn { flex: none; }
+.mn-recat-ai { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+.mn-recat-ai .q-ai-note { margin: 0; }
+.mn-pickcat { display: grid; gap: 12px; margin-top: 12px; }
+.mn-pickcat .q-rowcard { margin: 0; }
+.mn-pickcat-gap { flex: none; width: 30px; }
+.mn-pickcat .q-ritem.on .q-ritem-title { color: var(--q-accent); }
+.mn-pickcat .q-pick-on { flex: none; width: 20px; height: 20px; color: var(--q-accent); }
+.mn-catfind .q-tile { color: var(--q-label-2); opacity: 1; filter: none; }
+.mn-catfind .q-tile svg { width: 20px; height: 20px; }
+.mn-row .q-ritem-text small.mn-recat-idea { color: var(--q-accent); font-weight: 600; }

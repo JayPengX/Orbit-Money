@@ -11,7 +11,7 @@ import { h, icons, sheet, toast, menu } from '#kit/ui.mjs';
 import { workerJson, proxyJson } from '#kit/orbit.mjs';
 import { readInvoices, shortSeller } from '../lib/receipt-qr.mjs';
 import { put, replayReloads, touches, matchBuys } from '../lib/books.mjs';
-import { catsFor, subsOf, catName, catOf, subOf, guessCat, guessSub, shownCat } from '../lib/cats.mjs';
+import { catsFor, subsOf, catName, catOf, subOf, guessCat, guessSub, shownCat, hintOf } from '../lib/cats.mjs';
 import { state, W, lang, money, dayLabel, today, saved, acct, card } from '../shell.mjs';
 import { openEntry, payOptions, lastPay, titleOf } from './entry.mjs';
 
@@ -87,8 +87,8 @@ export function lists() {
   const cats = [];
   for (const k of ['out', 'in'])
     for (const c of catsFor(k)) {
-      cats.push({ id: c.id, name: catName(c, 'zh'), k });
-      for (const x of subsOf(c.id)) cats.push({ id: x.id, name: `${catName(c, 'zh')} › ${catName(x, 'zh')}`, k });
+      cats.push({ id: c.id, name: catName(c, 'zh'), k, hint: hintOf(c, 'zh') });
+      for (const x of subsOf(c.id)) cats.push({ id: x.id, name: `${catName(c, 'zh')} › ${catName(x, 'zh')}`, k, hint: hintOf(x, 'zh') });
     }
   const pays = payOptions().map(o => ({ id: `${o.a}|${o.via}`, name: o.label }));
   return { cats, pays };

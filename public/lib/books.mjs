@@ -597,6 +597,8 @@ export function mergeBooks(mine, theirs, now = Date.now()) {
   // what had changed since: hidden and reordered categories shown again, 11-17.)
   out.opt = { ...(older?.opt || {}), ...(newer.opt || {}) };
   if (older?.opt?.asked || newer.opt?.asked) out.opt.asked = { ...(older?.opt?.asked || {}), ...(newer.opt?.asked || {}) };
+  // (分類更新了 looked at on either phone is looked at: views/recat.mjs.)
+  if (out.opt.recat && older?.opt?.recat?.seen && !out.opt.recat.seen) out.opt.recat = { ...out.opt.recat, seen: older.opt.recat.seen };
   return out;
 }
 

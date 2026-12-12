@@ -11,9 +11,9 @@ const parent = id => C.subOf(id)?.parent || '';
 function books() {
   C.useCats({});
   const b = B.emptyBooks();
-  const e = (id, d, amt, more = {}) => B.put(b, 'entries', { id, d, k: 'out', amt, cat: 'digital', sub: '', a: 'card', via: '', ...more }, T);
-  e('g', '2026-11-02', 1290, { sub: 'digital:games', note: 'Steam' });
-  e('c', '2026-11-03', 155, { sub: 'digital:cloud', note: 'Cloudflare', fee: 5 });
+  const e = (id, d, amt, more = {}) => B.put(b, 'entries', { id, d, k: 'out', amt, cat: 'tech', sub: '', a: 'card', via: '', ...more }, T);
+  e('g', '2026-11-02', 1290, { sub: 'tech:software', note: 'Steam' });
+  e('c', '2026-11-03', 155, { sub: 'tech:telecom', note: 'Cloudflare', fee: 5 });
   e('n', '2026-11-03', 100, { note: 'misc' });
   e('l', '2026-11-04', 300, { cat: 'food', sub: 'food:lunch', a: 'pay', also: [{ a: 'pts', amt: 50 }], note: '全家' });
   e('l2', '2026-11-05', 200, { cat: 'food', sub: 'food:lunch', a: 'cash', via: '', note: '全家 ' });
@@ -27,9 +27,9 @@ const NOV = ['2026-11-01', '2026-11-30'];
 
 test('categories carry their subs, each its own amount; 數位 games and tools apart', () => {
   const cats = S.byCat(books(), 'out', ...NOV, parent);
-  const dig = cats.find(c => c.cat === 'digital');
+  const dig = cats.find(c => c.cat === 'tech');
   assert.equal(dig.amt, 1290 + 155 + 100);
-  assert.deepEqual(dig.subs, [{ sub: 'digital:games', amt: 1290 }, { sub: 'digital:cloud', amt: 155 }, { sub: '', amt: 100 }]);
+  assert.deepEqual(dig.subs, [{ sub: 'tech:software', amt: 1290 }, { sub: 'tech:telecom', amt: 155 }, { sub: '', amt: 100 }]);
   // (A friend's share comes off the lunch; the fee is 稅費's.)
   assert.equal(cats.find(c => c.cat === 'food').amt, 400);
   assert.equal(cats.find(c => c.cat === 'tax').amt, 5);
@@ -60,7 +60,7 @@ test('the shape: fixed (a repeat), day to day, fees, money back', () => {
 test('不計入: categories left out are left out of every figure, money back with them', () => {
   const b = { ...books(), skip: new Set(['home', 'food']) };
   assert.equal(S.total(b, 'out', ...NOV), 1290 + 155 + 100 + 5);
-  assert.deepEqual(S.byCat(b, 'out', ...NOV, parent).map(c => c.cat), ['digital', 'tax']);
+  assert.deepEqual(S.byCat(b, 'out', ...NOV, parent).map(c => c.cat), ['tech', 'tax']);
   const s = S.shape(b, ...NOV);
   assert.equal(s.fixed, 0);
   assert.equal(s.back, 0);
@@ -71,9 +71,9 @@ test('不計入: categories left out are left out of every figure, money back wi
 });
 
 test('不計入 down to a sub: one sub, or the entries with none, and shares count the rest', () => {
-  const b = { ...books(), skip: new Set(['digital:games', 'digital/-']) };
-  const dig = S.byCat(b, 'out', ...NOV, parent).find(c => c.cat === 'digital');
-  assert.deepEqual(dig.subs, [{ sub: 'digital:cloud', amt: 155 }]);
+  const b = { ...books(), skip: new Set(['tech:software', 'tech/-']) };
+  const dig = S.byCat(b, 'out', ...NOV, parent).find(c => c.cat === 'tech');
+  assert.deepEqual(dig.subs, [{ sub: 'tech:telecom', amt: 155 }]);
   assert.equal(S.total(b, 'out', ...NOV), 8000 + 400 + 155 + 5);
   // (A friend's share goes with its lunch when lunch is off.)
   assert.equal(S.shape({ ...books(), skip: new Set(['food:lunch']) }, ...NOV).back, 0);
@@ -114,7 +114,7 @@ test('largest, weekdays, months, pace, the share kept', () => {
   assert.equal(S.firstDay(b), '2026-10-10');
 });
 
-test('數位: 訂閱 is 影音串流 now, storage moved to 雲端・網域, unsorted ones sorted, once', () => {
+test('數位 is gone (Jay 12-12): what was under it lands by what it was for, once; a choice made after stands', () => {
   C.useCats({});
   const b = B.emptyBooks();
   B.put(b, 'entries', { id: 'i', d: '2026-11-01', k: 'out', amt: 30, cat: 'digital', sub: 'digital:subs', note: 'iCloud+' }, T);
@@ -122,16 +122,15 @@ test('數位: 訂閱 is 影音串流 now, storage moved to 雲端・網域, unso
   B.put(b, 'entries', { id: 's', d: '2026-11-01', k: 'out', amt: 990, cat: 'digital', sub: '', note: 'Steam 夏季特賣' }, T);
   B.put(b, 'entries', { id: 'x', d: '2026-11-01', k: 'out', amt: 99, cat: 'digital', sub: '', note: '' }, T);
   assert.ok(C.upgradeCats(b, T + 1) >= 3);
-  assert.equal(b.entries.i.sub, 'digital:ai');
-  assert.equal(b.entries.n.sub, 'digital:subs');
-  assert.equal(b.entries.s.sub, 'digital:games');
-  assert.equal(b.entries.x.sub, '');
-  assert.equal(C.subOf('digital:subs').zh, '影音串流');
-  assert.deepEqual(C.subsOf('digital').map(s => s.id), ['digital:cloud', 'digital:ai', 'digital:subs', 'digital:games']);
-  // (Once: a choice made after stands.)
-  B.put(b, 'entries', { ...b.entries.i, sub: 'digital:subs' }, T + 2);
+  assert.equal(b.entries.i.sub, 'tech:software');
+  assert.equal(b.entries.n.sub, 'fun:media');
+  assert.equal(b.entries.s.sub, 'fun:games');
+  // (Nothing says what it was: 其他, and listed to pick.)
+  assert.equal(b.entries.x.cat, 'other');
+  assert.deepEqual(b.opt.recat.loose, ['x']);
+  B.put(b, 'entries', { ...b.entries.i, cat: 'fun', sub: 'fun:media' }, T + 2);
   assert.equal(C.upgradeCats(b, T + 3), 0);
-  assert.equal(b.entries.i.sub, 'digital:subs');
+  assert.equal(b.entries.i.sub, 'fun:media');
 });
 
 test('趨勢: month by month and year by year, each with its categories, 不計入 too', () => {

@@ -593,7 +593,7 @@ function catSection(kind, p, whole, prev = null, now = today()) {
   const facts = factsOf(kind, p, whole, cats, was);
   const head = h('div', { class: 'mn-cathead2' }, [
     ring,
-    h('div', { class: 'mn-cathead-side' }, facts.map(([k, v, tap]) => h(tap ? 'button' : 'div', { class: 'mn-cathead-line', ...(tap ? { type: 'button', onclick: tap } : {}) }, [h('small', { text: k }), h('b', { text: v })])))
+    h('div', { class: 'mn-cathead-side' }, facts.map(([k, v, tap]) => h(tap ? 'button' : 'div', { class: 'mn-cathead-line', ...(tap ? { type: 'button', onclick: tap } : {}) }, [h('small', { text: k }), h('b', { class: 'q-fit', text: v })])))
   ]);
   const rows = [];
   for (const c of cats) {

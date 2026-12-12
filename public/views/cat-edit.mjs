@@ -2,16 +2,24 @@
 // with its subs; a category opens to its name, look and subs. Anything can be
 // renamed, put in order by its grip (the kit's reorder), hidden, or merged into another (its history goes
 // with it, and a merge can be undone); one never used can be deleted. The
-// built-ins are only ever hidden, never lost. One set for everyone (Jay
-// 2026-11-01): no presets.
+// built-ins can be hidden or (unused) deleted, and are always offered back.
+// Which is whose is always plain (Jay 2026-12-12): ours say 預設, the
+// person's 自訂, a default they renamed its own name too.
 import { h, icons, tile, sheet, segmented, menu, toast, tick, grip, reorder } from '#kit/ui.mjs';
 import { ask } from '#kit/orbit.mjs';
-import { catList, catOf, subsOf, subOf, catName, glyph, usesOf, saveCat, renameCat, addCat, orderCats, mergeCat, removeCat, isBuiltIn, catUndo, useBooksCats, CAT_ICONS, CAT_COLORS } from '../lib/cats.mjs';
+import { catList, catOf, subsOf, subOf, catName, glyph, usesOf, saveCat, renameCat, addCat, orderCats, mergeCat, removeCat, catUndo, useBooksCats, goneDefaults, backDefaults, hintOf, CAT_ICONS, CAT_COLORS } from '../lib/cats.mjs';
+import { openRecat, recatOpen } from './recat.mjs';
 import { state, W, lang, saved, money, acct, card } from '../shell.mjs';
 import { payOptions } from './entry.mjs';
 import { ntOf } from '../lib/books.mjs';
 
 const changed = () => (useBooksCats(state.books), saved());
+// 預設 or 自訂 beside a name (Jay 2026-12-12: "user need to know which one is
+// created by them which one is default"): theirs in the app's colour, ours grey.
+const whose = c => h('span', { class: `q-tag mn-whose ${c.mine ? 'tint' : 'gray'}`, text: c.mine ? W('自訂', 'Mine') : W('預設', 'Default') });
+const titleOf = c => h('span', { class: 'q-ritem-title mn-whose-row' }, [h('span', { class: 'mn-whose-name', text: catName(c, lang) }), whose(c)]);
+// A default renamed: what it's called by us.
+const origOf = c => (c.orig ? W(`原本叫 ${c.orig.zh}`, `Was ${c.orig.en}`) : '');
 // The subs in a line that never runs off: past three, the first two and the count.
 const subLine = c => {
   const n = c.subs.filter(x => !x.hidden).map(x => catName(x, lang));
@@ -56,12 +64,20 @@ export function openCats(kind = 'out') {
       h('div', { class: `q-ritem mn-row${c.hidden ? ' mn-hiddencat' : ''}`, 'data-q-key': c.id }, [
         h('button', { class: 'q-row-open', type: 'button', onclick: () => ((open = c.id), paint()) }, [
           tile(glyph(c.icon), c.color),
-          h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: catName(c, lang) }), h('small', { text: c.hidden ? W('已隱藏', 'Hidden') : subLine(c) })])
+          h('span', { class: 'q-ritem-text' }, [titleOf(c), h('small', { text: c.hidden ? W('已隱藏', 'Hidden') : origOf(c) || subLine(c) })])
         ]),
         grip(W(`拖曳排序：${catName(c, lang)}`, `Reorder ${catName(c, lang)}`))
       ])
     );
-    box.replaceChildren(kinds, ordered(rows), h('p', { class: 'mn-hint', text: W('細項讓統計分得更細，例如 交通 › TPASS、餐飲 › 午餐。', 'Subs split the stats finer, like Transport › TPASS or Food › Lunch.') }));
+    // (The defaults deleted, offered back; what the 12-12 update moved, to look over.)
+    const gone = goneDefaults().filter(c => c.k === k && !c.parent);
+    const back = gone.length
+      ? h('div', { class: 'q-rowcard' }, [h('button', { class: 'q-ritem chevron mn-row', type: 'button', onclick: () => (backDefaults(b), changed(), paint(), toast(W('預設分類都加回來了', 'Defaults are back'))) }, [tile(icons.plus, '#8e8e93'), h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('加回刪掉的預設分類', 'Bring back deleted defaults') }), h('small', { text: gone.map(c => catName(c, lang)).join(W('、', ', ')) })])])])
+      : null;
+    const recat = recatOpen(b)
+      ? h('div', { class: 'q-rowcard' }, [h('button', { class: 'q-ritem chevron mn-row', type: 'button', onclick: () => openRecat(() => paint()) }, [tile(glyph('repeat'), '#8e8e93'), h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('這次分類更新搬了什麼', 'What the category update moved') }), h('small', { text: W('不對的可以改', 'Change anything that’s wrong') })])])])
+      : null;
+    box.replaceChildren(...[recat, kinds, ordered(rows), back, h('p', { class: 'mn-hint', text: W('預設是 Orbit 的分類，自訂是你加的；刪掉的預設隨時能加回來。', 'Default ones are Orbit’s, Mine are yours; deleted defaults can always come back.') })].filter(Boolean));
     foot.replaceChildren(h('button', { class: 'q-btn primary block', type: 'button', onclick: () => newCat() }, [h('span', { html: icons.plus }), W('新增分類', 'New category')]));
   }
   async function newCat() {
@@ -84,10 +100,13 @@ export function openCats(kind = 'out') {
     const head = h('div', { class: 'mn-cathead' }, [
       // (The look waits behind the tile: the subs are what's opened for.)
       h('button', { class: 'mn-cathead-t', type: 'button', 'aria-label': W('顏色和圖示', 'Colour and icon'), 'aria-expanded': String(lookOpen), onclick: () => ((lookOpen = !lookOpen), paint()) }, [tile(glyph(c.icon), c.color, 'lg'), h('span', { class: 'mn-cathead-edit', html: icons.pencil })]),
-      h('button', { class: 'mn-pill mn-catname', type: 'button', onclick: async () => {
-        const name = await nameAsk(W('名稱', 'Name'), catName(c, lang));
-        if (renameCat(b, c, name, lang)) (changed(), paint());
-      } }, [h('span', { class: 'mn-pill-t', text: catName(c, lang) }), h('span', { html: icons.pencil })]),
+      h('span', { class: 'mn-catname-box' }, [
+        h('button', { class: 'mn-pill mn-catname', type: 'button', onclick: async () => {
+          const name = await nameAsk(W('名稱', 'Name'), catName(c, lang));
+          if (renameCat(b, c, name, lang)) (changed(), paint());
+        } }, [h('span', { class: 'mn-pill-t', text: catName(c, lang) }), h('span', { html: icons.pencil })]),
+        h('span', { class: 'mn-catname-who' }, [whose(c), c.orig ? h('small', { text: origOf(c) }) : null])
+      ]),
       h('button', { class: 'q-btn tinted small', type: 'button', 'aria-label': W('更多', 'More'), text: '⋯', onclick: e => actions(e.currentTarget, c) })
     ]);
     const looks = !lookOpen ? null : h('div', { class: 'mn-looks' }, [
@@ -96,9 +115,9 @@ export function openCats(kind = 'out') {
     ]);
     const subs = subsOf(id, { all: true });
     const subRows = subs.map(x =>
-      h('div', { class: `q-ritem mn-row mn-subrow${x.hidden ? ' mn-hiddencat' : ''}`, 'data-q-key': x.id }, [
+      h('div', { class: `q-ritem mn-row mn-catsub${x.hidden ? ' mn-hiddencat' : ''}`, 'data-q-key': x.id }, [
         h('button', { class: 'q-row-open', type: 'button', onclick: e => actions(e.currentTarget, x) }, [
-          h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: catName(x, lang) }), x.hidden || defText(x) ? h('small', { text: x.hidden ? W('已隱藏', 'Hidden') : defText(x) }) : null]),
+          h('span', { class: 'q-ritem-text' }, [titleOf(x), h('small', { text: x.hidden ? W('已隱藏', 'Hidden') : [origOf(x), defText(x) || hintOf(x, lang)].filter(Boolean).join(' · ') })]),
           h('span', { class: 'mn-more', 'aria-hidden': 'true', text: '⋯' })
         ]),
         subs.length > 1 ? grip(W(`拖曳排序：${catName(x, lang)}`, `Reorder ${catName(x, lang)}`)) : null
@@ -130,9 +149,11 @@ export function openCats(kind = 'out') {
         if (renameCat(b, c, name, lang)) (changed(), paint());
       } } : null,
       sub ? { label: W('自動帶入⋯', 'Fill in…'), onClick: () => openDefaults(c, paint) } : null,
+      c.orig ? { label: W(`改回「${c.orig.zh}」`, `Back to “${c.orig.en}”`), onClick: () => (saveCat(b, { id: c.id, zh: '' }), changed(), paint()) } : null,
       { label: c.hidden ? W('顯示', 'Show') : W('隱藏', 'Hide'), onClick: () => (saveCat(b, { id: c.id, hidden: !c.hidden }), changed(), paint()) },
       { label: W('合併到⋯', 'Merge into…'), onClick: () => mergeMenu(anchor, c, uses) },
-      !uses && !isBuiltIn(c.id) ? { label: W('刪除', 'Delete'), danger: true, onClick: () => {
+      // (Ours too, Jay 2026-12-12: unused, it goes; 分類 offers it back.)
+      !uses ? { label: W('刪除', 'Delete'), danger: true, onClick: () => {
             const undo = catUndo(b);
         removeCat(b, c.id);
         if (open === c.id) open = '';
