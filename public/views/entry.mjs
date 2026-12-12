@@ -14,6 +14,7 @@ import { cluesFor, guessTyped, guessWhat, guessNew, guessSubIn, guessPay, guessA
 import { snap, openReceipt, receiptLabel, mergeInto } from './photo.mjs';
 import { openSay } from './say.mjs';
 import { pickCat } from './recat.mjs';
+import { subCols } from '../lib/columns.mjs';
 
 // ---- A row ----------------------------------------------------------------------
 
@@ -111,7 +112,6 @@ export function catTiles(kind, cur, onPick, { find = null, query = () => '' } = 
 // A category's subs as chips under the tiles: one lit, tapped again to let go
 // ('' none). Empty when the category has none.
 // (Their grid's columns: whole rows where the count allows, 6 as 3 + 3, never 4 + 2.)
-export const subCols = n => (n <= 4 ? Math.max(n, 1) : n % 4 === 0 ? 4 : n % 3 === 0 ? 3 : 4);
 export function subChips(cat, cur, onPick) {
   return subsOf(cat).map(x => h('button', { class: 'mn-subchip', type: 'button', 'aria-pressed': String(x.id === cur), 'data-sub': x.id, onclick: () => (tick(), onPick(x.id === cur ? '' : x.id)) }, catName(x, lang)));
 }
@@ -234,7 +234,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
         if (chose || !s.el.isConnected) return;
         const typed = Number(f.amt) || 0;
         if (typed !== ctx.amt || noteWords() !== ctx.words) (ctx.amt = typed), (ctx.words = noteWords()), (clues = cluesFor(b, ctx)), (usualKey = '');
-        const hit = f.k === 'out' ? subFromWords(words()) : '';
+        const hit = subFromWords(words(), f.k);
         const said = hit && shown(f.k, subOf(hit)?.parent) ? { cat: subOf(hit).parent, sub: hit } : null;
         const t = guessTyped(clues, { k: f.k, said });
         const was0 = `${f.cat}|${f.sub}|${f.a}|${f.via}`;

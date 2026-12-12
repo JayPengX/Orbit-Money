@@ -37,14 +37,14 @@ const PEOPLE = {
     weekday: [H(0.85, 6.6, 7.4, 'food', 'food:breakfast', [45, 55, 60, 70], 'cash'), H(0.5, 7.0, 7.4, 'transport', 'transport:ride', [15], 'ez'), H(0.7, 12.0, 12.6, 'food', 'food:lunch', [80, 95, 110], 'cash'), H(0.45, 15.5, 17.5, 'food', 'food:drink', [50, 60, 75], 'linepay'), H(0.5, 17.0, 17.6, 'transport', 'transport:ride', [15, 10], 'ez'), H(0.5, 18.0, 19.5, 'food', 'food:dinner', [90, 120, 150], 'cash'), H(0.1, 19.5, 22, 'home', 'home:daily', [39, 89, 129], 'linepay'), H(0.06, 20, 23, 'fun', 'fun:games', [150, 300], 'cc'), H(0.05, 16, 19, 'learn', 'learn:books', [280, 350], 'cash')],
     weekendDay: [H(0.6, 9.5, 11, 'food', 'food:breakfast', [70, 90], 'cash'), H(0.5, 12, 13.5, 'food', 'food:lunch', [120, 160], 'cash'), H(0.5, 14, 17, 'food', 'food:drink', [55, 75], 'linepay'), H(0.3, 13, 18, 'fun', 'fun:leisure', [200, 350], 'linepay'), H(0.2, 14, 18, 'look', 'look:clothes', [390, 590], 'linepay'), H(0.3, 18, 20, 'food', 'food:out', [250, 400], 'cash'), H(0.4, 13, 19, 'transport', 'transport:ride', [15, 20], 'ez')],
     monthly: [[1, 9.0, 'transport', 'transport:tpass', 799, 'bank']],
-    weekly: [[0, 20.0, 'allowance', '', 1500, 'cash', 'in']]
+    weekly: [[0, 20.0, 'allowance', 'allowance:pocket', 1500, 'cash', 'in']]
   },
   // An office worker in 台北: MRT both ways, coffee, lunch on LINE Pay, groceries on the card at the weekend.
   office: {
     live: 0.8, night: 0.2,
     weekday: [H(0.6, 7.8, 8.4, 'food', 'food:breakfast', [65, 85], 'linepay'), H(0.9, 8.2, 8.6, 'transport', 'transport:ride', [25, 30], 'ez'), H(0.6, 9.5, 10.5, 'food', 'food:drink', [55, 65], 'linepay'), H(0.95, 12.0, 12.8, 'food', 'food:lunch', [120, 150, 180], 'linepay'), H(0.9, 18.3, 19.0, 'transport', 'transport:ride', [25, 30], 'ez'), H(0.7, 19.0, 20.5, 'food', 'food:dinner', [100, 160], 'cash'), H(0.12, 20, 23, 'home', 'home:daily', [199, 399], 'cc')],
     weekendDay: [H(0.6, 10, 12, 'home', 'home:daily', [600, 900, 1200], 'cc'), H(0.6, 12, 14, 'food', 'food:lunch', [180, 250], 'cc'), H(0.4, 14, 20, 'fun', 'fun:leisure', [300, 600], 'cc'), H(0.4, 18, 20.5, 'food', 'food:out', [500, 800], 'cc'), H(0.3, 15, 17, 'food', 'food:drink', [60, 80], 'linepay')],
-    monthly: [[5, 10.0, 'salary', '', 52000, 'bank', 'in'], [10, 21.0, 'home', 'home:bills', 800, 'bank'], [15, 21.0, 'fun', 'fun:media', 390, 'cc']],
+    monthly: [[5, 10.0, 'salary', 'salary:pay', 52000, 'bank', 'in'], [10, 21.0, 'home', 'home:bills', 800, 'bank'], [15, 21.0, 'fun', 'fun:media', 390, 'cc']],
     weekly: []
   },
   // A nurse on night shifts in 台中: meals at odd hours, a taxi home, the convenience store, a scooter.
@@ -52,7 +52,7 @@ const PEOPLE = {
     live: 0.7, night: 0.1,
     weekday: [H(0.7, 17.5, 18.5, 'food', 'food:breakfast', [70, 90], 'cash'), H(0.6, 18.5, 19.2, 'transport', 'transport:car', [100, 150], 'cash'), H(0.75, 0.5, 1.5, 'food', 'food:lunch', [100, 130], 'linepay'), H(0.6, 3, 4.5, 'food', 'food:drink', [45, 65], 'linepay'), H(0.5, 7.5, 8.5, 'food', 'food:dinner', [90, 140], 'cash'), H(0.35, 8, 9, 'home', 'home:daily', [89, 159, 239], 'linepay')],
     weekendDay: [H(0.6, 11, 13, 'food', 'food:lunch', [150, 220], 'cc'), H(0.3, 14, 18, 'look', 'look:clothes', [690, 990], 'cc'), H(0.5, 18, 20, 'food', 'food:dinner', [200, 350], 'cc'), H(0.3, 10, 17, 'health', 'health:meds', [180, 260], 'cash')],
-    monthly: [[25, 9.5, 'salary', '', 48000, 'bank', 'in'], [5, 20.0, 'home', 'home:rent', 9500, 'bank']],
+    monthly: [[25, 9.5, 'salary', 'salary:pay', 48000, 'bank', 'in'], [5, 20.0, 'home', 'home:rent', 9500, 'bank']],
     weekly: []
   },
   // A parent in 高雄: groceries most days, the kids' things, the car, nothing on a bus.
@@ -60,7 +60,7 @@ const PEOPLE = {
     live: 0.5, night: 0.4,
     weekday: [H(0.5, 7.0, 7.6, 'food', 'food:breakfast', [120, 160, 200], 'cash'), H(0.7, 9.5, 11, 'home', 'home:daily', [180, 350, 520], 'cc'), H(0.5, 12, 13, 'food', 'food:lunch', [90, 120], 'cash'), H(0.4, 16, 17.5, 'family', 'family:kids', [150, 300, 600], 'cc'), H(0.3, 17, 18, 'transport', 'transport:car', [600, 900], 'cc'), H(0.5, 18, 19.5, 'food', 'food:dinner', [250, 400], 'cash')],
     weekendDay: [H(0.6, 10, 12, 'home', 'home:daily', [1200, 1800, 2500], 'cc'), H(0.5, 12, 14, 'food', 'food:out', [800, 1200], 'cc'), H(0.4, 14, 18, 'fun', 'fun:leisure', [300, 600], 'cc'), H(0.3, 15, 17, 'family', 'family:kids', [300, 500], 'cc')],
-    monthly: [[10, 21.0, 'home', 'home:bills', 1600, 'bank'], [10, 21.1, 'tech', 'tech:telecom', 999, 'cc'], [5, 10.0, 'salary', '', 56000, 'bank', 'in']],
+    monthly: [[10, 21.0, 'home', 'home:bills', 1600, 'bank'], [10, 21.1, 'tech', 'tech:telecom', 999, 'cc'], [5, 10.0, 'salary', 'salary:pay', 56000, 'bank', 'in']],
     weekly: []
   },
   // The student's habits, written down mostly at night or the next morning.
@@ -69,7 +69,7 @@ const PEOPLE = {
     get weekday() { return PEOPLE.student.weekday; },
     get weekendDay() { return PEOPLE.student.weekendDay; },
     monthly: [[1, 9.0, 'transport', 'transport:tpass', 799, 'bank']],
-    weekly: [[0, 20.0, 'allowance', '', 1500, 'cash', 'in']]
+    weekly: [[0, 20.0, 'allowance', 'allowance:pocket', 1500, 'cash', 'in']]
   }
 };
 
@@ -79,10 +79,10 @@ const PEOPLE = {
 // the person than about the store. (Their own random stream, so the habits
 // above draw as they always did.)
 const NOTES = {
-  student: { 'food:breakfast': ['美而美', '麥味登', '早餐店', '', ''], 'transport:ride': ['公車', '', '', ''], 'food:lunch': ['學餐', '便當', '全家', ''], 'food:drink': ['50嵐', '清心', '可不可', '全家', ''], 'food:dinner': ['自助餐', '麵店', '全家', ''], 'home:daily': ['全聯', '寶雅'], 'fun:games': ['Steam', '手遊'], 'learn:books': ['博客來', '誠品'], 'fun:leisure': ['威秀', '唱歌'], 'look:clothes': ['Uniqlo', 'GU'], 'food:out': ['火鍋', '燒肉'], allowance: ['零用錢', ''] },
-  office: { 'food:breakfast': ['星巴克', '85度C', '早餐店', ''], 'transport:ride': ['捷運', '', ''], 'food:drink': ['路易莎', 'cama', '星巴克', ''], 'food:lunch': ['便當', '麵', '自助餐', '公司附近', ''], 'food:dinner': ['滷肉飯', '便當', '全家', ''], 'home:daily': ['家樂福', '全聯', 'momo'], 'fun:leisure': ['電影', '展覽'], 'food:out': ['聚餐', '鍋物'], salary: ['薪水'], 'home:bills': ['電費'], 'fun:media': ['Netflix'] },
-  nurse: { 'food:breakfast': ['7-11', '早午餐', ''], 'transport:car': ['加油', '停車'], 'food:lunch': ['7-11', '便當', ''], 'food:drink': ['7-11', '咖啡', ''], 'food:dinner': ['早餐店', '7-11', ''], 'home:daily': ['7-11', '屈臣氏'], 'look:clothes': ['衣服'], 'health:meds': ['藥局'], salary: ['薪水'], 'home:rent': ['房租'] },
-  parent: { 'food:breakfast': ['早餐店', ''], 'home:daily': ['全聯', '家樂福', '菜市場', ''], 'food:lunch': ['便當', '麵', ''], 'family:kids': ['安親班', '尿布', '玩具', ''], 'transport:car': ['加油', ''], 'food:dinner': ['自助餐', '外帶', ''], 'food:out': ['餐廳'], 'fun:leisure': ['樂園', '電影'], 'home:bills': ['電費'], 'tech:telecom': ['中華電信'], salary: ['薪水'] }
+  student: { 'food:breakfast': ['美而美', '麥味登', '早餐店', '', ''], 'transport:ride': ['公車', '', '', ''], 'food:lunch': ['學餐', '便當', '全家', ''], 'food:drink': ['50嵐', '清心', '可不可', '全家', ''], 'food:dinner': ['自助餐', '麵店', '全家', ''], 'home:daily': ['全聯', '寶雅'], 'fun:games': ['Steam', '手遊'], 'learn:books': ['博客來', '誠品'], 'fun:leisure': ['威秀', '唱歌'], 'look:clothes': ['Uniqlo', 'GU'], 'food:out': ['火鍋', '燒肉'], 'allowance:pocket': ['零用錢', ''] },
+  office: { 'food:breakfast': ['星巴克', '85度C', '早餐店', ''], 'transport:ride': ['捷運', '', ''], 'food:drink': ['路易莎', 'cama', '星巴克', ''], 'food:lunch': ['便當', '麵', '自助餐', '公司附近', ''], 'food:dinner': ['滷肉飯', '便當', '全家', ''], 'home:daily': ['家樂福', '全聯', 'momo'], 'fun:leisure': ['電影', '展覽'], 'food:out': ['聚餐', '鍋物'], 'salary:pay': ['薪水'], 'home:bills': ['電費'], 'fun:media': ['Netflix'] },
+  nurse: { 'food:breakfast': ['7-11', '早午餐', ''], 'transport:car': ['加油', '停車'], 'food:lunch': ['7-11', '便當', ''], 'food:drink': ['7-11', '咖啡', ''], 'food:dinner': ['早餐店', '7-11', ''], 'home:daily': ['7-11', '屈臣氏'], 'look:clothes': ['衣服'], 'health:meds': ['藥局'], 'salary:pay': ['薪水'], 'home:rent': ['房租'] },
+  parent: { 'food:breakfast': ['早餐店', ''], 'home:daily': ['全聯', '家樂福', '菜市場', ''], 'food:lunch': ['便當', '麵', ''], 'family:kids': ['安親班', '尿布', '玩具', ''], 'transport:car': ['加油', ''], 'food:dinner': ['自助餐', '外帶', ''], 'food:out': ['餐廳'], 'fun:leisure': ['樂園', '電影'], 'home:bills': ['電費'], 'tech:telecom': ['中華電信'], 'salary:pay': ['薪水'] }
 };
 NOTES['night logger'] = NOTES.student;
 
@@ -136,7 +136,7 @@ const newOf = G =>
 // as 記一筆 guesses again: the kind stays, the category and sub from the words.
 // (An older guess.mjs, as the app ran it then: a store's name first, else the clues.)
 function typedOf(G, clues, k, note) {
-  const hit = subFromWords(note);
+  const hit = subFromWords(note, k);
   const said = hit ? { cat: subOf(hit).parent, sub: hit } : null;
   if (G.guessTyped) return G.guessTyped(clues, { k, said });
   if (said) return said;

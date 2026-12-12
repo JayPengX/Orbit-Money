@@ -68,8 +68,8 @@ export const COMMON = Object.fromEntries([
   C('out', 'health:clinic', 0.15, [10, 15, 19], [10], 200, 0.6),
   C('out', 'health:meds', 0.15, [12, 19], [15], 200, 0.7),
   C('out', 'social:gift', 0.08, [20], [15], 800, 0.8),
-  C('in', 'salary', 0.23, [10], [11], 40000, 0.5),
-  C('in', 'allowance', 0.25, [20], [20], 1000, 0.8),
+  C('in', 'salary:pay', 0.23, [10], [11], 40000, 0.5),
+  C('in', 'allowance:pocket', 0.25, [20], [20], 1000, 0.8),
   C('in', 'side', 0.08, [20], [20], 3000, 1)
 ]);
 // The hour most people have a meal, for one written down later (weekday's).

@@ -9,7 +9,8 @@ import { brandsFor, brandOf } from '../lib/brands.mjs';
 import { NETWORKS, networkLogo } from '../lib/networks.mjs';
 import { catName, glyph, lookOf, subsOf, subOf, guessCat, guessSub } from '../lib/cats.mjs';
 import { state, W, en, lang, money, dayLabel, today, saved, KINDS, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, card, flow, columnsHere } from '../shell.mjs';
-import { entryRow, openEntry, payOptions, catTiles, subChips, subCols } from './entry.mjs';
+import { entryRow, openEntry, payOptions, catTiles, subChips } from './entry.mjs';
+import { subCols } from '../lib/columns.mjs';
 import { acctTile, methodTile, cardTile, payPic, whatTile } from './pics.mjs';
 
 export function renderAccts(box) {

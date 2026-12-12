@@ -72,13 +72,15 @@ put(b, 'entries', { id: `r-rent-${addDays(day, -2)}`, d: addDays(day, -2), k: 'o
 put(b, 'entries', { id: 'x-steam', d: addDays(day, -6), k: 'out', amt: 1290, cat: 'fun', sub: 'fun:games', note: 'Steam', a: 'a3', via: '', to: '', t: now }, now);
 put(b, 'entries', { id: 'x-cf', d: addDays(day, -11), k: 'out', amt: 155, cat: 'work', sub: 'work:project', note: 'Cloudflare', a: 'a3', via: '', to: '', t: now }, now);
 put(b, 'entries', { id: 'x-nf', d: addDays(day, -12), k: 'out', amt: 390, cat: 'fun', sub: 'fun:media', note: 'Netflix', a: 'a3', via: '', to: '', t: now }, now);
+put(b, 'entries', { id: 'x-bonus', d: addDays(day, -40), k: 'in', amt: 26000, cat: 'salary', sub: 'salary:bonus', note: w('年終獎金'), a: 'a1', via: '', to: '', t: now }, now);
 put(b, 'entries', { id: 'x-div', d: addDays(day, -8), k: 'in', amt: 1860, cat: 'invest', sub: 'invest:dividend', note: w('0050 股利'), a: 'a4', via: '', to: '', t: now }, now);
 // The EasyCard tops itself up from the bank, as the app does when a spend sets it off.
 for (const e of live(b.entries).filter(e => e.a === 'a2').sort((x, y) => x.d.localeCompare(y.d) || x.t - y.t)) autoReload(b, e, now);
-// Before the fifteen (--old): the old places, 蝦皮 under plain 購物. Else the
+// Before the fifteen (--old): the old places, 蝦皮 under plain 購物, 獎金 its own. Else the
 // books as the app leaves them after its upgrades, nothing left to show.
 const OLD = { 'home:daily': 'shop:daily', 'food:grocery': 'shop:daily', 'look:clothes': 'shop:style', 'home:goods': 'shop:tech', 'tech:software': 'digital:ai', 'fun:games': 'digital:games', 'work:project': 'digital:cloud', 'fun:media': 'digital:subs' };
 if (process.argv.includes('--old')) {
+  Object.assign(b.entries['x-bonus'], { cat: 'bonus', sub: '' });
   for (const e of live(b.entries)) if (OLD[e.sub]) Object.assign(e, e.note === w('蝦皮') ? { cat: 'shop', sub: '' } : { cat: OLD[e.sub].split(':')[0], sub: OLD[e.sub] });
   put(b, 'budgets', { id: 'b-shop', cat: 'shop', amt: 4000 }, now);
 } else {
