@@ -9,11 +9,12 @@
 //   TZ=Asia/Taipei node scripts/backtest-guess.mjs --against HEAD  # that commit's guess.mjs too
 //   … --why                                                        # the commonest misses
 //   … --typed                                                      # once the amount is typed
+//   … --words                                                      # once the note is typed (entries with one)
 import { execFileSync } from 'node:child_process';
 import { writeFileSync, rmSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { emptyBooks, put, live } from '../public/lib/books.mjs';
-import { guessSub, useCats } from '../public/lib/cats.mjs';
+import { guessSub, subFromWords, subOf, useCats } from '../public/lib/cats.mjs';
 
 useCats({});
 const DAY = 86_400_000;
@@ -72,6 +73,19 @@ const PEOPLE = {
   }
 };
 
+// What each writes in the note, by what it is ('' left blank), the same
+// store for more than one thing where people do (全家 for lunch and dinner,
+// 星巴克 for one's breakfast and another's coffee): a note says more about
+// the person than about the store. (Their own random stream, so the habits
+// above draw as they always did.)
+const NOTES = {
+  student: { 'food:breakfast': ['美而美', '麥味登', '早餐店', '', ''], 'transport:ride': ['公車', '', '', ''], 'food:lunch': ['學餐', '便當', '全家', ''], 'food:drink': ['50嵐', '清心', '可不可', '全家', ''], 'food:dinner': ['自助餐', '麵店', '全家', ''], 'home:daily': ['全聯', '寶雅'], 'fun:games': ['Steam', '手遊'], 'learn:books': ['博客來', '誠品'], 'fun:leisure': ['威秀', '唱歌'], 'look:clothes': ['Uniqlo', 'GU'], 'food:out': ['火鍋', '燒肉'], allowance: ['零用錢', ''] },
+  office: { 'food:breakfast': ['星巴克', '85度C', '早餐店', ''], 'transport:ride': ['捷運', '', ''], 'food:drink': ['路易莎', 'cama', '星巴克', ''], 'food:lunch': ['便當', '麵', '自助餐', '公司附近', ''], 'food:dinner': ['滷肉飯', '便當', '全家', ''], 'home:daily': ['家樂福', '全聯', 'momo'], 'fun:leisure': ['電影', '展覽'], 'food:out': ['聚餐', '鍋物'], salary: ['薪水'], 'home:bills': ['電費'], 'fun:media': ['Netflix'] },
+  nurse: { 'food:breakfast': ['7-11', '早午餐', ''], 'transport:car': ['加油', '停車'], 'food:lunch': ['7-11', '便當', ''], 'food:drink': ['7-11', '咖啡', ''], 'food:dinner': ['早餐店', '7-11', ''], 'home:daily': ['7-11', '屈臣氏'], 'look:clothes': ['衣服'], 'health:meds': ['藥局'], salary: ['薪水'], 'home:rent': ['房租'] },
+  parent: { 'food:breakfast': ['早餐店', ''], 'home:daily': ['全聯', '家樂福', '菜市場', ''], 'food:lunch': ['便當', '麵', ''], 'family:kids': ['安親班', '尿布', '玩具', ''], 'transport:car': ['加油', ''], 'food:dinner': ['自助餐', '外帶', ''], 'food:out': ['餐廳'], 'fun:leisure': ['樂園', '電影'], 'home:bills': ['電費'], 'tech:telecom': ['中華電信'], salary: ['薪水'] }
+};
+NOTES['night logger'] = NOTES.student;
+
 // Their books over `days` from `start`: each thing done, logged at once (live),
 // that night in one go, or the next morning (for the day before).
 function booksOf(who, { start = '2026-09-01', days = 60, seed = 7 } = {}) {
@@ -79,6 +93,11 @@ function booksOf(who, { start = '2026-09-01', days = 60, seed = 7 } = {}) {
   const r = rng(seed);
   const pick = list => list[Math.floor(r() * list.length)];
   const b = emptyBooks();
+  const rn = rng(seed + 1000);
+  const noteOf = x => {
+    const list = NOTES[who]?.[x.sub || x.cat] || [''];
+    return list[Math.floor(rn() * list.length)];
+  };
   let n = 0;
   for (let i = 0; i < days; i++) {
     const d = addDays(start, i);
@@ -93,7 +112,7 @@ function booksOf(who, { start = '2026-09-01', days = 60, seed = 7 } = {}) {
     done.forEach((x, j) => {
       // (Live: a few minutes after; at night: one after another; the next morning: for yesterday.)
       const t = way < p.live ? at(d, x.h + (2 + r() * 15) / 60) : way < p.live + p.night ? at(d, Math.max(night, x.h + 0.2) + j * 0.03) : at(addDays(d, 1), 7.6 + j * 0.03);
-      put(b, 'entries', { id: `e${n++}`, d, k: x.k, cat: x.cat, sub: x.sub, amt: x.amt, a: x.a, via: '', t }, t);
+      put(b, 'entries', { id: `e${n++}`, d, k: x.k, cat: x.cat, sub: x.sub, amt: x.amt, a: x.a, via: '', note: noteOf(x), t }, t);
     });
   }
   return b;
@@ -113,17 +132,40 @@ const newOf = G =>
 
 // Each entry guessed as its sheet opened, from what came before it.
 // `typed`: the guess once the amount is typed (as 記一筆 guesses again then), else as the sheet opens.
-function score(G, b, misses = null, typed = false) {
+// `words`: once the note is typed too (only the entries with one are counted),
+// as 記一筆 guesses again: the kind stays, the category and sub from the words.
+// (An older guess.mjs, as the app ran it then: a store's name first, else the clues.)
+function typedOf(G, clues, k, note) {
+  const hit = subFromWords(note);
+  const said = hit ? { cat: subOf(hit).parent, sub: hit } : null;
+  if (G.guessTyped) return G.guessTyped(clues, { k, said });
+  if (said) return said;
+  const g = G.guessWhat(clues, { k });
+  return g && { cat: g.cat, sub: g.sub };
+}
+function score(G, b, misses = null, typed = false, words = false) {
   const mine = live(b.entries).sort((x, y) => x.t - y.t);
   const first = mine[0] ? Date.parse(`${mine[0].d}T00:00:00+08:00`) : 0;
   const out = { week1: { of: 0, what: 0, cat: 0, pay: 0 }, weeks2to4: { of: 0, what: 0, cat: 0, pay: 0 }, after: { of: 0, what: 0, cat: 0, pay: 0 }, all: { of: 0, what: 0, cat: 0, pay: 0 } };
   const lastCat = {};
   const before = { entries: {} };
   for (const e of mine) {
+    if (words && !e.note) {
+      before.entries[e.id] = e;
+      lastCat[e.k] = e.cat;
+      continue;
+    }
     const sameDay = new Date(e.t + 8 * 3_600_000).toISOString().slice(0, 10) === e.d;
     const ctx = { day: e.d, at: sameDay ? e.t : null, pl: '', ...(typed ? { amt: e.amt } : {}) };
     const clues = G.cluesFor(before, ctx);
-    const g = newOf(G)(clues, { at: ctx.at, lastCat, first: k => (k === 'in' ? 'salary' : 'food'), mealSub: (cat, t) => guessSub(cat, '', t == null ? null : new Date(t)) });
+    let g = newOf(G)(clues, { at: ctx.at, lastCat, first: k => (k === 'in' ? 'salary' : 'food'), mealSub: (cat, t) => guessSub(cat, '', t == null ? null : new Date(t)) });
+    if (words) {
+      const wc = G.cluesFor(before, { ...ctx, words: e.note });
+      const t = typedOf(G, wc, g.k, e.note);
+      if (t) g = { ...g, cat: t.cat, sub: t.sub || '' };
+      const p = G.guessPay(wc, { k: g.k, cat: g.cat, sub: g.sub })[0];
+      if (p) g = { ...g, a: p.a, via: p.via };
+    }
     const week = Math.floor((Date.parse(`${e.d}T00:00:00+08:00`) - first) / (7 * DAY));
     for (const key of ['all', week < 1 ? 'week1' : week < 4 ? 'weeks2to4' : 'after']) {
       const s = out[key];
@@ -159,17 +201,19 @@ const args = process.argv.slice(2);
 const why = args.includes('--why');
 // --typed: each guess once its amount is typed (an older guess.mjs ignores it: the same as opening).
 const typed = args.includes('--typed');
+// --words: once the note is typed too (only entries with a note).
+const words = args.includes('--words');
 const against = args.includes('--against') ? args[args.indexOf('--against') + 1] : null;
 const runs = [['now', await load(null)], ...(against ? [[against, await load(against)]] : [])];
 const seeds = [7, 11, 23, 42, 99];
-console.log(`category + sub right (category alone, way to pay), ${typed ? 'once the amount is typed' : 'as 記一筆 opens'}, averaged over 5 runs of 60 days each`);
+console.log(`category + sub right (category alone, way to pay), ${[typed && 'once the amount is typed', words && 'once the note is typed (entries with one)'].filter(Boolean).join(', ') || 'as 記一筆 opens'}, averaged over 5 runs of 60 days each`);
 for (const who of Object.keys(PEOPLE)) {
   console.log(`\n${who}`);
   for (const [name, G] of runs.reverse()) {
     const sum = {};
     const misses = why ? new Map() : null;
     for (const seed of seeds) {
-      const r = score(G, booksOf(who, { seed }), misses, typed);
+      const r = score(G, booksOf(who, { seed }), misses, typed, words);
       for (const [k, v] of Object.entries(r)) for (const [m, n] of Object.entries(v)) ((sum[k] ||= {})[m] = (sum[k][m] || 0) + n);
     }
     const line = ['week1', 'weeks2to4', 'after', 'all'].map(k => `${k} ${pct(sum[k].what, sum[k].of)} (${pct(sum[k].cat, sum[k].of)}, ${pct(sum[k].pay, sum[k].of)})`).join(' · ');

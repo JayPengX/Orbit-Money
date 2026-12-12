@@ -153,6 +153,29 @@ test('what most people do gives way to the person\'s own within days: their noon
   assert.equal(noon(), 'fun:sport');
 });
 
+test('a note typed: the person\'s own entries with notes like it decide, else what the words say of a store', () => {
+  assert.deepEqual([...G.wordsIn('阿姨便當 Big Mac')].sort(), ['big', 'mac', '便當', '姨便', '阿姨'].sort());
+  assert.ok(G.wordsAlike(G.wordsIn('雞腿便當'), G.wordsIn('排骨便當')) > 0);
+  assert.equal(G.wordsAlike(G.wordsIn('全家'), G.wordsIn('房租')), 0);
+  const b = B.emptyBooks();
+  let n = 0;
+  const add = (d, hm, cat, sub, amt, note) => B.put(b, 'entries', { id: `w${n++}`, d, k: 'out', cat, sub, amt, a: 'cash', via: '', note, t: at(d, hm) }, at(d, hm));
+  // Lunch at noon most days; at 全家 this person buys cat food, not a meal.
+  for (const d of ['2026-10-26', '2026-10-27', '2026-10-28', '2026-10-29']) add(d, '12:10', 'food', 'food:lunch', 100, '阿姨便當');
+  for (const d of ['2026-10-24', '2026-10-27']) add(d, '12:30', 'family', 'family:pet', 100, '全家 貓罐頭');
+  const typed = (words, said = null) => G.guessTyped(G.cluesFor(b, { day: '2026-10-30', at: at('2026-10-30', '12:15'), amt: 100, words }), { k: 'out', said });
+  assert.equal(typed('').sub, 'food:lunch', 'no note: the hour and the amount');
+  assert.equal(typed('全家').sub, 'family:pet', 'their own 全家 is their pet');
+  assert.equal(typed('排骨便當').sub, 'food:lunch', 'half the words alike is enough');
+  // None of theirs alike: what the words say of a store comes first.
+  const tea = { cat: 'food', sub: 'food:drink' };
+  assert.equal(typed('五十嵐', tea), tea);
+  // One of theirs against a store's words: once is no habit; twice is.
+  assert.equal(typed('全家 貓罐頭', tea).sub, 'family:pet');
+  B.drop(b, 'entries', 'w4', at('2026-10-30', '12:00'));
+  assert.equal(typed('全家 貓罐頭', tea), tea);
+});
+
 test('places: kept to about 100 m, and how far apart', () => {
   assert.equal(G.cellOf(24.80437, 120.96812), '24.804,120.968');
   assert.equal(G.cellOf(NaN, 1), '');
