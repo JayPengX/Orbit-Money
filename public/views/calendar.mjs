@@ -4,7 +4,7 @@
 // (holidays and typhoon days off in red, as a Taiwan calendar has them),
 // and the picked day's entries under it. A swipe across the month goes to
 // the next or the last; the picked day's entries sit right under it.
-import { h, icons, menu, tile, toast } from '#kit/ui.mjs';
+import { h, icons, menu, toast } from '#kit/ui.mjs';
 import { notifyOn } from '#kit/orbit.mjs';
 import { dayOffAt, myPlace } from '#kit/dayoff.mjs';
 import { monthByDay, monthTotals, monthDays, shiftMonth, entriesOn, budgetState, monthLeft, lines } from '../lib/books.mjs';
@@ -14,7 +14,7 @@ import { addDays } from '#kit/format.mjs';
 import { state, hooks, W, en, lang, money, short, monthLabel, dayLabel, today, columns, columnsHere } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
 import { reviewMonth, reviewOf, suggestOf } from '../lib/month.mjs';
-import { catName, catOf, subOf, glyph } from '../lib/cats.mjs';
+import { catName, catOf, subOf } from '../lib/cats.mjs';
 import { testBudget, testTpass } from '../testing.mjs';
 
 const WEEK = en ? ['S', 'M', 'T', 'W', 'T', 'F', 'S'] : ['日', '一', '二', '三', '四', '五', '六'];

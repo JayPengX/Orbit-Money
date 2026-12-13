@@ -10,7 +10,7 @@
 import { h, sheet } from '#kit/ui.mjs';
 import * as kitAI from '#kit/ai.mjs';
 import { readSay, openMeals, MEAL_OPTIONS } from '../lib/say.mjs';
-import { state, W, en, today } from '../shell.mjs';
+import { W, en, today } from '../shell.mjs';
 import { use, lists } from './photo.mjs';
 
 export function openSay() {
