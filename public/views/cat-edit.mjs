@@ -7,7 +7,7 @@
 // person's 自訂, a default they renamed its own name too.
 import { h, icons, tile, sheet, segmented, menu, toast, tick, grip, reorder } from '#kit/ui.mjs';
 import { ask } from '#kit/orbit.mjs';
-import { catList, catOf, subsOf, subOf, catName, glyph, usesOf, saveCat, renameCat, addCat, orderCats, mergeCat, removeCat, catUndo, useBooksCats, goneDefaults, backDefaults, hintOf, CAT_ICONS, CAT_COLORS } from '../lib/cats.mjs';
+import { catList, catOf, subsOf, catName, glyph, usesOf, saveCat, renameCat, addCat, orderCats, mergeCat, removeCat, catUndo, useBooksCats, goneDefaults, backDefaults, hintOf, CAT_ICONS, CAT_COLORS } from '../lib/cats.mjs';
 import { openRecat, recatOpen } from './recat.mjs';
 import { state, W, lang, saved, money, acct, card } from '../shell.mjs';
 import { payOptions } from './entry.mjs';

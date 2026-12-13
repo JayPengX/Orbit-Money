@@ -2,13 +2,13 @@
 // cards owe) and every account by kind with its balance; the repeats
 // (固定收支) and the accounts put away open from 更多. An account opens to its balance, its month, its cards and
 // entries; a credit card to its bill too.
-import { h, icons, tile, sheet, toggle, toast, empty, segmented, menu } from '#kit/ui.mjs';
+import { h, icons, tile, sheet, toggle, toast, segmented, menu } from '#kit/ui.mjs';
 import { ask } from '#kit/orbit.mjs';
 import { balances, worth, ntOf, put, drop, dropAccount, live, adjustBy, cardBill, acctTotals, owed, touches, nextRepeat, runRepeats, ACCOUNT_KINDS, groupOf, historyOf, hasHistory, closeAccount, closeCard, moveAccount, moveCard, snapshot, restore, accountParts } from '../lib/books.mjs';
 import { brandsFor, brandOf } from '../lib/brands.mjs';
 import { NETWORKS, networkLogo } from '../lib/networks.mjs';
 import { catName, glyph, lookOf, subsOf, subOf, guessCat, guessSub } from '../lib/cats.mjs';
-import { state, W, en, lang, money, dayLabel, today, saved, KINDS, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, card, flow, columnsHere } from '../shell.mjs';
+import { state, W, en, lang, money, dayLabel, today, saved, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, flow, columnsHere } from '../shell.mjs';
 import { entryRow, openEntry, payOptions, catTiles, subChips } from './entry.mjs';
 import { subCols } from '../lib/columns.mjs';
 import { acctTile, methodTile, cardTile, payPic, whatTile } from './pics.mjs';

@@ -2,7 +2,7 @@
 // a colour). Glyphs are the kit's icons where it has one, else this app's own
 // on the same 24-unit grid with round 2px strokes.
 import { icons as kitIcons } from '#kit/ui.mjs';
-import { put, drop, live, newId, upgradedAt } from './books.mjs';
+import { put, drop, live, newId } from './books.mjs';
 import { linkedSpend } from './renew.mjs';
 
 const g = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;

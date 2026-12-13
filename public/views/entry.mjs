@@ -8,7 +8,7 @@ import { h, icons, tile, segmented, sheet, menu, toast, tick } from '#kit/ui.mjs
 import { ask } from '#kit/orbit.mjs';
 import { adjSpends, put, drop, live, usualFor, replayReloads, touches, alsoOf, feeOf, backsFor, overBy, alsoOver, newId, FEE, sameAs, balances, ntOf } from '../lib/books.mjs';
 import { catsFor, shownCat, catOf, catName, glyph, lookOf, subsOf, subOf, guessSub, subFromWords, defaultsOf, saveCat, guessCats } from '../lib/cats.mjs';
-import { state, W, en, lang, money, plain, dayLabel, today, saved, acct, acctName, card, allAccounts, openAccounts, cardsOf, payLabel, kindName } from '../shell.mjs';
+import { state, W, lang, money, plain, dayLabel, today, saved, acct, acctName, card, allAccounts, openAccounts, cardsOf, payLabel, kindName } from '../shell.mjs';
 import { payPic, whatTile, acctTile } from './pics.mjs';
 import { cluesFor, guessTyped, guessWhat, guessNew, guessSubIn, guessPay, guessAmts, guessMove, movePair, guessStamp, cellOf } from '../lib/guess.mjs';
 import { snap, openReceipt, receiptLabel, mergeInto } from './photo.mjs';
