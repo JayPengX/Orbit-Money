@@ -80,5 +80,6 @@ node ../Orbit-Core/tools/preview.mjs money cal accts stats inv --webkit --width 
 | This | Also check |
 | --- | --- |
 | What an entry means | a move in `lib/upgrade.mjs` and `BOOKS_V` up, for books already logged; every total through `lines` |
+| The categories | `tools/sample-books.mjs` and the showcase's demo books (`Orbit-Showcase/scripts/demo/money-books.mjs`, its tour in `public/lib/demos.mjs`) in the new ids: old ones open 分類更新了 over the page (12-12 to 12-14 no demo recorded) |
 | The guessing | `scripts/backtest-guess.mjs` before and after |
 | The payload | older copies open; the merge by `u` |
