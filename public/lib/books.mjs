@@ -47,6 +47,7 @@
 //   renew    { id: { id, name, start, n, unit, roll, cat, sub, on, at } } 到期提醒 (lib/renew.mjs).
 
 import { addDays } from '#kit/format.mjs';
+import { gzipB64, gunzipB64 } from '#kit/gzip.mjs';
 
 export const COLLECTIONS = ['accts', 'cards', 'entries', 'budgets', 'recur', 'cats', 'renew'];
 // Removed records are kept this long (a device away longer than this can't
@@ -616,18 +617,6 @@ export function unpackBooks(x) {
   return b;
 }
 
-async function gzipB64(text) {
-  const stream = new Blob([text]).stream().pipeThrough(new CompressionStream('gzip'));
-  const bytes = new Uint8Array(await new Response(stream).arrayBuffer());
-  let bin = '';
-  for (let i = 0; i < bytes.length; i += 0x8000) bin += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
-  return btoa(bin);
-}
-async function gunzipB64(b64) {
-  const bytes = Uint8Array.from(atob(b64), c => c.charCodeAt(0));
-  const stream = new Blob([bytes]).stream().pipeThrough(new DecompressionStream('gzip'));
-  return new Response(stream).text();
-}
 // The Pass's payload: 'm1:' + gzip (base64) of packBooks.
 export const encodeBooks = async books => `m1:${await gzipB64(JSON.stringify(packBooks(books)))}`;
 export async function decodeBooks(payload) {

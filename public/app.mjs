@@ -12,6 +12,7 @@
 import * as kitUI from '#kit/ui.mjs';
 import { passSync } from '#kit/pass-sync.mjs';
 import * as orbitKit from '#kit/orbit.mjs';
+import { deviceCopy } from '#kit/device-copy.mjs';
 import { orbitSession, tabBar, topActions, installGate, watchUpdates, keepOffline, storedAccount, cachedPayload, schedulePush, setNotifyOn, enablePush } from '#kit/orbit.mjs';
 import { decodeBooks, encodeBooks, mergeBooks, runRepeats, put } from './lib/books.mjs';
 import { state, hooks, lang, W, today, dayLabel } from './shell.mjs';
@@ -41,20 +42,9 @@ const q = orbitSession('money', { lang });
 // switch was 100–180 ms of layout on a phone).
 let stamp = 1;
 const absorb = theirs => (state.books = mergeBooks(state.books, theirs));
-const LOCAL_KEY = 'orbit-money.books.v1';
-async function keepLocal() {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify({ account: storedAccount(), payload: await encodeBooks(state.books) }));
-  } catch {}
-}
-function localCopy() {
-  try {
-    const kept = JSON.parse(localStorage.getItem(LOCAL_KEY) || 'null');
-    return kept && kept.account === storedAccount() ? kept.payload : null;
-  } catch {
-    return null;
-  }
-}
+const local = deviceCopy('orbit-money.books.v1', storedAccount);
+const keepLocal = () => local.keep(() => encodeBooks(state.books));
+const localCopy = local.read;
 const pass = passSync(q, {
   decode: decodeBooks,
   encode: () => encodeBooks(state.books),
