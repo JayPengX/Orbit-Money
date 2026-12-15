@@ -1,5 +1,5 @@
 // Orbit Money's own switches in the kit's 測試工具 (hidden until unlocked:
-// Orbit Pass › seven taps on 除錯紀錄). Each is read where that state is
+// Orbit Pass › seven taps on 一般). Each is read where that state is
 // decided, as globalThis.ORBIT_TEST?.flags?.<name>; the kit's clock, place and
 // network switches work here as everywhere. Real money: a switch changes only
 // what is shown or read, never what is saved, and sends nothing new.
