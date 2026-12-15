@@ -100,7 +100,11 @@ export function catTiles(kind, cur, onPick, { find = null, query = () => '' } = 
   // (An older entry's category the set doesn't show stays in view while it's picked.)
   const list = catsFor(kind);
   if (cur && !list.some(c => c.id === cur) && catOf(cur).id === cur && catOf(cur).k === kind) list.push(catOf(cur));
-  const tiles = list.map(c => h('button', { class: 'mn-cat', type: 'button', role: 'radio', 'data-cat': c.id, 'aria-checked': String(c.id === cur), onclick: () => (tick(), onPick(c.id)) }, [tile(glyph(c.icon), c.color), h('span', { class: 'q-fit', text: catName(c, lang) })]));
+  const tiles = list.map(c => {
+    const name = catName(c, lang);
+    const label = c.id === 'look' && name === 'Clothes & beauty' ? 'Style' : name;
+    return h('button', { class: 'mn-cat', type: 'button', role: 'radio', 'aria-label': label === name ? null : name, 'data-cat': c.id, 'aria-checked': String(c.id === cur), onclick: () => (tick(), onPick(c.id)) }, [tile(glyph(c.icon), c.color), h('span', { class: 'q-fit', text: label })]);
+  });
   if (find)
     tiles.push(h('button', { class: 'mn-cat mn-catfind', type: 'button', 'aria-label': W('找分類', 'Find a category'), onclick: async () => {
       const to = await pickCat({ kind, query: query(), title: W('找分類', 'Find a category') });

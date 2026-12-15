@@ -749,3 +749,12 @@ html.q-tabrail:not(.q-float) .mn-entry .mn-cat .q-tile { width: 32px; height: 32
 .mn-catfind .q-tile { color: var(--q-label-2); opacity: 1; filter: none; }
 .mn-catfind .q-tile svg { width: 20px; height: 20px; }
 .mn-row .q-ritem-text small.mn-recat-idea { color: var(--q-accent); font-weight: 600; }
+
+/* Give the sixteen default choices four complete rows, including Find.
+   FullRows continues to fit custom books and the income categories. */
+html[data-look] .mn-entry .mn-cats:has(> :nth-child(16):last-child) {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
+  grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
+}
