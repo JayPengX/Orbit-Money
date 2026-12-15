@@ -250,8 +250,9 @@ const median = list => {
 // two, their average; with one, that month as it was). For each, the whole
 // month and the same days as `ym` so far (`soFar`; the whole while `ym` isn't
 // running), the total and each category's: a category a month didn't have
-// counts as 0 there, so a one-off isn't usual. null with no whole month before.
-// { months: [ym newest first], amt, soFar, cats: Map(cat → { amt, soFar }) }.
+// counts as 0 there, so a one-off isn't usual; `n`, how many entries it
+// usually is in a month it has any. null with no whole month before.
+// { months: [ym newest first], amt, soFar, cats: Map(cat → { amt, soFar, n }) }.
 export function usual(books, ym, today, n = 6) {
   const list = [];
   for (let m = shiftMonth(ym, -1); list.length < n && loggedFrom(books, `${m}-01`); m = shiftMonth(m, -1)) list.push(m);
@@ -262,16 +263,18 @@ export function usual(books, ym, today, n = 6) {
     const cut = day ? `${m}-${String(Math.min(day, monthDays(m))).padStart(2, '0')}` : end;
     const whole = new Map();
     const part = new Map();
+    const times = new Map();
     for (const l of of(books, 'out', `${m}-01`, end)) {
       whole.set(l.cat, (whole.get(l.cat) || 0) + l.amt);
+      times.set(l.cat, (times.get(l.cat) || 0) + 1);
       if (l.d <= cut) part.set(l.cat, (part.get(l.cat) || 0) + l.amt);
     }
-    return { whole, part };
+    return { whole, part, times };
   });
   const tot = map => [...map.values()].reduce((a, b) => a + b, 0);
   const cats = new Map();
   for (const cat of new Set(each.flatMap(x => [...x.whole.keys()])))
-    cats.set(cat, { amt: median(each.map(x => x.whole.get(cat) || 0)), soFar: median(each.map(x => x.part.get(cat) || 0)) });
+    cats.set(cat, { amt: median(each.map(x => x.whole.get(cat) || 0)), soFar: median(each.map(x => x.part.get(cat) || 0)), n: median(each.filter(x => x.whole.get(cat)).map(x => x.times.get(cat))) });
   return { months: list, amt: median(each.map(x => tot(x.whole))), soFar: median(each.map(x => tot(x.part))), cats };
 }
 
@@ -282,11 +285,18 @@ export function usual(books, ym, today, n = 6) {
 // 'near': ahead, and most of a usual month already spent (a category bought
 // in one or two goes is ahead of nothing by the 12th; what counts is that the
 // month's worth is nearly gone).
+// A category paid once or twice a month (TPASS, a bill: `n` ≤ 2) isn't spent by
+// the day: it's judged against the whole month (Jay 12-15: 交通's TPASS of the
+// 1st said 比平常多 243 beside 平常 393, last month's paid the 20th), and while
+// none of it is paid yet it's 'later'. `by`: compared with usual by today (the
+// number shown beside it is then that one). `ref`: what it was compared with.
 export function againstUsual(amt, u, run) {
-  if (!u?.amt) return { fill: 0, mark: null, say: amt > 0 ? 'none' : 'same', diff: amt };
-  const ref = run ? u.soFar : u.amt;
+  if (!u?.amt) return { fill: 0, mark: null, say: amt > 0 ? 'none' : 'same', diff: amt, ref: 0, by: false };
+  const by = run && !(u.n <= 2);
+  if (run && !by && !amt) return { fill: 0, mark: null, say: 'later', diff: 0, ref: u.amt, by };
+  const ref = by ? u.soFar : u.amt;
   const diff = amt - ref;
   const near = Math.max(100, ref * 0.15);
-  const say = run && amt > u.amt ? 'over' : Math.abs(diff) < near ? 'same' : diff < 0 ? 'less' : run && amt >= u.amt * 0.85 ? 'near' : 'more';
-  return { fill: amt / u.amt, mark: run ? u.soFar / u.amt : null, say, diff };
+  const say = run && amt > u.amt + (by ? 0 : near) ? 'over' : Math.abs(diff) < near ? 'same' : diff < 0 ? 'less' : by && amt >= u.amt * 0.85 ? 'near' : 'more';
+  return { fill: amt / u.amt, mark: by ? u.soFar / u.amt : null, say, diff, ref, by };
 }

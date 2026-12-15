@@ -346,6 +346,27 @@ h1, h2, h3, p { margin: 0; }
 .mn-shape-grid span { color: var(--q-label-2); font: 500 12px/16px var(--q-font-rounded); }
 .mn-trend.short .mn-bars { height: 72px; }
 .mn-trend.mn-in-sheet { margin-bottom: 12px; background: var(--q-surface); }
+/* A category's sheet: its amount, against usual, its bars in its colour with their amounts. */
+.mn-cat-head { display: grid; gap: 14px; margin-bottom: 12px; padding: 16px; border-radius: var(--q-r-card); background: var(--q-surface); }
+.mn-cat-top { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 12px; }
+.mn-cat-sum, .mn-cat-vs { display: grid; gap: 2px; min-width: 0; }
+.mn-cat-sum b { font: 600 26px/1.15 var(--q-font-rounded); letter-spacing: -0.01em; }
+.mn-cat-sum small, .mn-cat-vs small { color: var(--q-label-2); font: var(--q-t-caption); }
+.mn-cat-vs { justify-items: end; text-align: right; }
+.mn-cat-vs b { padding: 3px 9px; border-radius: 999px; background: var(--q-fill); font: 600 13px/18px var(--q-font-rounded); white-space: nowrap; }
+.mn-cat-vs.under b { background: color-mix(in srgb, var(--q-green, #34c759) 16%, transparent); color: var(--q-green, #248a3d); }
+.mn-cat-vs.ahead b { background: color-mix(in srgb, var(--q-orange, #ff9500) 18%, transparent); color: var(--q-orange, #c93400); }
+.mn-cat-vs.over b { background: color-mix(in srgb, var(--q-red, #ff3b30) 16%, transparent); color: var(--q-red, #d70015); }
+.mn-cat-head .mn-trend { padding: 0; background: none; }
+.mn-trend-cap.dash::before { content: ''; display: inline-block; width: 14px; margin-right: 6px; border-top: 1px dashed color-mix(in srgb, var(--q-label) 50%, transparent); vertical-align: middle; }
+.mn-cat-head .mn-bars { position: relative; height: 112px; }
+.mn-trend.vals .mn-bars { padding-top: 16px; }
+.mn-cat-head .mn-bar-c i { position: relative; background: color-mix(in srgb, var(--mn-bar) 28%, var(--q-surface)); }
+.mn-cat-head .mn-bar-c.now i, .mn-cat-head .mn-bar-c.picked i { background: var(--mn-bar); }
+.mn-cat-head .mn-bars:has(.picked) .mn-bar-c.now:not(.picked) i { background: color-mix(in srgb, var(--mn-bar) 28%, var(--q-surface)); }
+.mn-bar-c i > b { position: absolute; z-index: 2; bottom: 100%; left: 50%; margin-bottom: 2px; padding: 0 3px; border-radius: 4px; background: var(--q-surface); transform: translateX(-50%); color: var(--q-label-2); font: 500 11px/14px var(--q-font-rounded); white-space: nowrap; }
+.mn-bar-c.now i > b, .mn-bar-c.picked i > b { color: var(--q-label); font-weight: 700; }
+.mn-bars-line { position: absolute; z-index: 1; right: 0; left: 0; height: 0; border-top: 1px dashed color-mix(in srgb, var(--q-label) 40%, transparent); pointer-events: none; }
 .mn-bar-two { display: flex; align-items: flex-end; justify-content: center; gap: 2px; height: 100%; }
 .mn-bar-two > i { flex: 1; max-width: 14px; border-radius: 3px 3px 1px 1px; }
 .mn-bar-two > i.a, .mn-legend i.a { background: var(--mn-in); }

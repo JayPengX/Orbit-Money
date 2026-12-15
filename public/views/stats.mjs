@@ -482,9 +482,11 @@ function donut(rings, say, { size = 140, onpick = null } = {}) {
 
 // Bars, one series (the app's colour on the bar that's now or picked) or two
 // side by side (income and spending); a tap names a bar's amount.
-function bars(buckets, { now = '', top = '', two = false, cls = '', lead = null } = {}) {
-  const max = Math.max(1, ...buckets.flatMap(x => (two ? [x.a, x.b] : [x.a])));
-  const cap = h('small', { class: 'mn-trend-cap num', text: top });
+// (`vals`: each bar's amount over it, a few bars only; `line`: a dashed line
+// at that amount, `top` saying what it is; `color`: the bars in it, the lit one full.)
+function bars(buckets, { now = '', top = '', two = false, cls = '', lead = null, vals = false, line = 0, color = '' } = {}) {
+  const max = Math.max(1, line, ...buckets.flatMap(x => (two ? [x.a, x.b] : [x.a])));
+  const cap = h('small', { class: `mn-trend-cap num${line ? ' dash' : ''}`, text: top });
   const many = buckets.length > 12;
   const height = v => `height:${v > 0 ? Math.max(3, (v / max) * 100) : 0}%`;
   const row = h(
@@ -501,13 +503,18 @@ function bars(buckets, { now = '', top = '', two = false, cls = '', lead = null 
             row.querySelector('.picked')?.classList.remove('picked');
             e.currentTarget.classList.add('picked');
             cap.textContent = x.say;
+            cap.classList.remove('dash');
           }
         },
-        [two ? h('span', { class: 'mn-bar-two' }, [h('i', { class: 'a', style: height(x.a) }), h('i', { class: 'b', style: height(x.b) })]) : h('i', { style: height(x.a) }), h('span', { text: !many || i === 0 || (i + 1) % 5 === 0 ? x.label : '' })]
+        [
+          two ? h('span', { class: 'mn-bar-two' }, [h('i', { class: 'a', style: height(x.a) }), h('i', { class: 'b', style: height(x.b) })]) : h('i', { style: height(x.a) }, vals && x.a > 0 ? [h('b', { class: 'num', text: short(x.a) })] : []),
+          h('span', { text: !many || i === 0 || (i + 1) % 5 === 0 ? x.label : '' })
+        ]
       )
     )
   );
-  return h('div', { class: `mn-trend ${cls}`.trim() }, [lead, row, cap]);
+  if (line) row.append(h('i', { class: 'mn-bars-line', style: `bottom:calc(14px + (100% - 14px) * ${(line / max).toFixed(3)})` }));
+  return h('div', { class: `mn-trend ${cls}${vals ? ' vals' : ''}`.trim(), style: color ? `--mn-bar:${color}` : null }, [lead, row, top ? cap : null]);
 }
 const monthKeys = (from, to) => {
   const out = [];
@@ -788,8 +795,10 @@ function openCat(kind, cat, sub, p) {
   const parts = [...by].sort((a, b) => b[1] - a[1]);
   const color = k => tint(c.color, parts.findIndex(x => x[0] === k), parts.length);
   // (Its subs as a donut too; a tap on a slice shows only that sub's entries.)
+  let showSum = () => {};
   const setOnly = k => {
     only = k;
+    showSum();
     for (const el of split.children) el.setAttribute('aria-pressed', String(only !== null && el.dataset.k === only));
     paint();
   };
@@ -821,26 +830,60 @@ function openCat(kind, cat, sub, p) {
           )
         )
       : null;
-  // (Its own bars on the page's scale, from when the books start; the
-  // period picked lit. Only when it has a trend: two periods or more with some.)
+  // On top one card (Jay 12-15, the grey bars with no numbers: "that UI is
+  // ugly shit"): the amount, beside it what usual is, the same words and
+  // number as 跟平常比 (a month), how many entries; under it its own bars
+  // in its colour, each with its amount, from when the books start, the
+  // period picked lit and a line at usual (or the average of whole periods).
   const now = today();
   const w = state.range === 'custom' ? null : windowOf(state.range, p, now);
+  const shownOf = () => (only === null ? whole : by.get(only) || 0);
+  const countOf = () => (only === null ? list.length : list.filter(l => subKey(l) === only).length);
+  const sumWords = () => {
+    const n = countOf();
+    return W(`${n} 筆`, `${n} ${n === 1 ? 'entry' : 'entries'}`) + (n > 1 ? W(` · 每筆約 ${plain(Math.round(shownOf() / n))}`, ` · about ${plain(Math.round(shownOf() / n))} each`) : '');
+  };
+  const ym = p.from.slice(0, 7);
+  const uc = state.range === 'month' && !sub && kind === 'out' ? usual(B(), ym, now)?.cats.get(cat) : null;
+  const vs = uc?.amt ? againstUsual(whole, uc, now.startsWith(ym)) : null;
+  const vsWord = vs && { over: W('超過平常一整月', 'Past a usual month'), near: W('快到平常一整月', 'Almost a usual month'), more: W(`比平常多 ${plain(vs.diff)}`, `${plain(vs.diff)} over usual`), less: W(`比平常少 ${plain(-vs.diff)}`, `${plain(-vs.diff)} under usual`), same: W('跟平常差不多', 'About usual'), later: W('這個月還沒有', 'None yet this month') }[vs.say];
   let chart = null;
   if (w) {
     const subKeyOk = l => !sub || (sub === '-' ? !subKey(l) : l.sub === sub);
     const list = trendOf(B(), kind, w.from, w.to, w.unit, l => l.cat === cat && subKeyOk(l)).filter(x => x.key >= periodKey(w.unit, firstDay(state.books) || now));
     const cur = periodKey(w.unit, now);
     const done = list.filter(x => wholePeriod(w.unit, x.key, cur, now));
-    const avg = done.length > 1 ? Math.round(done.reduce((n, x) => n + x.amt, 0) / done.length) : 0;
+    const avg = uc?.amt || (done.length > 1 ? Math.round(done.reduce((n, x) => n + x.amt, 0) / done.length) : 0);
     const name = k => (w.unit === 'year' ? (en ? k : `${k}年`) : w.unit === 'month' ? monthLabel(k) : w.unit === 'day' ? dayLabel(k) : W(`${dayLabel(k, { week: false })}那週`, `Week of ${dayLabel(k, { week: false })}`));
     const unitName = { day: W('每天', 'a day'), week: W('每週', 'a week'), month: W('每月', 'a month'), year: W('每年', 'a year') }[w.unit];
+    const few = list.slice(-12);
     if (list.filter(x => x.amt).length > 1)
-      chart = bars(list.slice(-12).map(x => ({ key: x.key, a: x.amt, label: w.unit === 'year' ? x.key : w.unit === 'month' ? monthTick(x.key) : `${Number(x.key.slice(8))}`, say: `${name(x.key)} · ${money(x.amt)}` })), { now: periodKey(w.unit, p.from), top: avg ? W(`${unitName}平均 ${money(avg)}`, `${money(avg)} ${unitName} on average`) : '', cls: 'short mn-in-sheet' });
+      chart = bars(
+        few.map(x => ({ key: x.key, a: x.amt, label: w.unit === 'year' ? x.key : w.unit === 'month' ? monthTick(x.key) : `${Number(x.key.slice(8))}`, say: `${name(x.key)} · ${money(x.amt)}` })),
+        { now: periodKey(w.unit, p.from), vals: few.length <= 8, line: avg, color: c.color, cls: 'short', top: !avg ? '' : uc?.amt ? W(`平常一個月 ${plain(avg)}`, `Usual month ${plain(avg)}`) : W(`${unitName}平均 ${plain(avg)}`, `${plain(avg)} ${unitName} on average`) }
+      );
   }
   paint();
   if (ring && only !== null) ring.pick(only);
   const title = sub && sub !== '-' ? `${catName(c, lang)} › ${catName(subOf(sub), lang)}` : catName(c, lang);
-  sheet({ title, subtitle: `${p.label} · ${money(only === null ? whole : by.get(only) || 0)}`, detent: 'large', body: [chart, ring ? h('div', { class: 'mn-donut-sheet' }, [ring]) : null, split, rows] });
+  const tone = vs ? (vs.say === 'over' ? 'over' : vs.say === 'more' || vs.say === 'near' ? 'ahead' : vs.say === 'less' ? 'under' : '') : '';
+  const head = h('div', { class: 'mn-cat-head', style: `--mn-bar:${c.color}` }, [
+    h('div', { class: 'mn-cat-top' }, [
+      tile(glyph(c.icon), c.color),
+      h('div', { class: 'mn-cat-sum' }, [
+        h('b', { class: 'num q-fit', text: money(shownOf()) }),
+        h('small', { text: sumWords() })
+      ]),
+      // (The usual month is the chart's dashed line, said under it; here only usual by today, or the month with no chart.)
+      vs ? h('div', { class: `mn-cat-vs ${tone}`.trim() }, [h('b', { text: vsWord }), vs.by ? h('small', { class: 'num', text: W(`平常這時 ${plain(vs.ref)}`, `usual by now ${plain(vs.ref)}`) }) : !chart ? h('small', { class: 'num', text: W(`平常一個月 ${plain(uc.amt)}`, `usual month ${plain(uc.amt)}`) }) : null]) : null
+    ]),
+    chart
+  ]);
+  showSum = () => {
+    head.querySelector('.mn-cat-sum b').textContent = money(shownOf());
+    head.querySelector('.mn-cat-sum small').textContent = sumWords();
+  };
+  sheet({ title, subtitle: p.label, detent: 'large', body: [head, ring ? h('div', { class: 'mn-donut-sheet' }, [ring]) : null, split, rows] });
 }
 
 // An account's (or one way to pay's) entries in the period.
@@ -871,7 +914,9 @@ function openPlace(kind, name, p) {
 // bar is the usual month; its fill what's spent; while the month runs, a mark
 // where usual is by today (rent paid on the 1st puts it early), and the words
 // say whether that's ahead. The head says what usual is made of: one month is
-// called last month, never an average.
+// called last month, never an average. The number beside it is what the words
+// compare with: usual by today (平常這時), or the whole month for a category
+// paid once or twice a month (lib/stats.mjs againstUsual).
 function usualCard(p, now) {
   const ym = p.from.slice(0, 7);
   const u = usual(B(), ym, now);
@@ -891,7 +936,8 @@ function usualCard(p, now) {
       near: W('快到平常一整月', 'Almost at usual'),
       more: W(`比平常多 ${plain(v.diff)}`, `Over by ${plain(v.diff)}`),
       less: W(`比平常少 ${plain(-v.diff)}`, `Under by ${plain(-v.diff)}`),
-      same: W('跟平常差不多', 'About usual')
+      same: W('跟平常差不多', 'About usual'),
+      later: W('這個月還沒有', 'None yet this month')
     })[v.say];
   const row = (look, name, amt, x, onclick) => {
     const v = { ...againstUsual(amt, x, run), u: x };
@@ -903,7 +949,7 @@ function usualCard(p, now) {
         h('span', { class: 'mn-usual-bar' }, [h('span', { class: `mn-share${tone}` }, [h('i', { style: `width:${Math.min(100, v.fill * 100)}%` })]), v.mark != null && v.mark > 0 && v.mark < 1 ? h('i', { class: 'mn-usual-mark', style: `left:${(v.mark * 100).toFixed(1)}%` }) : null]),
         h('small', { text: word(v) })
       ]),
-      h('span', { class: 'mn-catval' }, [h('b', { class: 'num', text: money(amt) }), h('small', { class: 'num', text: x.amt ? W(`平常 ${plain(x.amt)}`, `usual ${plain(x.amt)}`) : W('平常 0', 'usual 0') })])
+      h('span', { class: 'mn-catval' }, [h('b', { class: 'num', text: money(amt) }), h('small', { class: 'num', text: v.by ? W(`平常這時 ${plain(v.ref)}`, `usual by now ${plain(v.ref)}`) : W(`平常 ${plain(x.amt || 0)}`, `usual ${plain(x.amt || 0)}`) })])
     ]);
   };
   const n = u.months.length;

@@ -229,3 +229,31 @@ test('against usual: ahead of where usual is by today, over the whole, or about 
   assert.equal(S.againstUsual(900, u, false).say, 'same');
   assert.equal(S.againstUsual(300, { amt: 0, soFar: 0 }, true).say, 'none');
 });
+
+// Jay 12-15 (交通 NT$288, 平常 393, said 比平常多 243): TPASS on the 1st this month, last month's on
+// the 20th. A category paid once or twice a month is judged against the whole month, never by the
+// day; one not paid yet is 'later'; and the number shown is the one compared with.
+test('against usual: a once-a-month payment against the whole month, the number shown the one compared', () => {
+  C.useCats({});
+  const b = B.emptyBooks();
+  const e = (id, d, amt, cat) => B.put(b, 'entries', { id, d, k: 'out', amt, cat, sub: '', a: 'card', via: '' }, T);
+  e('t11', '2026-11-20', 393, 'transport');
+  e('s11', '2026-11-25', 204, 'study');
+  for (let i = 1; i <= 28; i++) e(`f${i}`, `2026-11-${String(i).padStart(2, '0')}`, 300, 'food');
+  e('t12', '2026-12-01', 288, 'transport');
+  B.put(b, 'entries', { id: 'start', d: '2026-10-31', k: 'out', amt: 1, cat: 'food', sub: '', a: 'card', via: '' }, T);
+  const u = S.usual(b, '2026-12', '2026-12-15');
+  const tpass = S.againstUsual(288, u.cats.get('transport'), true);
+  assert.equal(tpass.by, false);
+  assert.equal(tpass.ref, 393);
+  assert.equal(tpass.say, 'less');
+  assert.equal(tpass.mark, null);
+  assert.equal(S.againstUsual(0, u.cats.get('study'), true).say, 'later');
+  // (Day by day spending is still by the day: 15 lunches by the 15th.)
+  const food = S.againstUsual(4500, u.cats.get('food'), true);
+  assert.equal(food.by, true);
+  assert.equal(food.ref, 4500);
+  assert.equal(food.say, 'same');
+  // (A month over: the whole month for everything.)
+  assert.equal(S.againstUsual(288, u.cats.get('transport'), false).by, false);
+});
