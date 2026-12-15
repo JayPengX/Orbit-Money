@@ -285,3 +285,23 @@ test('abroad: the hour and the day are where the phone is', () => {
     process.env.TZ = was;
   }
 });
+
+test('a small amount typed is the person\'s fee: one paid with a transfer counts, and one near their fees, not only the same', () => {
+  const b = B.emptyBooks();
+  let n = 0;
+  const put = (d, hm, e) => B.put(b, 'entries', { id: `e${n++}`, d, via: '', t: at(d, hm), ...e }, at(d, hm));
+  const days = ['2026-11-30', '2026-12-01', '2026-12-02', '2026-12-03', '2026-12-04', '2026-12-07', '2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11'];
+  for (const d of days) {
+    put(d, '12:10', { k: 'out', cat: 'food', sub: 'food:lunch', amt: 95, a: 'cash' });
+    put(d, '15:20', { k: 'out', cat: 'food', sub: 'food:drink', amt: 55, a: 'linepay' });
+    put(d, '18:40', { k: 'out', cat: 'food', sub: 'food:dinner', amt: 120, a: 'cash' });
+  }
+  // The fees: an ATM's NT$15 on a withdrawal, a transfer's NT$10, and a spend's NT$30 fee.
+  put('2026-12-02', '15:00', { k: 'move', a: 'bank', to: 'cash', amt: 2000, fee: 15 });
+  put('2026-12-05', '15:10', { k: 'move', a: 'bank', to: 'bank2', amt: 5000, fee: 10 });
+  put('2026-12-09', '15:05', { k: 'out', cat: 'tech', sub: 'tech:device', amt: 3990, a: 'cc', fee: 30 });
+  const typed = amt => G.guessTyped(G.cluesFor(b, { day: '2026-12-14', at: at('2026-12-14', '15:15'), amt }), { k: 'out' });
+  for (const amt of [15, 10, 12, 20]) assert.deepEqual([amt, typed(amt).cat, typed(amt).sub], [amt, 'tax', 'tax:fee']);
+  // An amount like the person's drink is still the drink at the drink's hour.
+  assert.equal(typed(55).sub, 'food:drink');
+});

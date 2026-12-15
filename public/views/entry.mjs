@@ -126,7 +126,8 @@ export function subChips(cat, cur, onPick) {
 let draft = null;
 const DRAFT_MS = 15 * 60_000;
 // (starts: the day a pass bought now begins, 續購: kept as the spend's `from`, lib/renew.mjs.)
-export function openEntry({ entry = null, day = today(), kind = '', inv = null, amt = 0, note = '', from = '', to = '', cat = '', sub = '', pay = null, starts = '' } = {}) {
+// (typeAmt: the keys up on the amount, 用說的記帳's thing said with none, Jay 12-15: "leave me to type".)
+export function openEntry({ entry = null, day = today(), kind = '', inv = null, amt = 0, note = '', from = '', to = '', cat = '', sub = '', pay = null, starts = '', typeAmt = false } = {}) {
   const b = state.books;
   const was = entry ? b.entries[entry.id] : null;
   if (!entry && !amt && !note && !inv && !cat && !from && draft && draft.d === day && Date.now() - draft.t < DRAFT_MS) ({ amt, note, kind } = { ...draft, kind: kind || draft.k });
@@ -691,6 +692,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     foot: h('div', { class: 'q-sheet-foot' }, [save])
   });
   paint();
+  if (typeAmt) amountIn.focus();
   // Where the phone is (更多 › 智慧帶入 on): the guesses again with it, unless something's been picked by then.
   if (fresh && opt.geo && navigator.geolocation)
     navigator.geolocation.getCurrentPosition(

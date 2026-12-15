@@ -28,7 +28,7 @@ export function renderMore(box) {
   // 用說的記帳 beside it (Jay 11-10): type or dictate, the phone reads plain lines itself.
   const sayRow = h('button', { class: 'q-ritem chevron mn-tool mn-snaprow', type: 'button', onclick: () => openSay() }, [
     tile(glyph(kitIcons.ai ? 'ai' : 'spark'), '#5856d6'),
-    h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('用說的記帳', 'Say what you spent') }), h('small', { text: W('說「早餐 45 午餐 120」', 'Say “breakfast 45, lunch 120”') })])
+    h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('用說的記帳', 'Say what you spent') }), h('small', { text: W('打一句「午餐 120 捷運 30」就記好', 'Type “lunch 120, bus 30” and it’s logged') })])
   ]);
   // 問我的帳 (Jay 11-10): ask about your own books; the phone adds up, AI answers.
   // (data-ai-tap: shown locked with no Orbit AI on the account, a tap says why: kit aiLock.)
