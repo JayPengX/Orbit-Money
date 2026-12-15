@@ -11,7 +11,7 @@
 // too, fading as their own entries grow. The amount is never filled in from
 // a guess, only offered: a tap fills it. Pure, tested (tests/guess.test.mjs).
 import * as fmt from '#kit/format.mjs';
-import { live } from './books.mjs';
+import { live, feeOf, FEE } from './books.mjs';
 
 const { addDays } = fmt;
 // The books' days are the phone's own (wherever it is: 2026-11-06, a coffee at
@@ -84,6 +84,18 @@ const WEEK = Object.values(COMMON).reduce((n, x) => n + x.week, 0);
 const amtNear = (a, amt, spread) => (a > 0 && amt > 0 ? 0.01 + 0.99 * Math.exp(-(Math.log(a / amt) ** 2) / (2 * spread * spread)) : 1);
 // One of the person's own: an amount this near theirs (the same, 1; double, about a tenth).
 const OWN_SPREAD = 0.3;
+// How wide a thing's own amounts are, on a log scale (Silverman's rule: the
+// more of it, the narrower each counts), three of it at least: between 0.15
+// (an amount always the same) and 0.8 (a thing of any amount). Replayed
+// (scripts/backtest-guess.mjs --typed), no one did worse and two did better.
+const MIN_SPREAD = 0.15;
+const MAX_SPREAD = 0.8;
+function spreadOf(xs) {
+  if (xs.length < 3) return OWN_SPREAD;
+  const m = xs.reduce((s, x) => s + x, 0) / xs.length;
+  const sd = Math.sqrt(xs.reduce((s, x) => s + (x - m) ** 2, 0) / (xs.length - 1));
+  return Math.min(MAX_SPREAD, Math.max(MIN_SPREAD, 1.06 * sd * xs.length ** -0.2 + 0.1));
+}
 // One of the person's own with the same note: worth this many more (half alike, half as many).
 const WORDS = 100;
 
@@ -197,7 +209,11 @@ function nightShare(timed, day) {
 // about one entry (`PRIOR`), so a first week isn't all one category.
 export function cluesFor(books, { day, at = null, pl = '', amt = 0, words = '' }) {
   const from = addDays(day, -DAYS);
-  const list = live(books.entries).filter(e => (e.k === 'out' || e.k === 'in') && e.cat && e.d >= from && e.d <= day && !e.auto && !String(e.id).startsWith('r-'));
+  const mine = live(books.entries).filter(e => e.d >= from && e.d <= day && !e.auto && !String(e.id).startsWith('r-'));
+  const list = mine.filter(e => (e.k === 'out' || e.k === 'in') && e.cat);
+  // (A fee paid with a transfer or a spend, an ATM's NT$15, is a 手續費 of its
+  // own: a small amount typed is often the person's fee, Jay 12-15.)
+  for (const e of mine) if (feeOf(e)) list.push({ id: `fee:${e.id}`, d: e.d, t: e.t, pl: e.pl, a: e.a, via: e.via, k: 'out', cat: FEE.cat, sub: FEE.sub, amt: feeOf(e) });
   // (Logged together with another of its day: its hour says little.)
   const timed = list.filter(e => e.t).sort((x, y) => x.t - y.t);
   const together = new Set();
@@ -247,7 +263,13 @@ export function cluesFor(books, { day, at = null, pl = '', amt = 0, words = '' }
     return w;
   };
   // (An amount typed: the clues of about that amount count most.)
-  const byAmt = e => (amt > 0 ? amtNear(amt, e.amt, OWN_SPREAD) : 1);
+  // How far apart the person's own amounts for a thing are (their fees 5 to
+  // 30, their TPASS always 799): a thing that varies takes an amount further
+  // from each of its own, worth as much in all as one that doesn't.
+  const logs = new Map();
+  for (const e of list) if (e.amt > 0) logs.set(what(e), [...(logs.get(what(e)) || []), Math.log(e.amt)]);
+  const spread = new Map([...logs].map(([k, xs]) => [k, spreadOf(xs)]));
+  const byAmt = e => (amt > 0 ? (amtNear(amt, e.amt, spread.get(what(e)) || OWN_SPREAD) * OWN_SPREAD) / (spread.get(what(e)) || OWN_SPREAD) : 1);
   // (A note typed: the person's own entries with words like it count far
   // more, one with other words less: their own 全家 is their own habit.)
   const said = wordsIn(words);
@@ -367,7 +389,7 @@ export function guessTyped(clues, { k, said = null }) {
 // What was guessed for an entry when it was opened, kept on it (`g`) to see how
 // often the guesses are right: "cat|sub|a|via|amt|model". `MODEL` goes up when
 // the way of guessing changes, so the count is of the guesses made now.
-export const MODEL = '4';
+export const MODEL = '5';
 export const guessStamp = ({ cat = '', sub = '', a = '', via = '', amt = 0 }) => `${cat}|${sub}|${a}|${via}|${amt || 0}|${MODEL}`;
 // How the last `n` guessed entries went: { of, what, pay, amt } (each how many were right).
 export function guessScore(books, n = 50) {

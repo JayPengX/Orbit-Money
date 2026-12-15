@@ -142,9 +142,8 @@ async function send(f) {
 
 // One read as what an entry needs: the category (a sub picked means its
 // parent too; none read, the store's words), the way to pay when the picture
-// showed one, and the receipt kept on the entry (`inv`; none for words said:
-// 用說的記帳's entries are no receipt).
-function asBuy(r, said = false) {
+// showed one, and the receipt kept on the entry (`inv`).
+function asBuy(r) {
   const k = r.k === 'in' ? 'in' : 'out';
   const sub = subOf(r.cat);
   const words = `${r.store} ${(r.items || []).map(i => i.name).join(' ')}`;
@@ -161,14 +160,13 @@ function asBuy(r, said = false) {
     cat,
     sub: sub?.id || (cat ? guessSub(cat, words) : ''),
     pay,
-    inv: said ? null : { seller: r.store || '', items: (r.items || []).map(i => ({ name: i.name, qty: 1, price: i.amt })), no: r.invoice || '', day, total: r.total, from: 'photo' }
+    inv: { seller: r.store || '', items: (r.items || []).map(i => ({ name: i.name, qty: 1, price: i.amt })), no: r.invoice || '', day, total: r.total, from: 'photo' }
   };
 }
 
-// (Also 用說的記帳's, views/say.mjs: the same reads, said instead of photographed.)
-export function use(read, { none = W('照片裡沒有看到金額', 'No payment in that picture'), said = false } = {}) {
-  if (!read.length) return toast(none, { tone: 'bad' });
-  const buys = read.map(r => asBuy(r, said));
+function use(read) {
+  if (!read.length) return toast(W('照片裡沒有看到金額', 'No payment in that picture'), { tone: 'bad' });
+  const buys = read.map(asBuy);
   if (buys.length === 1) {
     const [x] = buys;
     return openEntry({ day: x.day, kind: x.k, amt: x.total, note: x.store || x.inv?.items[0]?.name || '', cat: x.cat, sub: x.sub, pay: x.pay, inv: x.inv });
