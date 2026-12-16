@@ -777,3 +777,14 @@ html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
   .mn-entry .mn-cat .q-tile { transition: scale .16s ease; }
   .mn-entry .mn-cat:active .q-tile { scale: .89; }
 }
+
+
+.mn-entry .mn-amount-what:enabled::after { content:'⌄'; margin-inline-start:4px; color:var(--q-label-2); }
+.mn-entry .mn-amount-what:disabled { opacity:1; }
+.mn-entry .mn-cat[aria-checked=true] { color:var(--q-accent); background:var(--a-tint); box-shadow:var(--a-rim); border-radius:14px; }
+.mn-entry .mn-part-p > .q-more { display:flex; margin:0 0 8px auto; padding:10px 14px; border-radius:22px; background:var(--q-fill-3); }
+.mn-entry .mn-part-p > .q-more[hidden] { display:none; }
+.mn-entry .mn-subchip[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--q-accent); }
+@media(min-height:680px) and (max-width:699px) {
+ html:not(.q-kb) .mn-entry > .mn-part-a { position:sticky; top:60px; z-index:2; background:var(--q-sheet); padding-block-end:8px; }
+}
