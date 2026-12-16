@@ -10,7 +10,7 @@ import { adjSpends, put, drop, live, usualFor, replayReloads, touches, alsoOf, f
 import { catsFor, shownCat, catOf, catName, glyph, lookOf, subsOf, subOf, guessSub, subFromWords, defaultsOf, saveCat, guessCats } from '../lib/cats.mjs';
 import { state, W, lang, money, plain, dayLabel, today, saved, acct, acctName, card, allAccounts, openAccounts, cardsOf, payLabel, kindName } from '../shell.mjs';
 import { payPic, whatTile, acctTile } from './pics.mjs';
-import { cluesFor, guessTyped, guessWhat, guessNew, guessSubIn, guessPay, guessAmts, guessMove, movePair, guessStamp, cellOf } from '../lib/guess.mjs';
+import { cluesFor, guessTyped, guessWhat, guessNew, guessScore, guessSubIn, guessPay, guessAmts, guessMove, movePair, guessStamp, cellOf } from '../lib/guess.mjs';
 import { snap, openReceipt, receiptLabel, mergeInto } from './photo.mjs';
 import { openSay } from './say.mjs';
 import { pickCat } from './recat.mjs';
@@ -100,7 +100,11 @@ export function catTiles(kind, cur, onPick, { find = null, query = () => '' } = 
   // (An older entry's category the set doesn't show stays in view while it's picked.)
   const list = catsFor(kind);
   if (cur && !list.some(c => c.id === cur) && catOf(cur).id === cur && catOf(cur).k === kind) list.push(catOf(cur));
-  const tiles = list.map(c => h('button', { class: 'mn-cat', type: 'button', role: 'radio', 'data-cat': c.id, 'aria-checked': String(c.id === cur), onclick: () => (tick(), onPick(c.id)) }, [tile(glyph(c.icon), c.color), h('span', { class: 'q-fit', text: catName(c, lang) })]));
+  const tiles = list.map(c => {
+    const name = catName(c, lang);
+    const label = c.id === 'look' && name === 'Clothes & beauty' ? 'Style' : name;
+    return h('button', { class: 'mn-cat', type: 'button', role: 'radio', 'aria-label': label === name ? null : name, 'data-cat': c.id, 'aria-checked': String(c.id === cur), onclick: () => (tick(), onPick(c.id)) }, [tile(glyph(c.icon), c.color), h('span', { class: 'q-fit', text: label })]);
+  });
   if (find)
     tiles.push(h('button', { class: 'mn-cat mn-catfind', type: 'button', 'aria-label': W('找分類', 'Find a category'), onclick: async () => {
       const to = await pickCat({ kind, query: query(), title: W('找分類', 'Find a category') });
@@ -371,6 +375,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     const shown = sum ? plain(sum) : '';
     if (amountIn.value !== shown) amountIn.value = shown;
     sizer.textContent = shown || '0';
+    save.textContent = sum > 0 && shown.length <= 12 ? W(`儲存 ${money(sum)}`, `Save ${money(sum)}`) : W('儲存', 'Save');
     save.disabled = !(sum > 0) || (f.k === 'move' && (!f.to || f.to === f.a));
     paintUnits();
     paintMerge();
@@ -411,6 +416,9 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   }
   const nameWidth = t => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 0x2e80 ? 0.55 : 1), 0);
   function paintSubs() {
+    reveal.hidden = cats.hidden || expanded || f.k !== 'out' || !subsOf(f.cat).length;
+    if (!reveal.hidden) cats.style.display = 'none';
+    else cats.style.removeProperty('display');
     const list = cats.hidden ? [] : subChips(f.cat, f.sub, id => ((touched = chose = true), (f.sub = id), guessPayFor(), applyDefaults(), paintAmount(), paintPay(), paintSubs(), paintWhat()));
     subs.hidden = !list.length;
     subs.style.setProperty('--n', subCols(list.length));
@@ -419,6 +427,17 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     subs.classList.toggle('few', list.length <= 4 || (list.length <= 5 && list.reduce((n, x) => n + nameWidth(x.textContent), 0) <= 14));
     subs.replaceChildren(...list);
   }
+  // Keep the full grid for new books and frequent corrections. For a
+  // reliable repeated guess, one tap opens the same grid without a new sheet.
+  const accuracy = blank && fresh ? guessScore(b, 10) : null;
+  const compact = accuracy && accuracy.of >= 5 && accuracy.what >= accuracy.of * 0.8;
+  let expanded = !compact;
+  const reveal = h('button', { type: 'button', class: 'q-more q-kb-hide', text: W('全部分類', 'All categories'), onclick: () => {
+    expanded = true;
+    reveal.hidden = true;
+    cats.style.removeProperty('display');
+    cats.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+  } });
   let catsKind = '';
   function paint() {
     paintAmount();
@@ -629,7 +648,17 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     ((handled = true), s.close());
     if (reloaded) return toast(W(`${acct(f.a)?.name} 自動加值 ${money(reloaded)}`, `${acct(f.a)?.name} topped up ${money(reloaded)}`)), saved();
     if (!was && (f.k === 'out' || f.k === 'in') && suggest(rec)) return saved();
-    toast(was ? W('已更新', 'Updated') : W('記好了', 'Saved'));
+    // Undo only a new, independent spend. Recheck identity and links in
+    // case the book changed during the toast. Never undo an import or transfer.
+    if (blank && f.k === 'out' && !shares.length && !rec.inv && !rec.also && !rec.fee && !rec.from) {
+      toast(W(`已記下 ${money(sum)}`, `Saved ${money(sum)}`), { ms: 6000, action: { label: W('復原', 'Undo'), onTap: () => {
+        if (state.books !== b || b.entries[kept.id] !== kept || live(b.entries).some(r => r.of === kept.id || r.for === kept.id))
+          return toast(W('這筆已變更，請到明細確認', 'Entry changed. Check its details.'));
+        drop(b, 'entries', kept.id);
+        replayReloads(b, touches(kept), kept.d);
+        saved();
+      } } });
+    } else toast(was ? W('已更新', 'Updated') : W('記好了', 'Saved'));
     saved();
   }
 
@@ -686,7 +715,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     body: [
       mergeRow,
       h('div', { class: 'mn-part mn-part-a' }, [f.k === 'adj' ? null : (kinds.classList.add('q-kb-hide'), kinds), amountRow]),
-      h('div', { class: 'mn-part mn-part-p' }, [cats, subs, moveRow]),
+      h('div', { class: 'mn-part mn-part-p' }, [reveal, cats, subs, moveRow]),
       h('div', { class: 'mn-part mn-part-b' }, [unitRow, pills, noteRow, extras, invRow])
     ],
     foot: h('div', { class: 'q-sheet-foot' }, [save])
