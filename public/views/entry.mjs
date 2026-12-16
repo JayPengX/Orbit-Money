@@ -304,7 +304,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     h('button', { class: 'mn-amount-what', type: 'button', onclick: () => {
       amountIn.blur();
       if (cats.hidden) return;
-      if (!reveal.hidden) reveal.click();
+      if (!expanded) reveal.click();
       const current = cats.querySelector('[aria-checked=true]') || cats.querySelector('button');
       current?.focus({preventScroll:true});
       current?.scrollIntoView({block:'nearest'});
@@ -424,10 +424,10 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   }
   const nameWidth = t => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 0x2e80 ? 0.55 : 1), 0);
   function paintSubs() {
-    reveal.hidden = cats.hidden || expanded || f.k !== 'out' || !subsOf(f.cat).length;
-    reveal.setAttribute('aria-expanded', String(expanded));
-    if (!reveal.hidden) cats.style.display = 'none';
-    else cats.style.removeProperty('display');
+    reveal.hidden = cats.hidden;
+    reveal.textContent = expanded ? W('收起分類', 'Collapse categories') : W('全部分類', 'All categories');
+    reveal.setAttribute('aria-expanded', String(expanded && !cats.hidden));
+    cats.style.display = expanded ? '' : 'none';
     const list = cats.hidden ? [] : subChips(f.cat, f.sub, id => ((touched = chose = true), (f.sub = id), guessPayFor(), applyDefaults(), paintAmount(), paintPay(), paintSubs(), paintWhat()));
     subs.hidden = !list.length;
     subs.style.setProperty('--n', subCols(list.length));
@@ -442,11 +442,9 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const compact = accuracy && accuracy.of >= 5 && accuracy.what >= accuracy.of * 0.8;
   let expanded = !compact;
   const reveal = h('button', { type: 'button', class: 'q-more q-kb-hide', text: W('全部分類', 'All categories'), onclick: () => {
-    expanded = true;
-    reveal.setAttribute('aria-expanded', 'true');
-    reveal.hidden = true;
-    cats.style.removeProperty('display');
-    cats.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+    expanded = !expanded;
+    paintSubs();
+    if (expanded) cats.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
   } });
   let catsKind = '';
   function paint() {
@@ -715,7 +713,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const s = sheet({
     title: was ? W('編輯', 'Edit') : W('記一筆', 'New entry'),
     lead,
-    cls: 'mn-entry',
+    cls: 'mn-entry mn-adaptive-entry',
     onClose: () => {
       if (!handled && !was && !f.auto && Number(f.amt) > 0) draft = { d: f.d, k: f.k, amt: Number(f.amt), note: f.note, t: Date.now() };
     },

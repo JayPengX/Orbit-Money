@@ -88,3 +88,5 @@ node ../Orbit-Core/tools/preview.mjs money cal accts stats inv --webkit --width 
 ## Adaptive preview
 
 Tap the category beside the amount to reach the currently selected tile. The amount stays in reach while choosing categories on tall phones.
+
+Adaptive puts the amount above the selected category and offers an expandable category tray in the same entry sheet.
