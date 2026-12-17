@@ -762,8 +762,8 @@ html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
 /* Adaptive */
 
 .mn-entry .mn-amount {
-  background: linear-gradient(112deg,var(--a-tint),var(--q-surface));
-  box-shadow: inset 0 0 0 1px color-mix(in srgb,var(--q-accent) 26%,transparent);
+  background: var(--q-surface);
+  box-shadow: none;
 }
 .mn-entry .mn-amount:focus-within { box-shadow: inset 0 0 0 2px var(--q-accent); }
 .mn-entry .mn-cat:is(.picked,[aria-pressed=true]) { background: var(--a-tint); border-radius: 14px; }
@@ -794,7 +794,7 @@ html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
   display: grid; grid-template-columns: minmax(0, 1fr);
   gap: 4px; min-height: 116px; padding: 12px 16px;
   border-radius: 23px;
-  background: radial-gradient(ellipse at 80% -25%, color-mix(in srgb,var(--q-accent) 32%,transparent),transparent 75%), var(--q-surface);
+  background: var(--q-surface);
   box-shadow: var(--a-rim), var(--a-depth);
 }
 .mn-adaptive-entry .mn-amount-n { grid-row: 1; padding: 0; height: auto; min-height: 51px; justify-content: center; }
@@ -819,3 +819,10 @@ html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
   .mn-adaptive-entry .mn-amount-n { min-height: 42px; }
   .mn-adaptive-entry .mn-amount { min-height: 90px; }
 }
+
+/* Adaptive: where this pace ends the month is a faded solid block on top of the bar, and the usual
+   month a plain faint rule; no dashed outlines. */
+html[data-app] .mn-pbar .mn-pbar-col i.mn-pbar-ahead, html[data-app] .mn-pbar.on .mn-pbar-col i.mn-pbar-ahead { border: 0; background: rgba(246, 196, 83, 0.3); }
+html[data-app] .mn-pbar-avg { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+html[data-app] .mn-bars-line { border-top-style: solid; }
+html[data-app] :is(.mn-chart-key i, .mn-trend-cap.dash::before) { border-top-style: solid; }
