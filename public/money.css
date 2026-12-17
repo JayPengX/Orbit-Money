@@ -779,45 +779,12 @@ html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
 }
 
 
-.mn-entry .mn-amount-what:enabled::after { content:'⌄'; margin-inline-start:4px; color:var(--q-label-2); }
-.mn-entry .mn-amount-what:disabled { opacity:1; }
 .mn-entry .mn-cat[aria-checked=true] { color:var(--q-accent); background:var(--a-tint); box-shadow:var(--a-rim); border-radius:14px; }
 .mn-entry .mn-part-p > .q-more { display:flex; margin:0 0 8px auto; padding:10px 14px; border-radius:22px; background:var(--q-fill-3); }
 .mn-entry .mn-part-p > .q-more[hidden] { display:none; }
 .mn-entry .mn-subchip[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--q-accent); }
 @media(min-height:680px) and (max-width:699px) {
  html:not(.q-kb) .mn-entry > .mn-part-a { position:sticky; top:60px; z-index:2; background:var(--q-sheet); padding-block-end:8px; }
-}
-
-/* Adaptive entry: a large amount above an independent category tray. */
-.mn-adaptive-entry .mn-amount {
-  display: grid; grid-template-columns: minmax(0, 1fr);
-  gap: 4px; min-height: 116px; padding: 12px 16px;
-  border-radius: 23px;
-  background: var(--q-surface);
-  box-shadow: var(--a-rim), var(--a-depth);
-}
-.mn-adaptive-entry .mn-amount-n { grid-row: 1; padding: 0; height: auto; min-height: 51px; justify-content: center; }
-.mn-adaptive-entry .mn-amount :is(.mn-amount-size,.mn-amount-box > input.mn-amount-in) {
-  font-size: clamp(26px, 9vw, 46px); line-height: 52px; height: 52px; text-align: center;
-}
-.mn-adaptive-entry .mn-amount-what {
-  justify-self: center; min-width: 0; max-width: 100%;
-  min-height: 36px; padding: 3px 9px; border-radius: 999px;
-  background: var(--q-fill); box-shadow: var(--a-rim);
-}
-.mn-adaptive-entry .mn-amount-tile :is(.q-tile,svg) { width: 26px; height: 26px; }
-.mn-adaptive-entry .mn-part-p:not(:has(.mn-move:not([hidden]))) {
-  border-radius: 20px; padding: 9px;
-  background: var(--q-surface); box-shadow: var(--a-rim);
-}
-.mn-adaptive-entry .mn-part-p > .q-more {
-  margin: 0 4px 4px auto; background: transparent; font-size: 13px;
-}
-.mn-adaptive-entry .mn-amount .mn-amount-cat { min-width: 0; }
-@media (max-height: 520px) {
-  .mn-adaptive-entry .mn-amount-n { min-height: 42px; }
-  .mn-adaptive-entry .mn-amount { min-height: 90px; }
 }
 
 /* Adaptive: where this pace ends the month is a faded solid block on top of the bar, and the usual

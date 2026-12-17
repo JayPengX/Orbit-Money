@@ -301,14 +301,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const catTile = h('span', { class: 'mn-amount-tile' });
   const catText = h('span', { class: 'mn-amount-cat q-fit' });
   const amountRow = h('div', { class: 'mn-amount' }, [
-    h('button', { class: 'mn-amount-what', type: 'button', onclick: () => {
-      amountIn.blur();
-      if (cats.hidden) return;
-      if (!expanded) reveal.click();
-      const current = cats.querySelector('[aria-checked=true]') || cats.querySelector('button');
-      current?.focus({preventScroll:true});
-      current?.scrollIntoView({block:'nearest'});
-    } }, [catTile, catText]),
+    h('button', { class: 'mn-amount-what', type: 'button', onclick: () => amountIn.blur() }, [catTile, catText]),
     h('label', { class: 'mn-amount-n' }, [h('span', { class: 'mn-amount-cur', text: 'NT$' }), h('span', { class: 'mn-amount-box' }, [sizer, amountIn])])
   ]);
   // (.q-kb-hide: behind the keys while the note is typed, so the sheet fits above them.)
@@ -418,16 +411,14 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   function paintWhat() {
     const look = f.k === 'move' || f.k === 'adj' ? lookOf({ k: f.k }) : catOf(f.cat);
     const fine = f.k === 'out' || f.k === 'in' ? subOf(f.sub) : null;
-    catTile.parentElement.disabled = ['move','adj'].includes(f.k);
     catTile.replaceChildren(whatTile(look, fine?.id, 44));
     catText.textContent = f.k === 'move' ? W('轉帳', 'Transfer') : f.k === 'adj' ? W('調整餘額', 'Balance fix') : catName(fine || look, lang);
   }
   const nameWidth = t => [...t].reduce((n, c) => n + (c.charCodeAt(0) < 0x2e80 ? 0.55 : 1), 0);
   function paintSubs() {
-    reveal.hidden = cats.hidden;
-    reveal.textContent = expanded ? W('收起分類', 'Collapse categories') : W('全部分類', 'All categories');
-    reveal.setAttribute('aria-expanded', String(expanded && !cats.hidden));
-    cats.style.display = expanded ? '' : 'none';
+    reveal.hidden = cats.hidden || expanded || f.k !== 'out' || !subsOf(f.cat).length;
+    if (!reveal.hidden) cats.style.display = 'none';
+    else cats.style.removeProperty('display');
     const list = cats.hidden ? [] : subChips(f.cat, f.sub, id => ((touched = chose = true), (f.sub = id), guessPayFor(), applyDefaults(), paintAmount(), paintPay(), paintSubs(), paintWhat()));
     subs.hidden = !list.length;
     subs.style.setProperty('--n', subCols(list.length));
@@ -442,9 +433,10 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const compact = accuracy && accuracy.of >= 5 && accuracy.what >= accuracy.of * 0.8;
   let expanded = !compact;
   const reveal = h('button', { type: 'button', class: 'q-more q-kb-hide', text: W('全部分類', 'All categories'), onclick: () => {
-    expanded = !expanded;
-    paintSubs();
-    if (expanded) cats.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
+    expanded = true;
+    reveal.hidden = true;
+    cats.style.removeProperty('display');
+    cats.querySelector('[aria-checked="true"]')?.focus({ preventScroll: true });
   } });
   let catsKind = '';
   function paint() {
@@ -713,7 +705,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const s = sheet({
     title: was ? W('編輯', 'Edit') : W('記一筆', 'New entry'),
     lead,
-    cls: 'mn-entry mn-adaptive-entry',
+    cls: 'mn-entry',
     onClose: () => {
       if (!handled && !was && !f.auto && Number(f.amt) > 0) draft = { d: f.d, k: f.k, amt: Number(f.amt), note: f.note, t: Date.now() };
     },
