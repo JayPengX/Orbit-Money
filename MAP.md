@@ -84,3 +84,9 @@ node ../Orbit-Core/tools/preview.mjs money cal accts stats inv --webkit --width 
 | The categories | `tools/sample-books.mjs` and the showcase's demo books (`Orbit-Showcase/scripts/demo/money-books.mjs`, its tour in `public/lib/demos.mjs`) in the new ids: old ones open 分類更新了 over the page (12-12 to 12-14 no demo recorded) |
 | The guessing | `scripts/backtest-guess.mjs` before and after |
 | The payload | older copies open; the merge by `u` |
+
+## Adaptive preview
+
+Tap the category beside the amount to reach the currently selected tile. The amount stays in reach while choosing categories on tall phones.
+
+Adaptive puts the amount above the selected category and offers an expandable category tray in the same entry sheet.
