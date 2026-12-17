@@ -758,3 +758,38 @@ html[data-look] .mn-entry .mn-cats:has(> :nth-child(16):last-child) {
 html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
   grid-template-columns: repeat(auto-fill, minmax(62px, 1fr));
 }
+
+/* Adaptive */
+
+.mn-entry .mn-amount {
+  background: var(--q-surface);
+  box-shadow: none;
+}
+.mn-entry .mn-amount:focus-within { box-shadow: inset 0 0 0 2px var(--q-accent); }
+.mn-entry .mn-cat:is(.picked,[aria-pressed=true]) { background: var(--a-tint); border-radius: 14px; }
+.mn-sum .mn-sum-figs { font-variant-numeric: tabular-nums; }
+.mn-day .mn-row { min-height: 48px; }
+@media (min-width:720px) {
+  .mn-entry .mn-amount { min-height: 86px; padding-inline: 20px; }
+  .mn-entry .mn-cat { min-height: 62px; }
+}
+@media (prefers-reduced-motion:no-preference) {
+  .mn-entry .mn-cat .q-tile { transition: scale .16s ease; }
+  .mn-entry .mn-cat:active .q-tile { scale: .89; }
+}
+
+
+.mn-entry .mn-cat[aria-checked=true] { color:var(--q-accent); background:var(--a-tint); box-shadow:var(--a-rim); border-radius:14px; }
+.mn-entry .mn-part-p > .q-more { display:flex; margin:0 0 8px auto; padding:10px 14px; border-radius:22px; background:var(--q-fill-3); }
+.mn-entry .mn-part-p > .q-more[hidden] { display:none; }
+.mn-entry .mn-subchip[aria-pressed=true] { box-shadow:inset 0 0 0 1px var(--q-accent); }
+@media(min-height:680px) and (max-width:699px) {
+ html:not(.q-kb) .mn-entry > .mn-part-a { position:sticky; top:60px; z-index:2; background:var(--q-sheet); padding-block-end:8px; }
+}
+
+/* Adaptive: where this pace ends the month is a faded solid block on top of the bar, and the usual
+   month a plain faint rule; no dashed outlines. */
+html[data-app] .mn-pbar .mn-pbar-col i.mn-pbar-ahead, html[data-app] .mn-pbar.on .mn-pbar-col i.mn-pbar-ahead { border: 0; background: rgba(246, 196, 83, 0.3); }
+html[data-app] .mn-pbar-avg { border-top: 1px solid rgba(255, 255, 255, 0.22); }
+html[data-app] .mn-bars-line { border-top-style: solid; }
+html[data-app] :is(.mn-chart-key i, .mn-trend-cap.dash::before) { border-top-style: solid; }
