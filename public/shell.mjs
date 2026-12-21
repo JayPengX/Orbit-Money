@@ -57,11 +57,11 @@ export const monthLabel = (ym, { year = true } = {}) => {
 
 // Accounts, by kind's order then their own.
 export const KINDS = {
-  cash: { zh: '現金', en: 'Cash', icon: 'coin', color: '#34c759' },
-  bank: { zh: '銀行帳戶', en: 'Bank accounts', icon: 'bank', color: '#0088ff' },
-  ticket: { zh: '儲值卡', en: 'Stored-value cards', icon: 'ticket', color: '#00c3d0' },
-  wallet: { zh: '電子支付', en: 'E-wallets', icon: 'phone', color: '#cb30e0' },
-  credit: { zh: '信用卡', en: 'Credit cards', icon: 'card', color: '#ff8d28' },
+  cash: { zh: '現金', en: 'Cash', icon: 'coin', color: '#0e9a3f' },
+  bank: { zh: '銀行帳戶', en: 'Bank accounts', icon: 'bank', color: '#1881e1' },
+  ticket: { zh: '儲值卡', en: 'Stored-value cards', icon: 'ticket', color: '#058eaf' },
+  wallet: { zh: '電子支付', en: 'E-wallets', icon: 'phone', color: '#9f5dcb' },
+  credit: { zh: '信用卡', en: 'Credit cards', icon: 'card', color: '#ee7a1f' },
   other: { zh: '其他', en: 'Other', icon: 'wallet', color: '#8e8e93' }
 };
 export const kindName = k => (en ? KINDS[k]?.en : KINDS[k]?.zh) || k;

@@ -48,7 +48,7 @@ export function tableCard(t, mark = []) {
 // A row's picture (Jay 11-11: "icon, images… native and beautiful"): a
 // category its own tile, a way to pay its card's or account's picture, the
 // rest the glyph the table named (the family draws no emoji, 10-19).
-const PIC_TINT = { pin: '#ff383c', calendar: '#0088ff', target: '#34c759', card: '#ff8d28', wallet: '#ca8a04' };
+const PIC_TINT = { pin: '#d24c49', calendar: '#1881e1', target: '#0e9a3f', card: '#ee7a1f', wallet: '#ca8a04' };
 function leadOf(r) {
   if (r.pay) {
     const [a, via] = r.pay.split('|');

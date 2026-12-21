@@ -39,7 +39,7 @@ const icon = name => GLYPHS[name] || kitIcons[name] || kitIcons.grid;
 // The person can still add, rename, hide or delete their own (and ours).
 const S = (cat, list) => list.map(([key, zh, en, hz, he]) => ({ id: `${cat}:${key}`, zh, en, hint: hz || '', hintEn: he || '', parent: cat }));
 export const OUT = [
-  { id: 'food', zh: '餐飲', en: 'Food', icon: 'food', color: '#ff8d28', subs: S('food', [
+  { id: 'food', zh: '餐飲', en: 'Food', icon: 'food', color: '#ee7a1f', subs: S('food', [
     ['breakfast', '早餐', 'Breakfast', '早餐店、早午餐', 'Breakfast, brunch'],
     ['lunch', '午餐', 'Lunch', '便當、自助餐、午間外送', 'Lunch boxes, buffets'],
     ['dinner', '晚餐', 'Dinner', '晚餐、宵夜、聚餐', 'Dinner, late-night food'],
@@ -48,7 +48,7 @@ export const OUT = [
     ['grocery', '食材', 'Groceries', '買菜、生鮮、蔬果、肉、自己煮的', 'Fresh food, vegetables, meat to cook']
   ]) },
   // (TPASS on its own, Jay 2026-10-27; YouBike on its own, 11-19.)
-  { id: 'transport', zh: '交通', en: 'Transport', icon: 'bus', color: '#0088ff', subs: S('transport', [
+  { id: 'transport', zh: '交通', en: 'Transport', icon: 'bus', color: '#1881e1', subs: S('transport', [
     ['tpass', 'TPASS', 'TPASS', 'TPASS、定期票、月票', 'TPASS, monthly passes'],
     ['ride', '捷運公車', 'Metro & bus', '捷運、公車、輕軌、渡輪', 'Metro, bus, light rail, ferry'],
     ['taxi', '計程車', 'Taxi', '計程車、Uber、yoxi、大車隊', 'Taxi, Uber, yoxi'],
@@ -56,37 +56,37 @@ export const OUT = [
     ['long', '長途', 'Long trips', '高鐵、台鐵、客運', 'High-speed rail, trains, coaches'],
     ['car', '汽機車', 'Car & scooter', '加油、充電、停車、ETC、保養', 'Fuel, charging, parking, tolls, servicing']
   ]) },
-  { id: 'home', zh: '居住', en: 'Home', icon: 'home', color: '#6155f5', subs: S('home', [
+  { id: 'home', zh: '居住', en: 'Home', icon: 'home', color: '#6b71e3', subs: S('home', [
     ['rent', '房租房貸', 'Rent & mortgage', '房租、房貸、押金', 'Rent, mortgage, deposit'],
     ['bills', '水電瓦斯', 'Utilities', '電費、水費、瓦斯費', 'Power, water, gas'],
     ['daily', '日用品', 'Household', '衛生紙、清潔用品、洗髮精、牙膏、雨傘', 'Tissues, cleaning, toiletries, umbrellas'],
     ['goods', '家具家電', 'Furniture & appliances', '家具、寢具、廚具、收納、冰箱、吹風機', 'Furniture, bedding, kitchenware, appliances'],
     ['fix', '居家服務', 'Home services', '管理費、修繕、搬家、洗衣、打掃', 'Building fees, repairs, moving, laundry']
   ]) },
-  { id: 'look', zh: '服飾美容', en: 'Clothes & beauty', icon: 'bag', color: '#ff2d55', subs: S('look', [
+  { id: 'look', zh: '服飾美容', en: 'Clothes & beauty', icon: 'bag', color: '#cb4b80', subs: S('look', [
     ['clothes', '服飾鞋包', 'Clothes & shoes', '衣服、鞋子、包包、飾品', 'Clothes, shoes, bags, accessories'],
     ['beauty', '美妝保養', 'Beauty', '化妝品、保養品、香水', 'Make-up, skincare, perfume'],
     ['hair', '美髮美容', 'Hair & salon', '剪髮、染髮、美甲、美睫、按摩', 'Haircuts, nails, lashes, massage']
   ]) },
-  { id: 'tech', zh: '科技', en: 'Tech', icon: 'phone', color: '#5e5ce6', subs: S('tech', [
+  { id: 'tech', zh: '科技', en: 'Tech', icon: 'phone', color: '#6b71e3', subs: S('tech', [
     ['device', '3C 設備', 'Devices', '手機、電腦、平板、耳機、配件、維修', 'Phones, computers, earbuds, accessories, repairs'],
     ['telecom', '電信網路', 'Phone & internet', '手機月租、家裡網路、預付卡', 'Phone plans, home internet'],
     ['software', '軟體訂閱', 'Software', 'iCloud、AI 方案、App、雲端空間', 'iCloud, AI plans, apps, cloud storage']
   ]) },
-  { id: 'fun', zh: '娛樂', en: 'Fun', icon: 'tv', color: '#cb30e0', subs: S('fun', [
+  { id: 'fun', zh: '娛樂', en: 'Fun', icon: 'tv', color: '#9f5dcb', subs: S('fun', [
     ['media', '影音', 'Watching & music', 'Netflix、Spotify、YouTube、單場轉播、線上看', 'Streaming, match passes, music'],
     ['games', '遊戲', 'Games', 'Steam、Switch、手遊儲值、點數卡', 'Games, in-game top-ups'],
     ['leisure', '休閒', 'Going out', '電影院、演唱會、球賽門票、KTV、展覽、酒吧', 'Cinema, concerts, game tickets, KTV, bars'],
     ['sport', '運動', 'Sport', '健身房、球場、球、球鞋、運動用品、報名費', 'Gym, courts, balls, sports gear, race fees'],
     ['hobby', '嗜好', 'Hobbies', '模型、攝影、樂器、收藏、手作', 'Models, photography, instruments, collecting']
   ]) },
-  { id: 'travel', zh: '旅遊', en: 'Travel', icon: 'plane', color: '#34c759', subs: S('travel', [
+  { id: 'travel', zh: '旅遊', en: 'Travel', icon: 'plane', color: '#0e9a3f', subs: S('travel', [
     ['stay', '住宿', 'Stays', '飯店、民宿、Airbnb', 'Hotels, B&Bs, Airbnb'],
     ['go', '交通', 'Getting there', '機票、旅途車票、租車', 'Flights, trip tickets, car hire'],
     ['eat', '吃喝', 'Food', '旅途中的吃喝', 'Eating and drinking on the trip'],
     ['play', '玩樂購物', 'Fun & shopping', '門票、行程、伴手禮、紀念品', 'Tickets, tours, souvenirs']
   ]) },
-  { id: 'health', zh: '健康', en: 'Health', icon: 'health', color: '#ff383c', subs: S('health', [
+  { id: 'health', zh: '健康', en: 'Health', icon: 'health', color: '#d24c49', subs: S('health', [
     ['clinic', '看診', 'Doctor', '掛號、看醫生、牙醫、住院', 'Doctor, dentist, hospital'],
     ['meds', '藥品', 'Medicine', '藥局、成藥、處方藥', 'Pharmacy, medicine'],
     ['care', '保健', 'Wellbeing', '保健食品、眼鏡、隱形眼鏡、健康檢查', 'Supplements, glasses, contacts, check-ups']
@@ -95,7 +95,7 @@ export const OUT = [
     ['life', '人身', 'Life & health', '壽險、醫療險、意外險', 'Life, health, accident'],
     ['property', '產險車險', 'Car & property', '汽機車險、房屋險、旅平險', 'Car, scooter, home, travel']
   ]) },
-  { id: 'learn', zh: '學習', en: 'Learning', icon: 'book', color: '#00c8b3', subs: S('learn', [
+  { id: 'learn', zh: '學習', en: 'Learning', icon: 'book', color: '#029678', subs: S('learn', [
     ['fees', '學費', 'Tuition', '學費、註冊費、學雜費', 'Tuition, school fees'],
     ['class', '課程考試', 'Classes & exams', '補習、課程、線上課、考試報名、證照', 'Cram school, courses, exam fees'],
     ['books', '書籍', 'Books', '書、電子書、雜誌、漫畫', 'Books, e-books, magazines, comics'],
@@ -103,7 +103,7 @@ export const OUT = [
   ]) },
   // (Jay 2026-10-31: what keeps a project of his running (TDX, the domain,
   // hosting); 12-12: one for everyone, 專案費用 under 工作.)
-  { id: 'work', zh: '工作', en: 'Work', icon: 'work', color: '#ac7f5e', subs: S('work', [
+  { id: 'work', zh: '工作', en: 'Work', icon: 'work', color: '#a17557', subs: S('work', [
     ['project', '專案費用', 'Project costs', '網域、主機、API、外包、上架費', 'Domains, hosting, APIs, contractors'],
     ['tools', '工作用品', 'Work gear', '工作器材、辦公用品、名片', 'Work equipment, office supplies']
   ]) },
@@ -185,6 +185,8 @@ export const BUILT = new Map([...OUT, ...IN].flatMap(c => [[c.id, { ...c, k: IN.
 export const MOVE = { id: 'move', zh: '轉帳', en: 'Transfer', icon: 'exchange', color: '#8e8e93' };
 export const ADJ = { id: 'adj', zh: '調整餘額', en: 'Balance fix', icon: 'pencil', color: '#8e8e93' };
 
+// Orbit 2 (12-21): the colours a book saved before the palette was tuned, as they show now.
+const TUNED = { '#ff8d28': '#ee7a1f', '#ff2d55': '#cb4b80', '#34c759': '#0e9a3f', '#ff383c': '#d24c49', '#0088ff': '#1881e1', '#00c8b3': '#029678', '#00c3d0': '#058eaf', '#5e5ce6': '#6b71e3', '#6155f5': '#6b71e3', '#cb30e0': '#9f5dcb', '#ac7f5e': '#a17557', '#e3a008': '#e9b60b' };
 // The person's own changes (books.cats: { id: { id, k, parent, zh, icon,
 // color, order, hidden } }): a built-in's id renames, reorders, hides or
 // moves it; a new id adds one (a sub when it has a parent). app.mjs hands
@@ -200,7 +202,7 @@ export function useCats(cats) {
     if (!r || r.del) continue;
     const base = BUILT.get(r.id);
     const renamed = Boolean(base && r.zh && r.zh !== base.zh && r.zh !== base.en);
-    table.set(r.id, { ...(base || { icon: 'grid', color: '#8e8e93' }), ...r, mine: !base, zh: r.zh || base?.zh || '', en: r.zh || base?.en || '', orig: renamed ? { zh: base.zh, en: base.en } : null });
+    table.set(r.id, { ...(base || { icon: 'grid', color: '#8e8e93' }), ...r, ...(TUNED[r.color] ? { color: TUNED[r.color] } : {}), mine: !base, zh: r.zh || base?.zh || '', en: r.zh || base?.en || '', orig: renamed ? { zh: base.zh, en: base.en } : null });
   }
 }
 export const useBooksCats = books => useCats(books.cats);
@@ -337,7 +339,7 @@ export function catUndo(books) {
 }
 // Choices for a category's look.
 export const CAT_ICONS = ['food', 'cup', 'bus', 'car', 'bag', 'basket', 'home', 'bolt', 'phone', 'tv', 'health', 'book', 'gift', 'plane', 'paw', 'baby', 'user', 'shield', 'bank', 'wallet', 'coin', 'spark', 'chart', 'work', 'trophy', 'swap', 'grid'];
-export const CAT_COLORS = ['#ff8d28', '#ff383c', '#ff2d55', '#cb30e0', '#6155f5', '#0088ff', '#00c3d0', '#34c759', '#e3a008', '#ac7f5e', '#64748b', '#8e8e93'];
+export const CAT_COLORS = ['#ee7a1f', '#d24c49', '#cb4b80', '#9f5dcb', '#6b71e3', '#1881e1', '#058eaf', '#0e9a3f', '#e9b60b', '#a17557', '#64748b', '#8e8e93'];
 
 // Gone when nothing uses it (a default kept as `gone`, so 分類 can offer it
 // back, Jay 2026-12-12); false when it has history.
