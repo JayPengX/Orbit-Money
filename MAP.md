@@ -62,7 +62,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 
 | File | What |
 | --- | --- |
-| `app.mjs`, `shell.mjs`, `index.html`, `money.css`, `look.css` | Start, session and sync, tabs and columns, the page |
+| `app.mjs`, `shell.mjs`, `index.html`, `money.css` | Start, session and sync, tabs and columns, the page |
 | `lib/books.mjs`, `cats.mjs`, `stats.mjs`, `upgrade.mjs` | The books and every total; the categories; 統計's numbers; old books brought up to date |
 | `lib/guess.mjs`, `say.mjs`, `ask.mjs`, `month.mjs`, `receipt-qr.mjs` | The guesses; 用說的記帳; 問我的帳's tables; 每月回顧; 電子發票 QR |
 | `lib/renew.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; even columns; logos and card networks |
