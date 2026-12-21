@@ -118,7 +118,7 @@ h1, h2, h3, p { margin: 0; }
 /* An entry's row. */
 .mn-row .q-ritem-text { min-width: 0; }
 .mn-row .q-ritem-title { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.mn-row .q-ritem-text small { display: flex; align-items: center; gap: 4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.mn-row .q-ritem-text small { display: flex; align-items: center; gap: 4px; }
 .mn-inv-mark { display: inline-grid; flex: none; width: 14px; height: 14px; color: var(--q-label-3); }
 .mn-inv-mark svg { width: 14px; height: 14px; }
 .mn-amt { flex: none; font: 500 16px/21px var(--q-font-rounded); color: var(--q-label); white-space: nowrap; }
@@ -560,7 +560,7 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 .mn-filter i { display: grid; width: 18px; height: 18px; }
 .mn-filter svg { width: 18px; height: 18px; }
 .mn-filter.on { background: color-mix(in srgb, var(--q-accent) 18%, transparent); color: var(--q-accent); }
-.mn-pbar-col { display: flex; align-items: flex-end; justify-content: center; min-height: 0; }
+.mn-pbar-col { display: flex; min-height: 0; }
 .mn-pbar-col i { display: block; width: min(20px, 70%); border-radius: 5px 5px 2px 2px; background: rgba(246, 196, 83, 0.32); transition: background 0.15s; }
 .mn-pbar.on .mn-pbar-col i { background: linear-gradient(180deg, #f8cf64, #e6a321); }
 .mn-pbar.on small { color: #fff; font-weight: 600; }
@@ -789,7 +789,7 @@ html:lang(en) .mn-entry .mn-cats:not(:has(> :nth-child(16):last-child)) {
 
 /* Adaptive: where this pace ends the month is a faded solid block on top of the bar, and the usual
    month a plain faint rule; no dashed outlines. */
-html[data-app] .mn-pbar .mn-pbar-col i.mn-pbar-ahead, html[data-app] .mn-pbar.on .mn-pbar-col i.mn-pbar-ahead { border: 0; background: rgba(246, 196, 83, 0.3); }
+html[data-app] .mn-pbar .mn-pbar-col i.mn-pbar-ahead, html[data-app] .mn-pbar.on .mn-pbar-col i.mn-pbar-ahead { border: 0; }
 html[data-app] .mn-pbar-avg { border-top: 1px solid rgba(255, 255, 255, 0.22); }
 html[data-app] .mn-bars-line { border-top-style: solid; }
 html[data-app] :is(.mn-chart-key i, .mn-trend-cap.dash::before) { border-top-style: solid; }
