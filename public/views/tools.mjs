@@ -31,21 +31,23 @@ export function toolsLine() {
 
 export function renderTools(box) {
   const ai = glyph(kitIcons.ai ? 'ai' : 'spark');
-  // Each way in: a big tile on Money's card, its mark on gold, and where the
-  // tile has room, a word or two of what it takes (money.css). (data-ai-tap:
-  // shown locked with no Orbit AI on the account, a tap says why: kit aiLock.
-  // 用說的 needs none.)
-  const way = (icon, name, line, onclick, needsAi) =>
-    h('button', { class: 'mn-way q-press', type: 'button', 'data-ai-tap': needsAi ? '' : null, onclick }, [
-      h('i', { class: 'q-ai-mono', 'aria-hidden': 'true', html: icon }),
-      h('b', { text: name }),
-      h('small', { text: line })
-    ]);
-  const ways = h('section', { class: 'q-hero-card mn-ways', 'aria-label': W('記帳的三種方式', 'Three ways to log') }, [
-    way(glyph('camera'), W('拍照記帳', 'Photo'), W('收據、帳單、截圖', 'Receipts, bills'), () => snap(), true),
-    way(ai, W('用說的', 'Say it'), W('「午餐 120」', '“lunch 120”'), () => openSay(), false),
-    way(glyph('chat'), W('問我的帳', 'Ask'), W('「吃飯花多少？」', '“Food this month?”'), () => openAsk(), true)
-  ]);
+  // Each way in: a big tile on Money's card (the kit's heroWays), its mark on gold (money.css),
+  // a word or two of what it takes where the tile has room. (ai: shown locked with no Orbit AI on
+  // the account, a tap says why: kit aiLock. 用說的 needs none.) An older kit, for its first
+  // week: the same as rows.
+  const items = [
+    { icon: glyph('camera'), name: W('拍照記帳', 'Photo'), line: W('收據、帳單、截圖', 'Receipts, bills'), ai: true, data: { way: 'snap' }, onTap: () => snap() },
+    { icon: ai, name: W('用說的', 'Say it'), line: W('「午餐 120」', '“lunch 120”'), data: { way: 'say' }, onTap: () => openSay() },
+    { icon: glyph('chat'), name: W('問我的帳', 'Ask'), line: W('「吃飯花多少？」', '“Food this month?”'), ai: true, data: { way: 'ask' }, onTap: () => openAsk() }
+  ];
+  const label = W('記帳的三種方式', 'Three ways to log');
+  const ways =
+    kitUI.heroWays?.(items, { label, cls: 'mn-ways' }) ||
+    (() => {
+      const grid = kitUI.tileGrid(items, { cls: 'mn-ways' });
+      items.forEach((it, i) => it.ai && grid.children[i]?.setAttribute('data-ai-tap', ''));
+      return grid;
+    })();
 
   const reps = repeatsOf();
   const closed = allAccounts().filter(a => a.closed);

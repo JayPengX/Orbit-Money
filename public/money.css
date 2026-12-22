@@ -43,6 +43,7 @@ h1, h2, h3, p { margin: 0; }
   --q-hc-a: #15110b;
   --q-hc-b: #2c2214;
   --q-hc-on: #ffffff;
+  --q-hc-lift: 14%;
   --mn-gold: #f6c453;
   --mn-gold-2: #e7a524;
   box-shadow: inset 0 0 0 0.5px rgba(246, 196, 83, 0.35), 0 14px 30px -18px rgba(60, 40, 10, 0.6);
@@ -678,22 +679,10 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 /* The month's figures stay one short card however wide the column. */
 :root.q-wide .mn-sum .q-focus-value { font-size: 34px; }
 :root.q-wide .mn-sum-figs b { font-size: 15px; }
-/* ---- 工具: the three ways in as big tiles on Money's card (the tab's hero),
-   then the tools as the kit's tiles (views/tools.mjs). ---- */
-.q-hero-card.mn-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; }
-.mn-way {
-  display: flex; flex-direction: column; align-items: flex-start;
-  min-width: 0; min-height: 100px; padding: 12px 10px; container-type: inline-size;
-  border: 0; border-radius: 14px; background: var(--q-hc-well);
-  color: var(--q-hc-on); font: inherit; text-align: left; cursor: pointer;
-  -webkit-tap-highlight-color: transparent;
-}
-.mn-way > i { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: auto; border-radius: 12px; background: linear-gradient(150deg, var(--mn-gold), var(--mn-gold-2)); color: #241a08; }
-.mn-way > i svg { width: 22px; height: 22px; }
-.mn-way > b { margin-top: 12px; font: 600 15px/20px var(--q-font); white-space: nowrap; }
-.mn-way > small { margin-top: 2px; color: var(--q-hc-quiet); font: 400 13px/17px var(--q-font); white-space: nowrap; }
-/* (What each takes only where it fits on one line: a phone's three tiles are too narrow.) */
-@container (width < 128px) { .mn-way > small { display: none; } }
+/* ---- 工具: the three ways in as big tiles on Money's card (the kit's heroWays,
+   the tab's hero), their marks on gold; then the tools as the kit's tiles
+   (views/tools.mjs). ---- */
+.mn-ways .q-way-mark { background: linear-gradient(150deg, var(--mn-gold), var(--mn-gold-2)); color: #241a08; }
 /* 記一筆 on a phone on its side (390 tall): the categories in a column of
    their own beside the amount, the way to pay, the day and the note, so the
    whole entry is on one screen (seven across, two rows of subs under). */
