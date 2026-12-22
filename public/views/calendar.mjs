@@ -196,7 +196,7 @@ function goWeek(n) {
 
 // 到期提醒 (Jay 2026-10-27): what runs out or renews within a week (or ran
 // out this week), soonest first; a tap opens its settings. The notices are
-// app.mjs's; the list is 更多 › 到期提醒.
+// app.mjs's; the list is 工具 › 到期提醒.
 function renewals(b, now) {
   const list = (globalThis.ORBIT_TEST?.flags?.moneyTpass ? [testTpass(now)] : []).concat(reminders(b, now)).filter(x => x.left != null && x.left <= 7 && (x.left >= 0 || (!x.r.roll && x.left >= -7)));
   if (!list.length) return null;

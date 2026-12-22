@@ -13,6 +13,7 @@ import { byCat, byAccount, shape, largest, places, sameplace, placeOf, daysIn, w
 import { state, hooks, W, en, lang, money, plain, short, monthLabel, dayLabel, today, saved, acct, acctName, card, flow } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
 import { acctTile } from './pics.mjs';
+import { openAsk } from './ask.mjs';
 
 const span = (from, to) => Math.round((Date.parse(to) - Date.parse(from)) / 86_400_000) + 1;
 
@@ -55,6 +56,15 @@ const offKey = s => s.sub || `${s.cat}/-`;
 
 // ---- The page --------------------------------------------------------------------------
 const SCALES = ['day', 'week', 'month', 'year'];
+const counted = (kind, p) => new Set(lines(B(), p.from, p.to).filter(l => l.k === kind && !l.fee && l.amt > 0).map(l => l.e.id)).size;
+// The title's line: how many entries the period has (DESIGN §1.2: facts only).
+export function statsLine() {
+  if (![...SCALES, 'custom'].includes(state.range) || (state.range === 'custom' && !state.custom)) return '';
+  const kind = state.kind === 'in' ? 'in' : 'out';
+  const n = counted(kind, periodOf(state.range, state.at));
+  if (!n) return '';
+  return kind === 'in' ? W(`${n} 筆收入`, n === 1 ? '1 income' : `${n} incomes`) : W(`${n} 筆支出`, n === 1 ? '1 spend' : `${n} spends`);
+}
 // A new scale keeps the moment: today when the period picked holds it, else
 // the period's first day.
 function setScale(r, redraw) {
@@ -113,6 +123,12 @@ export function renderStats(box) {
   );
   const bar = h('div', { class: 'mn-toolbar' }, [h('div', { class: 'mn-toolbar-top' }, [kinds, filter]), scale]);
 
+  // 問我的帳 on top (12-22): a tap opens it, its bar on the keys (views/ask.mjs).
+  // (The kit's AI button made a field; data-ai-tap: locked without Orbit AI, a tap says why.)
+  const ask = h('button', { class: 'q-ai-tap block mn-askbar', type: 'button', 'data-ai-tap': '', onclick: () => openAsk() }, [
+    h('span', { class: 'q-ai-mark', 'aria-hidden': 'true', html: icons.ai || icons.spark }),
+    h('span', { text: W('問我的帳：吃飯花多少？', 'Ask your books…') })
+  ]);
   const amt = total(B(), kind, p.from, p.to);
   const parts = [bar, hero(kind, p, prev, amt, now, redraw)];
   // (Wide: the controls and the period head the first column; the rest,
@@ -121,7 +137,7 @@ export function renderStats(box) {
   // twice the others, Jay's iPad 2026-11-11.)
   const done = () => {
     const st = h('div', { class: 'mn-st' });
-    box.replaceChildren(st);
+    box.replaceChildren(ask, st);
     flow(st, parts, { first: 2 });
   };
   if (!amt) {
@@ -147,8 +163,7 @@ export function renderStats(box) {
 // category, what went up most, the largest one, how many and their average,
 // the place paid most often (only what there is).
 function factsOf(kind, p, amt, cats, was) {
-  const all = lines(B(), p.from, p.to).filter(l => l.k === kind && !l.fee && l.amt > 0);
-  const n = new Set(all.map(l => l.e.id)).size;
+  const n = counted(kind, p);
   const [big] = largest(B(), kind, p.from, p.to, 1);
   const [spot] = places(B(), kind, p.from, p.to, 1);
   const top = cats[0];
@@ -969,7 +984,7 @@ function usualCard(p, now) {
 function budgetCard(ym, now, redraw) {
   const list = budgetState(state.books, ym, now);
   const edit = h('button', { type: 'button', text: W('編輯', 'Edit'), onclick: () => openBudgets(redraw) });
-  // (None set: nothing here; 預算 is set from 更多, where its row always is.)
+  // (None set: nothing here; 預算 is set from 工具, where its tile always is.)
   if (!list.length) return null;
   return h('section', { class: 'q-section' }, [
     h('div', { class: 'q-section-head' }, [h('h2', { text: W('預算', 'Budget') }), edit]),

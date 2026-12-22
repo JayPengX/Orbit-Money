@@ -1,6 +1,6 @@
 // 帳戶: the 總資產 (what the counted accounts hold, less what the counted
 // cards owe) and every account by kind with its balance; the repeats
-// (固定收支) and the accounts put away open from 更多. An account opens to its balance, its month, its cards and
+// (固定收支) and the accounts put away open from 工具. An account opens to its balance, its month, its cards and
 // entries; a credit card to its bill too.
 import { h, icons, tile, sheet, toggle, toast, segmented, menu } from '#kit/ui.mjs';
 import { ask } from '#kit/orbit.mjs';
@@ -12,6 +12,12 @@ import { state, W, en, lang, money, dayLabel, today, saved, kindName, acct, acct
 import { entryRow, openEntry, payOptions, catTiles, subChips } from './entry.mjs';
 import { subCols } from '../lib/columns.mjs';
 import { acctTile, methodTile, cardTile, payPic, whatTile } from './pics.mjs';
+
+// The title's line: how many accounts are in use (DESIGN §1.2: facts only).
+export function accountsLine() {
+  const n = openAccounts().length;
+  return n ? W(`${n} 個帳戶`, n === 1 ? '1 account' : `${n} accounts`) : '';
+}
 
 export function renderAccts(box) {
   const b = state.books;
@@ -67,7 +73,7 @@ function owedSection() {
   ]);
 }
 
-// 固定收支 (from 更多): each with when it's next, soonest first.
+// 固定收支 (from 工具): each with when it's next, soonest first.
 export const repeatsOf = () => live(state.books.recur).filter(r => acct(r.a));
 // A repeat opens over the list and the list is drawn again as it changes (Jay
 // 2026-12-07, one way across the apps: a sheet's row opens over it, ✕ back on it).
@@ -103,7 +109,7 @@ export function openRepeats() {
     foot: h('div', { class: 'q-sheet-foot' }, [h('button', { class: 'q-btn primary block', type: 'button', onclick: () => openRepeat(null, { onSaved: draw }) }, [h('span', { html: icons.plus }), W('新增固定收支', 'New repeat')])])
   });
 }
-// Put away (封存, from 更多): their history and balance kept.
+// Put away (封存, from 工具): their history and balance kept.
 export function openClosed() {
   const bal = balances(state.books);
   const closed = allAccounts().filter(a => a.closed);
@@ -350,7 +356,7 @@ function removeCard(a, c, host) {
 }
 
 // A fix down (money gone the books didn't know of: spending not logged for a while) can count as
-// spending, so the month's spending stays right (Jay 11-26): asked each time, unless 更多 › 調整餘額
+// spending, so the month's spending stays right (Jay 11-26): asked each time, unless 工具 › 調整餘額
 // says always (every fix down, the ones before too) or 不要再問 was picked (books adjSpends).
 export const adjAsk = (b, by) => by < 0 && !['always', 'never'].includes(b.opt?.adjSpend);
 async function fixBalance(a) {
@@ -366,7 +372,7 @@ async function fixBalance(a) {
   const askRow = h('div', { class: 'mn-adj-ask', hidden: true }, [
     h('p', { class: 'mn-adj-q' }, [W('少了 ', 'Short by '), gone, W('，是忘了記的花費嗎？', ' — spending you didn’t log?')]),
     h('p', { class: 'mn-hint', text: W('算進支出就加進本月支出，分類「調整餘額」。', 'Counted as spending: this month’s spending includes it, as 「Balance fix」.') }),
-    h('div', { class: 'mn-switch-row' }, [h('span', {}, [h('b', { text: W('不要再問', 'Don’t ask again') }), h('small', { text: W('以後照這次的選擇，可在更多 › 調整餘額改', 'Next time the same; change it in More › Balance fix') })]), quiet])
+    h('div', { class: 'mn-switch-row' }, [h('span', {}, [h('b', { text: W('不要再問', 'Don’t ask again') }), h('small', { text: W('以後照這次的選擇，可在工具 › 調整餘額改', 'Next time the same; change it in Tools › Balance fix') })]), quiet])
   ]);
   const save = spend => {
     // An empty field (or only a minus) changes nothing: never a fix to NT$0.

@@ -179,7 +179,7 @@ export function openRecat(onDone = () => {}) {
     }
     if (r.budgets?.length)
       parts.push(h('p', { class: 'mn-hint', text: r.budgets.map(x => W(`「${x.from === 'shop' ? '購物' : x.from === 'digital' ? '數位' : x.from}」的預算 ${money(x.amt)} 移到 ${x.to ? toName(x.to) : '（刪除）'}`, `The ${x.from} budget, ${money(x.amt)}, now on ${x.to ? toName(x.to) : '(removed)'}`)).join(W('；', '; ')) }));
-    parts.push(h('p', { class: 'mn-hint', text: W('也都能在 更多 › 分類 改；刪掉的預設分類，那裡隨時加得回來。', 'More › Categories changes anything, and brings back any default you delete.') }));
+    parts.push(h('p', { class: 'mn-hint', text: W('也都能在 工具 › 分類 改；刪掉的預設分類，那裡隨時加得回來。', 'Tools › Categories changes anything, and brings back any default you delete.') }));
     body.replaceChildren(...parts);
   }
 

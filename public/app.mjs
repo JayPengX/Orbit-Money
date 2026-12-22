@@ -1,8 +1,8 @@
 // Orbit Money: the person's own books. Four tabs: 月曆 (each day's spending
 // on a month, the day's entries), 帳戶 (cash, banks, 悠遊卡, e-wallets and
 // credit cards, with the cards on them; what's counted in the 總資產),
-// 統計 (where it went: by category, by day, against the budgets)
-// and 更多 (拍照記帳: any receipt or screenshot into an entry; the categories,
+// 統計 (where it went: by category, by day, against the budgets; 問我的帳 on
+// top) and 工具 (拍照記帳, 用說的記帳 and 問我的帳 as its hero; the categories,
 // the repeats, the accounts put away, the books as a file).
 //
 // This file starts the app, saves and opens tabs; the screens are views/*.mjs,
@@ -19,18 +19,20 @@ import { state, hooks, lang, W, today, dayLabel } from './shell.mjs';
 import { useBooksCats, needsUpgrade } from './lib/cats.mjs';
 import { reminders, remindTimes, tpassReminder } from './lib/renew.mjs';
 import { renderCal } from './views/calendar.mjs';
-import { renderAccts } from './views/accounts.mjs';
-import { renderStats } from './views/stats.mjs';
-import { renderMore } from './views/more.mjs';
+import { renderAccts, accountsLine } from './views/accounts.mjs';
+import { renderStats, statsLine } from './views/stats.mjs';
+import { renderTools, toolsLine } from './views/tools.mjs';
 import { openEntry } from './views/entry.mjs';
 import { openRecat, recatDue } from './views/recat.mjs';
 import './testing.mjs';
 
 document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
 const $ = id => document.getElementById(id);
-const TABS = ['cal', 'accts', 'stats', 'more'];
-const VIEWS = { cal: renderCal, accts: renderAccts, stats: renderStats, more: renderMore };
-const TITLES = { cal: W('月曆', 'Calendar'), accts: W('帳戶', 'Accounts'), stats: W('統計', 'Stats'), more: W('更多', 'More') };
+const TABS = ['cal', 'accts', 'stats', 'tools'];
+const VIEWS = { cal: renderCal, accts: renderAccts, stats: renderStats, tools: renderTools };
+const TITLES = { cal: W('月曆', 'Calendar'), accts: W('帳戶', 'Accounts'), stats: W('統計', 'Stats'), tools: W('工具', 'Tools') };
+// Each title's one line of facts (月曆 has none: its hero heads the page).
+const LINES = { accts: accountsLine, stats: statsLine, tools: toolsLine };
 const VERSION = document.querySelector('meta[name="build-version"]')?.content || 'dev';
 
 const q = orbitSession('money', { lang });
@@ -68,7 +70,7 @@ document.addEventListener('visibilitychange', () => document.visibilityState ===
 hooks.changed = () => (stamp++, pass.changed(), keepLocal(), sync({ soon: true }), render(), plan());
 
 // 到期提醒 as phone notices (kind 'renew', its switch in the Pass sheet): each
-// reminder at the times it's set to (更多 › 到期提醒, lib/renew.mjs remindTimes).
+// reminder at the times it's set to (工具 › 到期提醒, lib/renew.mjs remindTimes).
 function plan() {
   const now = Date.now();
   const items = reminders(state.books, today())
@@ -144,9 +146,9 @@ function render({ ifChanged = false } = {}) {
   box.dataset.drawn = String(stamp);
   useBooksCats(state.books);
   VIEWS[state.tab](box);
-  if (state.tab !== TABS[0]) box.prepend(kitUI.navTitle(TITLES[state.tab]));
+  if (state.tab !== TABS[0]) box.prepend(kitUI.navTitle(TITLES[state.tab], { line: LINES[state.tab]?.() || '' }));
 }
-const TAB_ICONS = { cal: 'calendar', accts: 'wallet', stats: 'chart', more: 'grid' };
+const TAB_ICONS = { cal: 'calendar', accts: 'wallet', stats: 'chart', tools: 'grid' };
 const tabNav = tabBar({
   tabs: TABS.map(id => ({ id, label: TITLES[id], icon: TAB_ICONS[id] })),
   onSelect: tab => showTab(tab),
@@ -216,8 +218,7 @@ if (!gated) boot();
 // The address: a tab (#stats).
 function openFromHash(start = false) {
   const hash = decodeURIComponent(location.hash.slice(1));
-  // (#inv: the old 發票 tab's address, now 更多.)
-  const tab = TABS.includes(hash) ? hash : hash === 'inv' ? 'more' : start ? 'cal' : null;
+  const tab = TABS.includes(hash) ? hash : start ? 'cal' : null;
   if (tab) showTab(tab);
 }
 window.addEventListener('hashchange', () => state.loaded && openFromHash());

@@ -1,4 +1,4 @@
-// 分類 (from 更多): the person's own categories. Spending's or income's, each
+// 分類 (from 工具): the person's own categories. Spending's or income's, each
 // with its subs; a category opens to its name, look and subs. Anything can be
 // renamed, put in order by its grip (the kit's reorder), hidden, or merged into another (its history goes
 // with it, and a merge can be undone); one never used can be deleted. The

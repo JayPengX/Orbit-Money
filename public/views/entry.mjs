@@ -140,7 +140,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const opt = b.opt || {};
   // What a new one probably is (lib/guess.mjs, Jay 2026-10-30: "a guess of
   // everything"): the person's own entries most like now, by the hour (a new
-  // one for today), the kind of day, and where they are (when allowed, 更多 ›
+  // one for today), the kind of day, and where they are (when allowed, 工具 ›
   // 智慧帶入). Kind, category, sub and way to pay are picked; the amount only
   // offered, first among 常用 (a tap fills it). Once an amount is typed, or a
   // store in the note, the category, sub and way to pay are guessed again
@@ -722,7 +722,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   });
   paint();
   if (typeAmt) amountIn.focus();
-  // Where the phone is (更多 › 智慧帶入 on): the guesses again with it, unless something's been picked by then.
+  // Where the phone is (工具 › 智慧帶入 on): the guesses again with it, unless something's been picked by then.
   if (fresh && opt.geo && navigator.geolocation)
     navigator.geolocation.getCurrentPosition(
       p => {

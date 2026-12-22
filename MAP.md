@@ -30,8 +30,8 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - 12-12 記一筆's last tile is 找: a search by what was bought or what for, over every category and sub (`findCats`, `views/recat.mjs` `pickCat`).
 
 **Entering.**
-- 10-27 記一筆: the amount is a field (the iPhone's keys, no keypad of our own); every category in view, no pages to swipe; something not set shows nothing (no example values). 預算 sits in 更多 until one is set, then in 統計 (11-21: and stays in 更多 too, its count beside it; a row that vanished confused).
-- 10-30 記一筆 guesses kind, category, sub and way to pay from the person's own entries (time of day, weekday/weekend, place when allowed, past picks); the amount is only offered and fills on a tap. Location is opt-in (更多 › 智慧帶入), kept to about 100 m.
+- 10-27 記一筆: the amount is a field (the iPhone's keys, no keypad of our own); every category in view, no pages to swipe; something not set shows nothing (no example values). 預算 sits in 工具 until one is set, then in 統計 too (11-21: it stays in 工具, its count on its tile; a row that vanished confused).
+- 10-30 記一筆 guesses kind, category, sub and way to pay from the person's own entries (time of day, weekday/weekend, place when allowed, past picks); the amount is only offered and fills on a tap. Location is opt-in (工具 › 智慧帶入), kept to about 100 m.
 - 11-03 The guesses must be right far more often: a first week guesses from the hour as most people live it until their own entries outweigh it; a catch-up goes through the day in order; pay and bills on their day of the month; 智慧帶入's 猜中 counts only guesses made the current way. Any change is measured first: `TZ=Asia/Taipei node scripts/backtest-guess.mjs --against <ref>` (as it opens; `--typed` once the amount is in; `--words` once the note is).
 - 11-03 轉帳 shows only what a transfer has: the amount, 從 and 到 (logo and balance, a swap), the day, 手續費, a note; it opens on the accounts usually moved between.
 - 10-31 No 發票 features (no 對獎, 手機條碼, scanner or 載具 file): one 拍照記帳 for any picture (receipt, invoice, bill, app screenshot, transfer notice, price tag); the AI reads amount, day, store, items, category and way to pay; it opens as a filled entry to check, and a matching entry already logged (same amount, within a day) is offered to merge, never added twice.
@@ -44,12 +44,13 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - 10-31 統計 and 帳戶 open dense: one short card, no chart when only one period has anything; groups of a list 16 apart; 分類 a small donut beside one split bar, each line's share and change, subs folded until tapped; a quick-facts strip.
 - 11-03 統計's card has room and holds still: 支出/收入 and 篩選 on one row, 日 / 週 / 月 / 年 on its own row; the card leads with the period's name (its menu: recent periods and 自訂期間) and ‹ ›; two figures always; a pick or a step changes words and bars, never the card's size or the page's place. 自訂期間's days are our own centred text over the phone's picker.
 - 12-12 統計 gives spending its context: a period still running is compared with the same days of the one before (比上月同期: Dec 1–12 against Nov 1–12, never all of November), its categories' ▲▼ too; the card's bar for a running month shows, dashed, where this pace ends it. 跟平常比 (a month): the month and each category against the usual month, the median of up to six whole months before (one month is called 上個月, two their average); a month the books start in late (after its 3rd) is never in an average or a comparison; a category a month didn't have counts 0 there, so a one-off isn't usual; while the month runs, a mark on each bar where usual is by today (`lib/stats.mjs` `usual`, `sameSoFar`, `againstUsual`).
+- 12-22 Every tab opens on Money's black card with gold, on the amber glow: 月曆 還能花, 帳戶 總資產, 統計 the period and its bars, 工具 (was 更多) the three ways in (拍照記帳, 用說的, 問我的帳) as big tiles. 工具's tools are tiles, each saying where it stands (26 個, 猜中 24%, TPASS 2 天後; 尚未設定 when nothing is). 統計 opens with 問我的帳 as a field.
 - 10-27 Sheets fit their content; nothing that matters below the fold.
 - 11-06 Days are the phone's (`localDay`); NT$ only.
 
 ## How it works
 
-- **Tabs:** 月曆 (the month's card: with a budget, what's left a day; the picked day's week, the whole month under its handle; a day's entries) · 帳戶 (總資產, accounts by kind, 固定收支) · 統計 (numbers in `lib/stats.mjs`, tested; 篩選 switches every category and sub off and on; every row opens its entries) · 更多 (the tools as rows, 拍照記帳 first). The + adds an entry anywhere. Wide screens: `shell.mjs columns`/`flow` and `lib/columns.mjs evenCuts`; 更多's tools a grid with full rows (`evenRows`).
+- **Tabs:** 月曆 (the month's card: with a budget, what's left a day; the picked day's week, the whole month under its handle; a day's entries) · 帳戶 (總資產, accounts by kind, 固定收支) · 統計 (numbers in `lib/stats.mjs`, tested; 篩選 switches every category and sub off and on; every row opens its entries) · 工具 (`views/tools.mjs`: the three ways in, then the tools as the kit's `tileGrid`). Each title's line of facts: `accountsLine`, `statsLine`, `toolsLine`. The + adds an entry anywhere. Wide screens: `shell.mjs columns`/`flow` and `lib/columns.mjs evenCuts`; the tools' rows stay full (the kit's `.q-rows-even`).
 - **The books** (`lib/books.mjs`, pure, tested): accounts (cash, bank, 電子票證, 電子支付, credit, other; `inTotal: false` keeps one out of 總資產), debit cards on a bank, entries (`out`, `in`, `move`, `adj` a balance fix, `back` money back for a spend; `fee`, `also` a part paid another way), budgets, repeats (`r-<id>-<day>`, one to a month, week or year: moving its day never makes a second), 到期提醒 (`renew`, `lib/renew.mjs`). Every total goes through `lines` (one function); a fix down counts as spending (category 調整餘額) when it has `spend: true` or `opt.adjSpend` is `always` (`adjSpends`). Every record has `u`; a removal is a tombstone kept 120 days; devices merge record by record, newest `u` wins. Stored on the Pass as `m1:` + gzip base64 (`orbit-money`, 1 MB).
 - **Categories** (`lib/cats.mjs`): the one set; `views/cat-edit.mjs` orders them with the kit's `reorder`.
 - **Old books** (`lib/upgrade.mjs`, tested): every move since 2026-10 (money back, top-ups, the TPASS settings, the twelve, three meals, YouBike, the fifteen, income), each once by its mark; a record with an old id from a phone on an old set moves when it turns up (`needsUpgrade` sees it). app.mjs loads it before drawing, and after a Pass copy comes in.
@@ -67,7 +68,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 | `lib/guess.mjs`, `say.mjs`, `ask.mjs`, `month.mjs`, `receipt-qr.mjs` | The guesses; 用說的記帳; 問我的帳's tables; 每月回顧; 電子發票 QR |
 | `lib/renew.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; even columns; logos and card networks |
 | `testing.mjs` | Money's switches in the kit's hidden 測試工具 (display and reads only, nothing saved): `moneyRead` (拍照記帳 cap/fail), `moneyAiCap`, `moneyBudget` (low/over), `moneyTpass`, `moneyRide`, `moneyNoticeDenied`, `moneyGeoDenied` |
-| `views/` | Each tab and sheet: `calendar`, `accounts`, `stats`, `more`, `entry` (記一筆), `photo`, `say`, `ask`, `renew`, `cat-edit`, `recat` (分類更新了 and the picker with 找), `pics` |
+| `views/` | Each tab and sheet: `calendar`, `accounts`, `stats`, `tools`, `entry` (記一筆), `photo`, `say`, `ask`, `renew`, `cat-edit`, `recat` (分類更新了 and the picker with 找), `pics` |
 
 ## Run and test
 
@@ -85,9 +86,3 @@ node ../Orbit-Core/tools/preview.mjs money cal accts stats inv --webkit --width 
 | The categories | `tools/sample-books.mjs` and the showcase's demo books (`Orbit-Showcase/scripts/demo/money-books.mjs`, its tour in `public/lib/demos.mjs`) in the new ids: old ones open 分類更新了 over the page (12-12 to 12-14 no demo recorded) |
 | The guessing | `scripts/backtest-guess.mjs` before and after |
 | The payload | older copies open; the merge by `u` |
-
-## Adaptive preview
-
-Tap the category beside the amount to reach the currently selected tile. The amount stays in reach while choosing categories on tall phones.
-
-Adaptive puts the amount above the selected category and offers an expandable category tray in the same entry sheet.

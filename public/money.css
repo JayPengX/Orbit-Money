@@ -330,8 +330,9 @@ h1, h2, h3, p { margin: 0; }
 .mn-subrow small { flex: none; width: 30px; font: 500 12px/16px var(--q-font-rounded); text-align: right; }
 .mn-diff.up { color: var(--q-red); }
 .mn-diff.down { color: var(--mn-in); }
-.mn-shape { --mn-fixed: var(--q-accent); --mn-var: color-mix(in srgb, var(--q-label) 22%, var(--q-surface)); --mn-fee: var(--q-orange); display: flex; align-items: center; justify-content: center; gap: 16px; padding: 16px; border-radius: var(--q-r-card); background: var(--q-surface); }
-.mn-shape .mn-donut { width: min(var(--d), 34vw); height: min(var(--d), 34vw); }
+.mn-shape { --mn-fixed: var(--q-accent); --mn-var: color-mix(in srgb, var(--q-label) 22%, var(--q-surface)); --mn-fee: var(--q-orange); display: flex; align-items: center; justify-content: center; gap: 12px; padding: 16px; border-radius: var(--q-r-card); background: var(--q-surface); }
+/* (At 320 the ring gives way, so 退回・分攤 keeps one line beside its amount.) */
+.mn-shape .mn-donut { width: min(var(--d), 30vw); height: min(var(--d), 30vw); }
 .mn-shape .mn-donut-mid { inset: 16%; }
 .mn-shape .mn-donut-mid b:not(.long) { font-size: 13px; line-height: 17px; }
 .mn-shape-grid i.fixed { background: var(--mn-fixed); }
@@ -416,7 +417,8 @@ h1, h2, h3, p { margin: 0; }
 .mn-photo-rows .q-ritem.skip .q-ritem-text, .mn-photo-rows .q-ritem.skip .q-ritem-value { opacity: 0.4; }
 .mn-photo-rows .q-tag.merge { background: color-mix(in srgb, var(--q-accent) 18%, transparent); color: var(--q-label); }
 .mn-back svg { width: 18px; height: 18px; transform: rotate(180deg); }
-.mn-row .q-ritem-text small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* (A row's line wraps at a space, never cut with …: 320's 玉山 薪轉 → 現金.) */
+.mn-row .q-ritem-text small { flex-wrap: wrap; white-space: normal; text-wrap: balance; }
 /* Taking an account or a way to pay out of use. */
 .mn-remove-lede { margin: 4px 0 12px; }
 .mn-danger-row .q-ritem-title { color: var(--q-red); }
@@ -427,7 +429,6 @@ h1, h2, h3, p { margin: 0; }
 .mn-choice .q-ritem-text small { white-space: normal; }
 /* 記一筆 beside the tabs: the primary gold. */
 .q-tab-action { background: #eeb43a; color: #241a08; } /* (Solid and flat, no shine or slab: Jay 12-17.) */
-/* 更多: the way in, then plain rows. */
 /* 記一筆's 拍照, where the close button would be. */
 .mn-snap { display: grid; place-items: center; }
 .mn-snap svg { width: 20px; height: 20px; }
@@ -602,12 +603,15 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 .mn-hero-pick { min-width: 0; color: inherit; }
 .mn-hero-pick > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .mn-hero .mn-cal-steps { flex: none; gap: 4px; }
-.mn-hero .mn-step { width: 40px; height: 40px; color: var(--q-label); }
-.mn-hero .mn-step:disabled { color: var(--q-label-4, var(--q-label-3)); opacity: 0.45; }
+/* (On the card, its own colours: the card is the same in light and dark; the page's
+   greys vanished on it in light, 12-22.) */
+.mn-hero .mn-step { width: 40px; height: 40px; color: var(--q-hc-on); }
+.mn-hero .mn-step:disabled { color: var(--q-hc-on); opacity: 0.3; }
+.mn-hero .mn-month i { color: var(--q-hc-quiet); }
 .mn-hero-main { display: grid; gap: 0; min-width: 0; margin: 2px 8px 0 0; }
 .mn-st .mn-hero .q-focus-label { font: 500 13px/18px var(--q-font); }
 .mn-st .mn-hero .q-focus-value { font-size: clamp(28px, 9vw, 34px); line-height: 40px; }
-.q-focus .mn-hero-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 8px 0 0; padding-top: 12px; border-top: 0.5px solid var(--q-sep); }
+.q-focus .mn-hero-figs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 12px 8px 0 0; padding-top: 12px; border-top: 0.5px solid rgba(255, 255, 255, 0.12); }
 .mn-hero-figs > div { display: grid; gap: 2px; min-width: 0; }
 .mn-st .mn-hero-figs small { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px var(--q-font); }
 .mn-st .mn-hero-figs b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font: 600 17px/22px var(--q-font-rounded); }
@@ -616,10 +620,10 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 .mn-chart { display: grid; gap: 6px; margin: 16px 8px 0 0; }
 .mn-pbars { position: relative; display: grid; grid-template-columns: repeat(var(--n), minmax(0, 1fr)); align-items: end; height: 96px; touch-action: pan-y; }
 .mn-pbar { display: grid; grid-template-rows: 1fr 20px; height: 100%; min-width: 0; padding: 0; border: 0; background: none; -webkit-tap-highlight-color: transparent; }
-.mn-pbar small { align-self: end; color: var(--q-label-2); font: 400 12px/16px var(--q-font-rounded); white-space: nowrap; }
+.mn-pbar small { align-self: end; color: var(--q-hc-quiet, var(--q-label-2)); font: 400 12px/16px var(--q-font-rounded); white-space: nowrap; }
 .mn-chart-key { display: flex; align-items: center; gap: 6px; min-height: 16px; }
-.mn-chart-key i { flex: none; width: 14px; border-top: 1.5px dashed var(--q-label-3); }
-.mn-chart-key small { overflow: hidden; color: var(--q-label-2); text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px var(--q-font); }
+.mn-chart-key i { flex: none; width: 14px; border-top: 1.5px dashed rgba(255, 255, 255, 0.4); }
+.mn-chart-key small { overflow: hidden; color: var(--q-hc-quiet, var(--q-label-2)); text-overflow: ellipsis; white-space: nowrap; font: 400 12px/16px var(--q-font); }
 .mn-st .mn-filter b { position: absolute; top: -4px; right: -4px; display: grid; place-items: center; min-width: 16px; height: 16px; padding: 0 4px; border-radius: 8px; background: var(--q-accent); color: #241a08; font: 700 11px/16px var(--q-font-rounded); }
 .mn-st .q-section { gap: 6px; margin: 4px 0 0; }
 .mn-st .q-section-head h2 { font: 600 17px/22px var(--q-font); }
@@ -674,10 +678,24 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 /* The month's figures stay one short card however wide the column. */
 :root.q-wide .mn-sum .q-focus-value { font-size: 34px; }
 :root.q-wide .mn-sum-figs b { font-size: 15px; }
-/* 更多: the tools as cards in a grid. */
-.tab-panel .q-section > .q-rowcard.mn-tool-grid { grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 12px; overflow: visible; border-radius: 0; background: none; }
-.mn-tool-grid > .q-ritem { min-height: 72px; border-radius: var(--q-r-card); background: var(--q-surface); }
-.mn-tool-grid > .q-ritem::before { display: none; }
+/* ---- 工具: the three ways in as big tiles on Money's card (the tab's hero),
+   then the tools as the kit's tiles (views/tools.mjs). ---- */
+.q-hero-card.mn-ways { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; padding: 12px; }
+.mn-way {
+  display: flex; flex-direction: column; align-items: flex-start;
+  min-width: 0; min-height: 100px; padding: 12px 10px; container-type: inline-size;
+  border: 0; border-radius: 14px; background: var(--q-hc-well);
+  color: var(--q-hc-on); font: inherit; text-align: left; cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+.mn-way > i { display: grid; place-items: center; width: 40px; height: 40px; margin-bottom: auto; border-radius: 12px; background: linear-gradient(150deg, var(--mn-gold), var(--mn-gold-2)); color: #241a08; }
+.mn-way > i svg { width: 22px; height: 22px; }
+.mn-way > b { margin-top: 12px; font: 600 15px/20px var(--q-font); white-space: nowrap; }
+.mn-way > small { margin-top: 2px; color: var(--q-hc-quiet); font: 400 13px/17px var(--q-font); white-space: nowrap; }
+/* (What each takes only where it fits on one line: a phone's three tiles are too narrow.) */
+@container (width < 128px) { .mn-way > small { display: none; } }
+/* 統計's 問我的帳: the kit's AI button as a field across the top. */
+.q-ai-tap.mn-askbar { justify-content: flex-start; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 14px; color: var(--q-label-2); font: 400 16px/21px var(--q-font); text-align: left; }
 /* 記一筆 on a phone on its side (390 tall): the categories in a column of
    their own beside the amount, the way to pay, the day and the note, so the
    whole entry is on one screen (seven across, two rows of subs under). */

@@ -78,7 +78,7 @@ export const reminders = (books, today) =>
     .sort((a, b) => (a.left ?? 1e9) - (b.left ?? 1e9) || String(a.r.name).localeCompare(String(b.r.name)));
 
 // How soon one is, in a word for a short row: [中文, English], ['', ''] with
-// no day set. (更多's 到期提醒 said 今天 for one that ended days ago, 11-18.)
+// no day set. (工具's 到期提醒 said 今天 for one that ended days ago, 11-18.)
 export const soonWords = left => (left == null ? ['', ''] : left < 0 ? ['已到期', 'Ended'] : left === 0 ? ['今天', 'Today'] : [`${left} 天後`, `in ${left} d`]);
 
 // How many days before it's told (0 that morning), largest first.

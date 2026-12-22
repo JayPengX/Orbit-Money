@@ -23,21 +23,6 @@ export function evenCuts(tall, n, first = 1) {
   return all.filter(x => x.max <= low + 1).reduce((a, b) => (b.even < a.even ? b : a)).c;
 }
 
-// k cards in a grid of at most n across, every row full: as few rows as n
-// allows, their sizes as even as can be (the fuller first), each card a span
-// of a grid of `tracks` columns. 8 tools on an iPad: 3, 3, 2 (the last two
-// each half the row), never 拍照記帳 stretched over two of three (Jay's iPad
-// 2026-11-11: "the first row has an uneven card span").
-export function evenRows(k, n) {
-  if (k < 1 || n < 1) return { tracks: 1, spans: [] };
-  const rows = Math.ceil(k / n);
-  const base = Math.floor(k / rows);
-  const sizes = Array.from({ length: rows }, (_, r) => base + (r < k % rows ? 1 : 0));
-  const gcd = (a, b) => (b ? gcd(b, a % b) : a);
-  const tracks = [...new Set(sizes)].reduce((a, b) => (a * b) / gcd(a, b), 1);
-  return { tracks, spans: sizes.flatMap(s => Array(s).fill(tracks / s)) };
-}
-
 // A category's sub chips, how many across: four or fewer on one line; else
 // rows as full as they can be, never one left alone (five: three and two,
 // so 補助's English names aren't cut at 320, Jay 2026-12-12).

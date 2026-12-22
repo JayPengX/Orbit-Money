@@ -8,7 +8,7 @@
 //   moneyBudget 'low' | 'over': 月曆's card with a budget almost gone / over (views/calendar.mjs)
 //   moneyTpass: a TPASS on its last day on 月曆 (shown only; 續購 opens 記一筆 unsaved)
 //   moneyNoticeDenied: notices refused on this phone (月曆's 提醒我, 到期提醒)
-//   moneyGeoDenied: location refused (更多 › 智慧帶入 › 用所在位置)
+//   moneyGeoDenied: location refused (工具 › 智慧帶入 › 用所在位置)
 const T = (zh, en) => (/^zh/i.test(document.documentElement.lang || 'zh') ? zh : en);
 const app = 'money';
 (globalThis.ORBIT_TEST_TOOLS ||= []).push(
@@ -35,7 +35,7 @@ const app = 'money';
   },
   { app, title: T('TPASS 最後一天', 'TPASS, last day'), sub: T('月曆上的到期提醒（只顯示，不存）', 'The reminder on 月曆 (shown only, never saved)'), flag: 'moneyTpass' },
   { app, title: T('通知被拒', 'Notices refused'), sub: T('像這支手機不允許通知', 'As if this phone refused notices'), flag: 'moneyNoticeDenied' },
-  { app, title: T('位置被拒', 'Location refused'), sub: T('更多 › 智慧帶入 › 用所在位置', 'More › Smart fill › Use location'), flag: 'moneyGeoDenied' }
+  { app, title: T('位置被拒', 'Location refused'), sub: T('工具 › 智慧帶入 › 用所在位置', 'Tools › Smart fill › Use location'), flag: 'moneyGeoDenied' }
 );
 
 // 月曆's budget as budgetState gives it (lib/books.mjs), made up for the card

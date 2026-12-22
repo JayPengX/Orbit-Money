@@ -1,5 +1,5 @@
 // 到期提醒 (Jay 2026-10-27: not just TPASS): the list of what runs out or
-// renews (更多 › 到期提醒), and one reminder's sheet: how many days are left
+// renews (工具 › 到期提醒), and one reminder's sheet: how many days are left
 // as its focus, then its name, start (and where that day comes from), how
 // long one lasts, whether it renews itself, the category whose spend starts
 // a new one, and when the phone is told. lib/renew.mjs does the dates.

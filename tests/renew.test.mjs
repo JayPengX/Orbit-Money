@@ -138,10 +138,5 @@ test('how soon, in a word: one that ended is 已到期, never 今天', async () 
   assert.deepEqual(R.soonWords(0), ['今天', 'Today']);
   assert.deepEqual(R.soonWords(3), ['3 天後', 'in 3 d']);
   assert.deepEqual(R.soonWords(null), ['', '']);
-  // 更多's row uses it.
-  const { readFile } = await import('node:fs/promises');
-  const src = await readFile(new URL('../public/views/more.mjs', import.meta.url), 'utf8');
-  assert.match(src, /W\(\.\.\.soonWords\(next\?\.due \? next\.left : null\)\)/);
-  assert.doesNotMatch(src, /dueIn/);
 });
 

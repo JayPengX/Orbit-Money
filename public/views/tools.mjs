@@ -1,16 +1,20 @@
-// 更多: everything that isn't the books themselves. First 拍照記帳 (any
-// receipt, bill or screenshot into an entry: views/photo.mjs; Jay 2026-10-31,
-// in place of the 發票 tools), then the tools as rows: the categories, 智慧帶入,
-// 到期提醒, the repeats, 預算 (always here, set or not: Jay 2026-11-21, a row
-// that vanished once set confused; 統計 shows it too), the accounts put away (when there are any), the books as a file.
+// 工具: everything that isn't the books themselves. The tab's hero is the
+// three ways in that fill an entry for you: 拍照記帳 (any receipt, bill or
+// screenshot into an entry: views/photo.mjs; Jay 2026-10-31, in place of the
+// 發票 tools), 用說的記帳 (Jay 11-10: plain lines, read by the phone itself)
+// and 問我的帳 (Jay 11-10: the phone adds up, AI answers). Then the tools as
+// tiles, each saying where it stands: the categories, 智慧帶入, 到期提醒, the
+// repeats, 調整餘額, 預算 (always here, set or not: Jay 2026-11-21, a row that
+// vanished once set confused; 統計 shows it too), the accounts put away
+// (when there are any), the books as a file.
+import * as kitUI from '#kit/ui.mjs';
 import { h, toast, sheet, toggle, tile, icons as kitIcons } from '#kit/ui.mjs';
 import { live } from '../lib/books.mjs';
 import { catList, catName, subOf, catOf, glyph, guessCats } from '../lib/cats.mjs';
 import { reminders, soonWords } from '../lib/renew.mjs';
-import { evenRows } from '../lib/columns.mjs';
 import { guessScore, guessReplay } from '../lib/guess.mjs';
 import { openRenewals } from './renew.mjs';
-import { state, W, lang, today, acctName, card, allAccounts, saved, columnsHere } from '../shell.mjs';
+import { state, W, lang, today, acctName, card, allAccounts, saved } from '../shell.mjs';
 import { snap } from './photo.mjs';
 import { openSay } from './say.mjs';
 import { openAsk } from './ask.mjs';
@@ -18,27 +22,30 @@ import { openCats } from './cat-edit.mjs';
 import { openRepeats, openClosed, repeatsOf } from './accounts.mjs';
 import { openBudgets } from './stats.mjs';
 
-export function renderMore(box) {
-  // 拍照記帳 first, as a row of its own with what it reads (Jay 10-31: the
-  // gold button with a caption under it floated; "ugly").
-  const snapRow = h('button', { class: 'q-ritem chevron mn-tool mn-snaprow', type: 'button', 'data-ai-tap': '', onclick: () => snap() }, [
-    tile(glyph('camera'), 'var(--q-accent)'),
-    h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('拍照記帳', 'Add from a photo') }), h('small', { text: W('收據、帳單、截圖，AI 幫你填好', 'AI reads receipts and bills') })])
+// The title's line: how many entries this month (DESIGN §1.2: facts only).
+export function toolsLine() {
+  const ym = today().slice(0, 7);
+  const n = live(state.books.entries).filter(e => e.d?.startsWith(ym)).length;
+  return n ? W(`這個月記了 ${n} 筆`, `${n} ${n === 1 ? 'entry' : 'entries'} this month`) : '';
+}
+
+export function renderTools(box) {
+  const ai = glyph(kitIcons.ai ? 'ai' : 'spark');
+  // Each way in: a big tile on Money's card, its mark on gold, and where the
+  // tile has room, a word or two of what it takes (money.css). (data-ai-tap:
+  // shown locked with no Orbit AI on the account, a tap says why: kit aiLock.
+  // 用說的 needs none.)
+  const way = (icon, name, line, onclick, needsAi) =>
+    h('button', { class: 'mn-way q-press', type: 'button', 'data-ai-tap': needsAi ? '' : null, onclick }, [
+      h('i', { class: 'q-ai-mono', 'aria-hidden': 'true', html: icon }),
+      h('b', { text: name }),
+      h('small', { text: line })
+    ]);
+  const ways = h('section', { class: 'q-hero-card mn-ways', 'aria-label': W('記帳的三種方式', 'Three ways to log') }, [
+    way(glyph('camera'), W('拍照記帳', 'Photo'), W('收據、帳單、截圖', 'Receipts, bills'), () => snap(), true),
+    way(ai, W('用說的', 'Say it'), W('「午餐 120」', '“lunch 120”'), () => openSay(), false),
+    way(glyph('chat'), W('問我的帳', 'Ask'), W('「吃飯花多少？」', '“Food this month?”'), () => openAsk(), true)
   ]);
-  // 用說的記帳 beside it (Jay 11-10): type or dictate, the phone reads plain lines itself.
-  const sayRow = h('button', { class: 'q-ritem chevron mn-tool mn-snaprow', type: 'button', onclick: () => openSay() }, [
-    tile(glyph(kitIcons.ai ? 'ai' : 'spark'), '#5856d6'),
-    h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('用說的記帳', 'Say what you spent') }), h('small', { text: W('打一句「午餐 120 捷運 30」就記好', 'Type “lunch 120, bus 30” and it’s logged') })])
-  ]);
-  // 問我的帳 (Jay 11-10): ask about your own books; the phone adds up, AI answers.
-  // (data-ai-tap: shown locked with no Orbit AI on the account, a tap says why: kit aiLock.)
-  const askRow = h('button', { class: 'q-ritem chevron mn-tool mn-snaprow', type: 'button', 'data-ai-tap': '', onclick: () => openAsk() }, [
-    tile(glyph('chat'), '#5856d6'),
-    h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: W('問我的帳', 'Ask my books') }), h('small', { text: W('問「這個月吃飯花多少？」', 'Ask “how much on food?”') })])
-  ]);
-  // (Wide: every tool a card in one grid, 拍照記帳 the first of them.)
-  const wide = columnsHere() > 1;
-  const ways = wide ? null : h('section', { class: 'q-section' }, [h('div', { class: 'q-rowcard' }, [snapRow, sayRow, askRow])]);
 
   const reps = repeatsOf();
   const closed = allAccounts().filter(a => a.closed);
@@ -46,42 +53,27 @@ export function renderMore(box) {
   const cats = catList('out').length + catList('in').length;
   const next = reminders(state.books, today())[0];
   const score = guessRate(state.books);
-  // Each tool: its tile, what it is (or where it stands), and a number when there is one.
-  const tool = (icon, color, label, sub, value, onclick) =>
-    h('button', { class: 'q-ritem chevron mn-tool', type: 'button', onclick }, [
-      tile(icon, color),
-      h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: label }), sub ? h('small', { text: sub }) : null]),
-      value ? h('span', { class: 'q-ritem-value num', text: value }) : null
-    ]);
-  const tools = h('section', { class: 'q-section' }, [
-    h('div', { class: 'q-section-head q-list-head' }, [h('h2', { text: W('工具', 'Tools') })]),
-    h('div', { class: `q-rowcard${wide ? ' mn-tool-grid' : ''}` }, [
-      wide ? snapRow : null,
-      wide ? sayRow : null,
-      wide ? askRow : null,
-      tool(glyph('grid'), '#8e8e93', W('分類', 'Categories'), W('改名、排序、加細項', 'Rename and reorder'), W(`${cats} 個`, `${cats}`), () => openCats()),
-      // (How often 記一筆's guesses were right, once there are a few.)
-      tool(glyph(kitIcons.ai ? 'ai' : 'spark'), '#5856d6', W('智慧帶入', 'Smart fill'), W('先選好分類和付款', 'Your usual picks'), score.of >= 10 ? W(`猜中 ${pct(score.what, score.of)}`, `${pct(score.what, score.of)} right`) : '', () => openGuessing()),
-      // (TPASS, subscriptions, memberships: the soonest one.)
-      tool(glyph('bell'), '#ff9500', W('到期提醒', 'Reminders'), next?.due ? `${next.r.name} ${Number(next.due.slice(5, 7))}/${Number(next.due.slice(8))}` : W('TPASS、訂閱、會員到期前提醒', 'TPASS, subscriptions, memberships'), W(...soonWords(next?.due ? next.left : null)), () => openRenewals()),
-      // (Nothing set: no value at all; examples there read as if set. Jay 2026-10-27.)
-      tool(glyph('repeat'), '#30b0c7', W('固定收支', 'Repeats'), W('房租、薪水，到日子自動記', 'Rent, pay: logged on the day'), reps.length ? W(`${reps.length} 個`, `${reps.length}`) : '', () => openRepeats()),
-      // (A fix down counted as spending: asked each time, or always, or never: accounts.mjs fixBalance.)
-      tool(glyph('pencil'), '#8e8e93', W('調整餘額', 'Balance fix'), W('少掉的錢算不算支出', 'Count money gone as spending'), W(...adjWords(state.books.opt?.adjSpend)), () => openAdjSpend()),
-      tool(glyph('target'), '#ff3b30', W('預算', 'Budget'), W('每月上限，統計裡看剩多少', 'A monthly cap, tracked in Stats'), budgets ? W(`${budgets} 個`, `${budgets}`) : '', () => openBudgets()),
-      closed.length ? tool(glyph('lock'), '#8e8e93', W('已封存', 'Put away'), W('不用的帳戶', 'Accounts no longer used'), W(`${closed.length} 個`, `${closed.length}`), () => openClosed()) : null,
-      tool(glyph('share'), '#0088ff', W('匯出', 'Export'), W('整本帳本存成試算表', 'All your entries'), 'CSV', () => exportCsv())
-    ])
-  ]);
-  // (Wide: as many across as there's room for, every row full and its cards
-  // one width: lib/columns.mjs evenRows.)
-  if (wide) {
-    const grid = tools.querySelector('.mn-tool-grid');
-    const { tracks, spans } = evenRows(grid.children.length, columnsHere());
-    grid.style.gridTemplateColumns = `repeat(${tracks}, minmax(0, 1fr))`;
-    [...grid.children].forEach((c, i) => (c.style.gridColumn = `span ${spans[i]}`));
-  }
-  box.replaceChildren(...[ways, tools].filter(Boolean));
+  // (Nothing set says so: an example there read as if it were set, Jay 2026-10-27.)
+  const none = W('尚未設定', 'None yet');
+  const tools = [
+    { data: { tool: 'cats' }, icon: glyph('grid'), color: '#34c759', name: W('分類', 'Categories'), line: W(`${cats} 個`, `${cats}`), onTap: () => openCats() },
+    // (How often 記一筆's guesses were right, once there are a few.)
+    { data: { tool: 'guess' }, icon: ai, color: '#5856d6', name: W('智慧帶入', 'Smart fill'), line: score.of >= 10 ? W(`猜中 ${pct(score.what, score.of)}`, `${pct(score.what, score.of)} right`) : W('先選好分類和付款', 'Your usual picks'), onTap: () => openGuessing() },
+    // (TPASS, subscriptions, memberships: the soonest one.)
+    { data: { tool: 'renew' }, icon: glyph('bell'), color: '#ff9500', name: W('到期提醒', 'Reminders'), line: next?.due ? `${next.r.name} ${W(...soonWords(next.left))}` : none, onTap: () => openRenewals() },
+    { data: { tool: 'repeats' }, icon: glyph('repeat'), color: '#30b0c7', name: W('固定收支', 'Repeats'), line: reps.length ? W(`${reps.length} 個`, `${reps.length}`) : none, onTap: () => openRepeats() },
+    // (A fix down counted as spending: asked each time, or always, or never: accounts.mjs fixBalance.)
+    { data: { tool: 'adj' }, icon: glyph('pencil'), color: '#a2845e', name: W('調整餘額', 'Balance fix'), line: W(...adjWords(state.books.opt?.adjSpend)), onTap: () => openAdjSpend() },
+    { data: { tool: 'budget' }, icon: glyph('target'), color: '#ff3b30', name: W('預算', 'Budget'), line: budgets ? W(`${budgets} 個`, `${budgets}`) : none, onTap: () => openBudgets() },
+    closed.length ? { data: { tool: 'closed' }, icon: glyph('lock'), color: '#8e8e93', name: W('已封存', 'Put away'), line: W(`${closed.length} 個帳戶`, `${closed.length} accounts`), onTap: () => openClosed() } : null,
+    { data: { tool: 'export' }, icon: glyph('share'), color: '#0088ff', name: W('匯出', 'Export'), line: W('整本存成 CSV', 'All as CSV'), onTap: () => exportCsv() }
+  ].filter(Boolean);
+  // (The kit's tiles: two across on a phone, three or four with room. An older
+  // kit, for its first week: the same tools as rows.)
+  const grid =
+    kitUI.tileGrid?.(tools, { cls: 'mn-tools' }) ||
+    h('div', { class: 'q-rowcard' }, tools.map(t => h('button', { class: 'q-ritem chevron', type: 'button', onclick: t.onTap }, [tile(t.icon, t.color), h('span', { class: 'q-ritem-text' }, [h('span', { class: 'q-ritem-title', text: t.name }), h('small', { text: t.line })])])));
+  box.replaceChildren(ways, h('section', { class: 'q-section' }, [h('div', { class: 'q-section-head' }, [h('h2', { text: W('帳本', 'Your books') })]), grid]));
 }
 
 const pct = (n, of) => `${Math.round((n / of) * 100)}%`;
