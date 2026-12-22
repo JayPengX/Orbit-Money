@@ -125,7 +125,7 @@ export function renderStats(box) {
 
   // 問我的帳 on top (12-22): a tap opens it, its bar on the keys (views/ask.mjs).
   // (The kit's AI button made a field; data-ai-tap: locked without Orbit AI, a tap says why.)
-  const ask = h('button', { class: 'q-ai-tap block mn-askbar', type: 'button', 'data-ai-tap': '', onclick: () => openAsk() }, [
+  const ask = h('button', { class: 'q-ai-tap block field', type: 'button', 'data-ai-tap': '', onclick: () => openAsk() }, [
     h('span', { class: 'q-ai-mark', 'aria-hidden': 'true', html: icons.ai || icons.spark }),
     h('span', { text: W('問我的帳：吃飯花多少？', 'Ask your books…') })
   ]);

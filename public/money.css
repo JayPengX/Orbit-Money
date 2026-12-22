@@ -694,8 +694,6 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 .mn-way > small { margin-top: 2px; color: var(--q-hc-quiet); font: 400 13px/17px var(--q-font); white-space: nowrap; }
 /* (What each takes only where it fits on one line: a phone's three tiles are too narrow.) */
 @container (width < 128px) { .mn-way > small { display: none; } }
-/* 統計's 問我的帳: the kit's AI button as a field across the top. */
-.q-ai-tap.mn-askbar { justify-content: flex-start; gap: 10px; min-height: 48px; padding: 0 16px; border-radius: 14px; color: var(--q-label-2); font: 400 16px/21px var(--q-font); text-align: left; }
 /* 記一筆 on a phone on its side (390 tall): the categories in a column of
    their own beside the amount, the way to pay, the day and the note, so the
    whole entry is on one screen (seven across, two rows of subs under). */

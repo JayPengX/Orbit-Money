@@ -36,4 +36,4 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 問我的帳: a chat, each follow-up asked with its earlier turns (Jay 12-07) — `public/views/ask.mjs`: `kitAI.aiThread`, `thread?.add(q, line)`
 - A repeat, 轉帳 and 繳卡費 open over their sheet, which is drawn again as they close — `public/views/accounts.mjs`: `openRepeat(r, { onSaved: draw })`, `document.addEventListener('close', again, true)`
 - 工具: the three ways in as its hero, the tools as tiles that say where each stands (Jay 12-22) — `public/views/tools.mjs`: `mn-ways`, `kitUI.tileGrid`, `toolsLine`
-- 問我的帳 as a field on top of 統計 (Jay 12-22) — `public/views/stats.mjs`: `mn-askbar`, `openAsk`
+- 問我的帳 as a field on top of 統計 (Jay 12-22) — `public/views/stats.mjs`: `q-ai-tap block field`, `openAsk`
