@@ -28,6 +28,7 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 - 11-19 YouBike (WeMo, GoShare too) is 交通's own sub, beside 捷運公車 (Jay: it fits none of the others; NT$5 a half hour on the 儲值卡). 12-12 計程車 (Uber, yoxi) is its own too.
 - 11-01 Meals stay three: 早餐/午餐/晚餐 apart; 宵夜 counts as 晚餐; no 三餐 sub. 11-03 No 聚餐 sub: a meal out counts as its meal.
 - 12-12 記一筆's last tile is 找: a search by what was bought or what for, over every category and sub (`findCats`, `views/recat.mjs` `pickCat`).
+- 12-24 記一筆 fits on one screen on any phone, 常用 and the note above 儲存 (Jay: "make it fit in one page"): the tighter sizes on every phone, tighter still on an SE (`money.css`, the entry sheet's height media rules).
 
 **Entering.**
 - 10-27 記一筆: the amount is a field (the iPhone's keys, no keypad of our own); every category in view, no pages to swipe; something not set shows nothing (no example values). 預算 sits in 工具 until one is set, then in 統計 too (11-21: it stays in 工具, its count on its tile; a row that vanished confused).

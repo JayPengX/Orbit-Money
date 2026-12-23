@@ -226,8 +226,9 @@ h1, h2, h3, p { margin: 0; }
 .mn-invbtn span:nth-child(2) { flex: 1; text-align: left; }
 .mn-invbtn svg { width: 16px; height: 16px; }
 .mn-invbtn i { display: grid; color: var(--q-label-3); }
-/* (A shorter phone, an SE: everything a little tighter, so the sheet still fits whole.) */
-@media (max-height: 700px) {
+/* (Any phone: everything a little tighter, so the sheet fits whole above 儲存 with 常用 and the note
+   in view, Jay 12-24 "make it fit in one page"; an SE tighter still, below.) */
+@media (max-height: 940px) {
   .mn-entry { --mn-gap: var(--q-s-2); }
   .mn-amount { min-height: 60px; }
   .mn-amount-n { height: 60px; padding-top: 10px; }
@@ -236,6 +237,15 @@ h1, h2, h3, p { margin: 0; }
   .mn-subs { gap: 4px; margin-top: 6px; }
   .mn-subchip { min-height: 30px; line-height: 30px; }
   .mn-pill, .mn-note { min-height: 40px; }
+}
+@media (max-height: 700px) {
+  .mn-amount { min-height: 54px; }
+  .mn-amount-n { height: 54px; padding-top: 7px; }
+  .mn-amount-what .q-tile { width: 38px; height: 38px; border-radius: 11px; }
+  .mn-cat { padding-block: 3px 2px; }
+  .mn-cat .q-tile { width: 28px; height: 28px; border-radius: 9px; }
+  .mn-cat span:last-child { font-size: 11px; line-height: 13px; }
+  .mn-subchip { min-height: 28px; line-height: 28px; }
 }
 .mn-del { color: var(--q-red); }
 .mn-del svg { width: 18px; height: 18px; }
