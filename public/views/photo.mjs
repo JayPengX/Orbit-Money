@@ -61,18 +61,20 @@ function read(f) {
       return use(own);
     }
     status.replaceChildren(h('span', { class: 'spinner', 'aria-hidden': 'true' }), W('AI 讀取中⋯', 'Reading…'));
-    note.textContent = state.readLeft != null ? W(`今天還可以讀 ${state.readLeft} 張`, `${state.readLeft} left today`) : '';
+    note.textContent = '';
     const r = await send(f);
-    if (r?.left != null) state.readLeft = r.left;
     if (!open) return;
     if (!r || r.error) {
-      // (level: a pass with no Orbit AI, Orbit-Core eco.js levelOf; only a paper invoice's QR reads.)
-      // (used: the account's Orbit AI allowance spent, Orbit-Core ai-allow.js; a day, a month or in all.)
+      // (level: a pass with no Orbit AI, Orbit-Core ai-allow.js ruleOf; only a paper invoice's QR reads.)
+      // (used: the account's Orbit AI points spent, a day, a month or in all; site: the whole family's AI
+      // done for today; off: 拍照記帳 paused in the admin's 設定. Orbit-Core, Jay 12-28: one mechanism.)
       const used = r?.error === 'used';
       const level = r?.error === 'level' || used;
-      status.textContent = used ? W('你的 Orbit AI 次數用完了', 'Your Orbit AI is used up for now') : level ? W('這組 Orbit Pass 沒有 AI 讀圖', 'This Orbit Pass doesn’t read photos with AI') : r?.error === 'cap' ? W('今天的 AI 讀圖用完了', 'No more reads today') : W('這張沒有讀出來', 'That one didn’t read');
-      note.textContent = level ? W('電子發票的 QR code 照樣讀得出來，或自己記一筆。', 'An e-invoice’s QR code still reads; or add it by hand.') : r?.error === 'cap' ? W('明天再來，或先自己記一筆。', 'Back tomorrow; add it by hand for now.') : W('可以再試一次，或換一張清楚一點的。', 'Try again, or a clearer picture.');
-      again.hidden = r?.error === 'cap' || level;
+      const day = r?.error === 'site' || r?.error === 'cap';
+      const off = r?.error === 'off';
+      status.textContent = used ? W('你的 Orbit AI 點數用完了', 'Your Orbit AI points are used up for now') : level ? W('這組 Orbit Pass 沒有 AI 讀圖', 'This Orbit Pass doesn’t read photos with AI') : day ? W('今天全站的 AI 用完了', 'Orbit’s AI is done for today') : off ? W('AI 讀圖暫停中', 'Photo reading is paused') : W('這張沒有讀出來', 'That one didn’t read');
+      note.textContent = level || off ? W('電子發票的 QR code 照樣讀得出來，或自己記一筆。', 'An e-invoice’s QR code still reads; or add it by hand.') : day ? W('明天再來，或先自己記一筆。', 'Back tomorrow; add it by hand for now.') : W('可以再試一次，或換一張清楚一點的。', 'Try again, or a clearer picture.');
+      again.hidden = day || off || level;
       return;
     }
     s.close();

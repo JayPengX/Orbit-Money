@@ -27,9 +27,7 @@ export const state = {
   kind: 'out',
   range: 'month',
   at: today(),
-  custom: null,
-  // 拍照記帳: the reads left today, as the Worker last said.
-  readLeft: null
+  custom: null
 };
 
 // Filled in by app.mjs: changed() saves soon and redraws.
