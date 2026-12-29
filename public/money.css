@@ -35,18 +35,20 @@ h1, h2, h3, p { margin: 0; }
 .mn-hint { color: var(--q-label-2); font: var(--q-t-subhead); text-wrap: pretty; }
 
 /* Every primary button is the kit's: the app's gold, flat (Jay 2026-11-03: the glossy one looked out of place). */
+/* (Its own gold with dark ink, ＋ too: deepened for white words it was brown, 12-29.) */
+:root { --q-hero-b: #eeb43a; --q-hero-a: #d9981c; --q-hero-on: #241a08; }
 .q-btn.primary:disabled { opacity: 0.45; }
 /* ---- The focus card (kit .q-focus) as money's black card with gold in it:
    the same in light and dark, never a white plate (the look before 0fc68be). ---- */
 .q-hero-card,
 .q-focus {
-  --q-hc-a: #15110b;
-  --q-hc-b: #2c2214;
+  --q-hc-a: #0f1012;
+  --q-hc-b: #202125;
   --q-hc-on: #ffffff;
   --q-hc-lift: 14%;
   --mn-gold: #f6c453;
   --mn-gold-2: #e7a524;
-  box-shadow: inset 0 0 0 0.5px rgba(246, 196, 83, 0.35), 0 14px 30px -18px rgba(60, 40, 10, 0.6);
+  box-shadow: inset 0 0 0 0.5px rgba(246, 196, 83, 0.35), 0 14px 30px -18px rgba(0, 0, 0, 0.5);
 }
 .q-focus .q-focus-label, .q-hero-card .q-hc-eyebrow { color: var(--mn-gold); }
 .q-focus .q-focus-bar { height: 6px; background: rgba(255, 255, 255, 0.14); }
@@ -439,7 +441,6 @@ h1, h2, h3, p { margin: 0; }
 .mn-closed-note .q-btn { flex: none; white-space: nowrap; }
 .mn-choice .q-ritem-text small { white-space: normal; }
 /* 記一筆 beside the tabs: the primary gold. */
-.q-tab-action { background: #eeb43a; color: #241a08; } /* (Solid and flat, no shine or slab: Jay 12-17.) */
 /* 記一筆's 拍照, where the close button would be. */
 .mn-snap { display: grid; place-items: center; }
 .mn-snap svg { width: 20px; height: 20px; }
@@ -840,7 +841,7 @@ html[data-app] .mn-day.on.today b {
    big number, over budget in the red; the bar of what's spent and, over it,
    the mark of where the month is today. */
 html[data-app] .mn-left .q-focus-value.over {
-  color: var(--q-red);
+  color: #ff6b5e;
 }
 html[data-app] .mn-meter {
   position: relative;
@@ -858,16 +859,15 @@ html[data-app] .mn-pace {
   width: 2px;
   margin-left: -1px;
   border-radius: 1px;
-  background: var(--q-label);
+  background: #fff;
 }
 
-/* 統計's card: its bars and their months drawn for a graphite or white card
-   (today's are white, for the gold one). */
+/* 統計's card: its bars and their months on the black card, light and dark alike. */
 html[data-app] .mn-pbar small {
-  color: var(--q-label-2);
+  color: rgba(255, 255, 255, 0.62);
 }
 html[data-app] .mn-pbar.on small {
-  color: var(--q-label);
+  color: #fff;
 }
 html[data-app] .mn-pbar-col i {
   background: color-mix(in srgb, var(--q-accent) 30%, transparent);
@@ -876,7 +876,7 @@ html[data-app] .mn-pbar.on .mn-pbar-col i {
   background: var(--q-accent);
 }
 html[data-app] .mn-pbar-avg {
-  border-top-color: color-mix(in srgb, var(--q-label) 28%, transparent);
+  border-top-color: color-mix(in srgb, #fff 28%, transparent);
 }
 
 /* (The usual amounts are a quarter of the row each at 320: their digits as
