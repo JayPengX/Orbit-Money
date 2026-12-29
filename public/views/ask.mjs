@@ -9,6 +9,7 @@
 // rows with bars from the phone's own numbers, the rows it named lit. The
 // bar to type in is the sheet's foot, so it sits on the keyboard. Nothing is
 // sent until a question is.
+import * as kitUI from '#kit/ui.mjs';
 import { h, sheet } from '#kit/ui.mjs';
 import * as kitAI from '#kit/ai.mjs';
 import { askTables, booksFacts, commas } from '../lib/ask.mjs';
@@ -90,7 +91,9 @@ export function openAsk() {
   const starters = h('div', { class: 'q-ai-chips mn-ask-starters' }, STARTERS.map(q => h('button', { class: 'q-chip', type: 'button', text: q, onclick: () => go(q) })));
   const hint = h('p', { class: 'mn-hint', text: W('從你的帳算，不會改動任何一筆。', 'From your own entries; nothing is changed.') });
   const foot = h('div', { class: 'q-sheet-foot mn-ask-foot' }, [bar]);
-  sheet({ title: W('問我的帳', 'Ask my books'), detent: 'large', cls: 'mn-say mn-ask', body: [hint, starters, talk], foot, onClose: () => (open = false) });
+  // (As small as its words until the first question, then full: never a tall empty sheet, Jay 12-29. An older kit: full from the start.)
+  const chat = kitUI.chatLog?.(talk, { foot });
+  sheet({ title: W('問我的帳', 'Ask my books'), detent: chat ? '' : 'large', cls: 'mn-say mn-ask', body: [hint, starters, talk], foot, onClose: () => (open = false) });
   // (In the tap that opened it: iOS raises its keys only then; the kit lands the sheet first.)
   bar.input.focus();
 
@@ -101,8 +104,10 @@ export function openAsk() {
     bar.clear();
     const doing = W('翻一下你的帳…', 'Looking through your books…');
     const think = kitAI.aiAnswerWait?.({ text: doing, rows: 3 }) || kitAI.aiThinking(doing);
-    talk.append(h('p', { class: 'mn-say-you', text: q }), think);
-    think.scrollIntoView?.({ block: 'nearest' });
+    const asked = h('p', { class: 'mn-say-you', text: q });
+    talk.append(asked, think);
+    if (chat) chat.asked(asked);
+    else think.scrollIntoView?.({ block: 'nearest' });
     try {
       const day = today();
       // (The question goes in too: a store, a note or a category it names is looked up in the books.)
@@ -117,7 +122,8 @@ export function openAsk() {
         ? answerOf(line, shown, r.out?.mark || [])
         : h('p', { class: 'mn-hint mn-say-err', text: r.error ? kitAI.aiSays(r.error, r.left) : W('這個問題從帳本裡看不出來，換個問法試試。', 'Your books don’t say. Try asking another way.') });
       think.replaceWith(a);
-      a.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
+      if (chat) chat.answered();
+      else a.scrollIntoView?.({ block: 'nearest', behavior: 'smooth' });
     } finally {
       bar.busy(false);
     }
