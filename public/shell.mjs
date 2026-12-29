@@ -7,8 +7,9 @@ import { emptyBooks, accounts, live } from './lib/books.mjs';
 import { brandOf, logoOf } from './lib/brands.mjs';
 import { evenCuts } from './lib/columns.mjs';
 import * as orbitKit from '#kit/orbit.mjs';
-import { h } from '#kit/ui.mjs';
+import * as kitUI from '#kit/ui.mjs';
 
+const { h } = kitUI;
 export { lang, W };
 setFormatLocale(lang);
 export const en = lang === 'en';
@@ -91,6 +92,17 @@ export function payLabel(e) {
 }
 
 // ---- Wide screens (Jay 2026-10-31: every screen, either way up) ----
+// A tablet or a computer: a tab's sections where the tab puts them, on the
+// kit's board (Jay 2026-12-29: cut by height they changed places and left
+// holes). False on a phone, either way up: columns and flow below.
+export function onBoard(box, cols3, cols2, phone, cls = 'mn-board') {
+  const fit = orbitKit.screenFit();
+  if (!kitUI.board || !fit.wide || !fit.float) return false;
+  let el = box.querySelector(':scope > .q-board');
+  if (!el || box.children.length > 1) box.replaceChildren((el = h('div', { class: `q-board ${cls}` })));
+  kitUI.board({ phone: phone.filter(Boolean), cols3, cols2 }, el);
+  return true;
+}
 // How many columns a tab's page has room for: 1 on a phone upright, 2 on a
 // phone on its side or a tablet, 3 on a computer (the kit's screenFit marks).
 export function columnsHere() {

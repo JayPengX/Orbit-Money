@@ -8,7 +8,7 @@ import { balances, worth, ntOf, put, drop, dropAccount, live, adjustBy, cardBill
 import { brandsFor, brandOf } from '../lib/brands.mjs';
 import { NETWORKS, networkLogo } from '../lib/networks.mjs';
 import { catName, glyph, lookOf, subsOf, subOf, guessCat, guessSub } from '../lib/cats.mjs';
-import { state, W, en, lang, money, dayLabel, today, saved, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, flow, columnsHere } from '../shell.mjs';
+import { state, W, en, lang, money, dayLabel, today, saved, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, flow, columnsHere, onBoard } from '../shell.mjs';
 import { entryRow, openEntry, payOptions, catTiles, subChips } from './entry.mjs';
 import { subCols } from '../lib/columns.mjs';
 import { acctTile, methodTile, cardTile, payPic, whatTile } from './pics.mjs';
@@ -45,10 +45,26 @@ export function renderAccts(box) {
   // (Wide: the total across the top, the groups under it in columns, in
   // order, 新增帳戶 under the last; Jay's iPad 2026-11-11: the total alone in
   // the first column, its top above the groups' heads beside it.)
-  if (columnsHere() < 2) return flow(box, [hero, ...groups, owedSection(), add]);
+  // (A tablet or a computer: the total and the accounts by kind, the newest entries beside them.)
+  const owes = owedSection();
+  const some = kinds => groups.filter((_, i) => kinds.includes(ACCOUNT_KINDS[i]));
+  const [own, rest3] = [some(['cash', 'bank', 'credit']), some(ACCOUNT_KINDS.filter(k => !['cash', 'bank', 'credit'].includes(k)))];
+  const news = columnsHere() < 2 ? null : recentCard(b);
+  if (onBoard(box, [...(rest3.length || owes ? [[hero, ...own], [...rest3, owes, add]] : [[hero], [...own, add]]), [news]], [[hero, ...groups, owes, add], [news]], [hero, ...groups, owes, add])) return;
+  if (columnsHere() < 2) return flow(box, [hero, ...groups, owes, add]);
   const rest = h('div', { class: 'mn-acct-cols' });
   box.replaceChildren(hero, rest);
-  flow(rest, [...groups, owedSection()], { tail: add });
+  flow(rest, [...groups, owes], { tail: add });
+}
+
+// The newest entries whatever the account, beside the accounts on a wide
+// screen: as many as the page has the height for.
+function recentCard(b) {
+  const list = live(b.entries).filter(e => e.d <= today()).sort((x, y) => y.d.localeCompare(x.d) || (y.t || 0) - (x.t || 0)).slice(0, 24);
+  if (!list.length) return null;
+  const days = [...new Set(list.map(e => e.d))];
+  const groups = days.map((d, i) => h('div', { class: `mn-recent-day${i ? ' q-extra' : ''}` }, [h('h3', { text: dayLabel(d) }), h('div', { class: 'q-rowcard' }, list.filter(e => e.d === d).map(e => entryRow(e)))]));
+  return h('section', { class: 'q-section' }, [h('div', { class: 'q-section-head' }, [h('h2', { text: W('最近', 'Recent') })]), ...groups]);
 }
 
 // 朋友還沒給: a friend's share of a spend not handed over yet; a tap says
@@ -170,7 +186,7 @@ export function openAccount(id, host = null) {
     recent.length ? h('div', { class: 'q-rowcard' }, recent.map(e => entryRow(e, { day: true, inAcct: true }))) : h('p', { class: 'mn-hint', text: W('還沒有紀錄', 'Nothing yet') })
   ]);
   const edit = h('button', { class: 'q-btn plain small', type: 'button', text: W('編輯', 'Edit'), onclick: () => openAccountEdit(a, s) });
-  const page = { title: a.name, trailing: edit, lead: h('button', { class: 'q-close', type: 'button', 'data-q-close': '', 'aria-label': W('關閉', 'Close'), text: '✕' }), detent: 'large', cls: 'mn-acct', body: [hero, closedNote, facts, actions, cardSec, list] };
+  const page = { title: a.name, trailing: edit, lead: h('button', { class: 'q-close', type: 'button', 'data-q-close': '', 'aria-label': W('關閉', 'Close'), text: '✕' }), detent: 'large', beside: true, cls: 'mn-acct', body: [hero, closedNote, facts, actions, cardSec, list] };
   const s = host ? swapPage(host, page) : sheet(page);
   // What opens over it (an entry, 轉帳, 繳卡費, 調整餘額) and closes: the account drawn
   // again where it was, its balance as it is now (Jay 2026-12-07: a sheet's action opens

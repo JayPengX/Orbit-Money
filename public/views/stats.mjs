@@ -10,7 +10,7 @@ import { addDays } from '#kit/format.mjs';
 import { lines, budgetState, monthDays, shiftMonth, put, drop, live, ntOf } from '../lib/books.mjs';
 import { catList, catOf, catName, subOf, glyph } from '../lib/cats.mjs';
 import { byCat, byAccount, shape, largest, places, sameplace, placeOf, daysIn, weekdays, pace, months, kept, firstDay, total, trendOf, periodKey, sameSoFar, usual, againstUsual, loggedFrom } from '../lib/stats.mjs';
-import { state, hooks, W, en, lang, money, plain, short, monthLabel, dayLabel, today, saved, acct, acctName, card, flow } from '../shell.mjs';
+import { state, hooks, W, en, lang, money, plain, short, monthLabel, dayLabel, today, saved, acct, acctName, card, flow, onBoard } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
 import { acctTile } from './pics.mjs';
 import { openAsk } from './ask.mjs';
@@ -135,7 +135,8 @@ export function renderStats(box) {
   // 分類 first, run on into the next ones in the phone's order, the columns
   // as even as that allows: 分類 kept under the period made the first column
   // twice the others, Jay's iPad 2026-11-11.)
-  const done = () => {
+  const done = (cols3, cols2) => {
+    if (onBoard(box, [[ask, ...cols3[0]], ...cols3.slice(1)], [[ask, ...cols2[0]], ...cols2.slice(1)], [ask, ...parts], 'mn-st')) return;
     const st = h('div', { class: 'mn-st' });
     box.replaceChildren(ask, st);
     flow(st, parts, { first: 2 });
@@ -143,20 +144,21 @@ export function renderStats(box) {
   if (!amt) {
     parts.push(empty({ icon: 'chart', title: kind === 'in' ? W('這段時間沒有收入', 'No income') : W('這段時間沒有支出', 'Nothing spent'), body: skip.size ? W('有些分類被篩掉了', 'Some categories are filtered out') : '' }));
     if (kind === 'out' && state.range === 'month') parts.push(budgetCard(p.from.slice(0, 7), now, redraw));
-    return done();
+    return done([parts.slice(0, 2), parts.slice(2)], [parts.slice(0, 2), parts.slice(2)]);
   }
   // (Then the quick facts, the categories with how each moved, and the rest;
   // what changed most is on each category's own line now.)
-  parts.push(catSection(kind, p, amt, prev, now));
+  const lead = [...parts, catSection(kind, p, amt, prev, now)];
+  const [days, pay, big] = [dayCard(kind, p, now), payCard(kind, p, amt), bigCard(kind, p)];
   if (kind === 'out') {
-    if (state.range === 'month') parts.push(usualCard(p, now), budgetCard(p.from.slice(0, 7), now, redraw));
-    parts.push(dayCard(kind, p, now), payCard(kind, p, amt), placeCard(kind, p), bigCard(kind, p));
-    if (daysIn(p.from, p.to, now) >= 14) parts.push(weekCard(p, now));
-    parts.push(shapeCard(p));
-  } else {
-    parts.push(dayCard(kind, p, now), payCard(kind, p, amt), inOutCard(p, now), bigCard(kind, p));
+    const month = state.range === 'month';
+    const [usual, budget, spots, week, shape] = [month && usualCard(p, now), month && budgetCard(p.from.slice(0, 7), now, redraw), placeCard(kind, p), daysIn(p.from, p.to, now) >= 14 && weekCard(p, now), shapeCard(p)];
+    parts.splice(0, 2, ...[...lead, usual, budget, days, pay, spots, big, week, shape].filter(Boolean));
+    return done([lead, [usual, budget, days, shape], [pay, spots, big, week]], [[...lead, shape], [usual, budget, days, pay, spots, big, week]]);
   }
-  done();
+  const both = inOutCard(p, now);
+  parts.splice(0, 2, ...[...lead, days, pay, both, big].filter(Boolean));
+  done([lead, [days, both], [pay, big]], [lead, [days, pay, both, big]]);
 }
 
 // The quick facts beside the donut: [label, value, tap] — the biggest

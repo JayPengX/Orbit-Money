@@ -609,7 +609,7 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
    "can't view much from one glance"). Four sizes on the whole page: the
    total (28), a section's name (17), a line (15) and a note (12); one row
    height (44), one tile (28). ---- */
-.mn-st { display: grid; gap: 12px; }
+.mn-st:not(.q-board) { display: grid; gap: 12px; }
 /* The controls (Jay 2026-11-03, "super densed"): 支出/收入 and the filter on
    one row, the scale's four parts even on the next, each at full size. */
 .mn-st .mn-toolbar { display: grid; grid-template-columns: minmax(0, 1fr); justify-content: stretch; gap: 10px; margin: 0; }
@@ -685,16 +685,25 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 
 /* ---- Every screen, either way up (Jay 2026-10-31; Orbit-Core DESIGN.md §10) ----
    A phone upright: one column, as always. A phone on its side or a tablet:
-   two columns of phone width; a computer: up to three (shell.mjs columns,
-   flow). Each column is laid out as on a phone. */
+   two columns of phone width; a computer: up to three. A tablet and a computer
+   lay out on the kit's board (shell.mjs onBoard), a phone on its side in columns
+   by height (columns, flow). Each column is laid out as on a phone. */
 :root.q-wide { --q-page-max: var(--q-wide-max, 1180px); }
 .mn-cols { display: grid; gap: 14px var(--q-s-5); align-items: start; }
 .mn-cols.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 .mn-cols.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 .mn-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
 .mn-col > .q-section:first-child { margin-top: 0; }
-/* 月曆: the month beside the day; a computer gives the calendar a little more. */
-:root.q-w3 #panel-cal > .mn-cols { grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); }
+/* The board's sections: the same gap in every column; the newest entries by day. */
+:is(.mn-board, .mn-st).q-board { --q-board-gap: 14px; }
+.tab-panel .mn-board.q-board .q-board-col > .q-section:has(> .q-list-head):not(:first-child) { margin-top: 14px; }
+.mn-recent-day + .mn-recent-day { margin-top: 14px; }
+.mn-recent-day > h3 { margin: 0 0 6px; padding-inline: 16px; color: var(--q-label-2); font: 600 13px/18px var(--q-font); }
+/* 月曆 across two columns: a month to read at a glance, tall cells. */
+.q-board-across > .mn-cal-card.roomy { padding: 14px 14px 12px; }
+.q-board-across > .mn-cal-card.roomy .mn-day { height: 84px; }
+.q-board-across > .mn-cal-card .mn-day b { width: 36px; height: 36px; font-size: 20px; }
+.q-board-across > .mn-cal-card .mn-day small { font-size: 13px; line-height: 18px; }
 .mn-cal-card.roomy { padding-bottom: 8px; }
 .mn-cal-card.roomy .mn-day { height: 58px; }
 /* The month's figures stay one short card however wide the column. */
