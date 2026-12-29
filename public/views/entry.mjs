@@ -153,7 +153,9 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   let clues = cluesFor(b, ctx);
   // (Blank: the + alone, nothing handed in, so all of it is the guess's.)
   const blank = !was && !cat && !amt && !inv && !note && !from;
-  const pay0 = was ? { a: was.a, via: was.via || '' } : pay && acct(pay.a) ? { a: pay.a, via: pay.via || '' } : from && acct(from) ? { a: from, via: '' } : lastPay() || { a: 'cash', via: '' };
+  // (工具 › 智慧帶入's 付款方式, Jay 12-28: 照習慣猜 (the default), 上次用的, or one fixed way, never guessed over.)
+  const fixedPay = opt.payMode === 'fixed' && opt.payFixed && acct(opt.payFixed.a) && !acct(opt.payFixed.a).closed && (!opt.payFixed.via || (card(opt.payFixed.via) && !card(opt.payFixed.via).closed)) ? { a: opt.payFixed.a, via: opt.payFixed.via || '' } : null;
+  const pay0 = was ? { a: was.a, via: was.via || '' } : pay && acct(pay.a) ? { a: pay.a, via: pay.via || '' } : from && acct(from) ? { a: from, via: '' } : fixedPay || lastPay() || { a: 'cash', via: '' };
   const f = {
     k: was?.k === 'adj' ? 'adj' : was?.k || kind || 'out',
     // (The amount as typed: digits, '' for none.)
@@ -195,7 +197,7 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
   const usable = p => p && acct(p.a) && !acct(p.a).closed && (!p.via || (card(p.via) && !card(p.via).closed));
   let payPicked = Boolean(was || from || (pay && acct(pay.a)));
   function guessPayFor() {
-    if (payPicked || (f.k !== 'out' && f.k !== 'in')) return;
+    if (payPicked || (f.k !== 'out' && f.k !== 'in') || opt.payMode === 'last' || opt.payMode === 'fixed') return;
     const p = guessPay(clues, { k: f.k, cat: f.cat, sub: f.sub }).find(usable);
     if (p) (f.a = p.a), (f.via = p.via);
   }
@@ -393,7 +395,8 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     if (on && !unit && key !== usualKey) (usualKey = key), (usual = guessAmts(clues, f));
     // (A transfer: what that pair of accounts usually moves.)
     const pair = f.k === 'move' ? moves.find(x => x.a === f.a && x.to === f.to)?.amts.map(amt => ({ amt })) || [] : null;
-    const amts = pair || (!on || unit ? [] : usual || []);
+    // (工具 › 智慧帶入's 常用金額 off: none offered; a category priced by the unit keeps its ×.)
+    const amts = pair || (!on || unit || opt.usual === 0 ? [] : usual || []);
     unitRow.hidden = !unit && !amts.length;
     if (unitRow.hidden) return;
     const sum = Number(f.amt) || 0;

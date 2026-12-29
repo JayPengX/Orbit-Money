@@ -17,7 +17,7 @@ import { orbitSession, tabBar, topActions, installGate, watchUpdates, keepOfflin
 import { decodeBooks, encodeBooks, mergeBooks, runRepeats, put } from './lib/books.mjs';
 import { state, hooks, lang, W, today, dayLabel } from './shell.mjs';
 import { useBooksCats, needsUpgrade } from './lib/cats.mjs';
-import { reminders, remindTimes, tpassReminder } from './lib/renew.mjs';
+import { reminders, remindTimes, tpassReminder, logTimes } from './lib/renew.mjs';
 import { renderCal } from './views/calendar.mjs';
 import { renderAccts, accountsLine } from './views/accounts.mjs';
 import { renderStats, statsLine } from './views/stats.mjs';
@@ -87,7 +87,16 @@ function plan() {
         hash: 'cal'
       }));
     });
-  schedulePush(q, items.filter(x => x.at > now));
+  // 每天提醒記帳 (工具 › 設定, kind 'log'): none the day something's been logged, planned again at every change.
+  const log = logTimes(state.books, today(), state.books.opt?.logAt, now).map(({ day, at }) => ({
+    at,
+    title: W('今天記帳了嗎？', 'Logged today?'),
+    body: W('今天還沒記任何一筆，趁還記得記下來。', 'Nothing logged today yet. Add it while you remember.'),
+    tag: `log:${day}`,
+    kind: 'log',
+    hash: 'cal'
+  }));
+  schedulePush(q, [...items, ...log].filter(x => x.at > now));
 }
 // Notices turned on from the app (月曆's 提醒我): this phone asked, the pass's switch on.
 hooks.notices = async () => {

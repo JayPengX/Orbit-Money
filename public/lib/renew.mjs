@@ -113,3 +113,21 @@ export function tpassReminder(books) {
   put(books, 'renew', { id: 'tpass', name: 'TPASS', start: '', n: 30, unit: 'day', roll: false, cat: 'transport', sub: 'transport:tpass', on: true, at: DEFAULT_AT }, 1);
   return 1;
 }
+
+// 每天提醒記帳 (工具 › 設定, Jay 12-28: "a lot of one option settings, look at
+// other apps"; MOZE, CWMoney and Money Manager all remind once a day): `at`
+// 'HH:MM' or '' (off). The next `days` days at that time on the phone's
+// clock, today left out once anything's been logged for it (a repeat that
+// logged itself doesn't count) or the time has gone: [{ day, at }].
+export const LOG_AT = ['20:00', '21:00', '22:00'];
+export function logTimes(books, today, at, now = Date.now(), days = 7) {
+  if (!/^\d\d:\d\d$/.test(at || '')) return [];
+  const done = live(books.entries).some(e => e.d === today && !/^r-/.test(e.id || ''));
+  const out = [];
+  for (let i = done ? 1 : 0; i < days; i++) {
+    const day = addDays(today, i);
+    const t = Date.parse(`${day}T${at}:00`);
+    if (t > now) out.push({ day, at: t });
+  }
+  return out;
+}

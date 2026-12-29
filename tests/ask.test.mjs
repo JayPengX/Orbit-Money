@@ -88,3 +88,56 @@ test('the AI’s line: figures as the app writes money, a year only where it rea
   }
 });
 
+
+// Jay 12-28 ("still fucking stupid"): asked whether this month's income beat
+// last month's, it said last month had none. The facts never held last
+// month's income; now every month shown has its income, by month and by category.
+const bookOf = () => {
+  C.useCats({});
+  const b = B.emptyBooks();
+  const T = Date.UTC(2026, 9, 1);
+  B.put(b, 'accts', { id: 'cash', name: '現金', kind: 'cash' }, T);
+  const e = (id, d, amt, more = {}) => B.put(b, 'entries', { id, d, k: 'out', amt, cat: 'food', sub: 'food:lunch', a: 'cash', via: '', note: '', ...more }, T);
+  e('a', '2026-10-03', 120, { note: '示範便利店' });
+  e('b', '2026-11-04', 95, { note: '示範便利店 飯糰' });
+  e('c', '2026-12-09', 65, { note: '示範便利店' });
+  e('d', '2026-12-10', 1290, { cat: 'fun', sub: 'fun:games', note: '示範遊戲商店' });
+  e('i1', '2026-10-01', 8000, { k: 'in', cat: 'family', sub: '' });
+  e('i2', '2026-11-01', 9000, { k: 'in', cat: 'family', sub: '' });
+  e('i3', '2026-12-01', 10500, { k: 'in', cat: 'family', sub: '' });
+  e('i4', '2026-12-20', 1000, { k: 'in', cat: 'gift', sub: '' });
+  return b;
+};
+
+test('問我的帳: last month’s income is in the facts (by month, by category, the same stretch), and what’s left each month', () => {
+  const b = bookOf();
+  const f = booksFacts(b, '2026-12-28', { q: '這個月收入比上個月多嗎' });
+  assert.match(f, /^Months in the book: 12月（到今天） spent 1355, income 11500; 11月 spent 95, income 9000; 10月 spent 120, income 8000$/m);
+  assert.match(f, /^\[incm\] 每月收入: 12月（到今天） 11500; 11月 9000; 10月 8000$/m);
+  assert.match(f, /^\[inc1\] 11月收入: .* 9000$/m);
+  assert.match(f, /^\[vsin\] 收入比上個月同期（到 11\/28）: 收入 11500 \(was 9000\)/m);
+  assert.match(f, /^\[net\] .*12月（到今天） 10145; 11月 8905; 10月 7880$/m);
+  // (A question with no store in it says so, so the AI never makes one up.)
+  assert.match(f, /^No note or store in the books matches/m);
+});
+
+test('問我的帳: a store the question names is looked up in the books, month by month; the question’s own words never match', () => {
+  const b = bookOf();
+  const { tables, words } = askTables(b, '2026-12-28', { q: '我在示範便利店一共花多少？' });
+  assert.deepEqual(words, ['示範便利店']);
+  assert.deepEqual(tables.find0.rows.map(r => [r.label, r.amt, r.n]), [['12月（到今天）', 65, 1], ['11月', 95, 1], ['10月', 120, 1]]);
+  assert.deepEqual(tables.findlist0.rows.map(r => r.amt), [65, 95, 120]);
+  assert.deepEqual(askTables(b, '2026-12-28', { q: '這個月花多少' }).words, []);
+});
+
+test('問我的帳: a category the question names gets its months; over the limit whole tables go, least telling first, never half a line', () => {
+  const b = bookOf();
+  const { tables } = askTables(b, '2026-12-28', { q: '餐飲比平常多嗎' });
+  assert.deepEqual(tables['trend.food'].rows.map(r => r.amt), [65, 95, 120]);
+  const full = booksFacts(b, '2026-12-28', { q: '餐飲比平常多嗎' });
+  const small = booksFacts(b, '2026-12-28', { q: '餐飲比平常多嗎', max: 700 });
+  assert.ok(small.length <= 700, `kept under: ${small.length}`);
+  for (const l of small.split('\n')) assert.ok(full.split('\n').includes(l), `a whole line: ${l}`);
+  assert.match(small, /^\[trend\.food\]/m, 'what the question names stays');
+  assert.match(small, /^\[cat0\]/m, 'this month stays');
+});

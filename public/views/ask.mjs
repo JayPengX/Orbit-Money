@@ -18,8 +18,8 @@ import { state, W, en, today, lang, money } from '../shell.mjs';
 
 const STARTERS = [
   W('這個月花最多在哪？', 'Where did most of this month go?'),
-  W('這個月的錢怎麼付出去的？', 'How did I pay this month?'),
   W('比上個月多花在哪？', 'What’s up on last month?'),
+  W('這個月收入比上個月多嗎？', 'Is income up on last month?'),
   W('預算還剩多少？', 'How much budget is left?')
 ];
 
@@ -105,8 +105,9 @@ export function openAsk() {
     think.scrollIntoView?.({ block: 'nearest' });
     try {
       const day = today();
-      const { tables } = askTables(state.books, day, { lang });
-      const facts = booksFacts(state.books, day, { lang });
+      // (The question goes in too: a store, a note or a category it names is looked up in the books.)
+      const { tables } = askTables(state.books, day, { lang, q });
+      const facts = booksFacts(state.books, day, { lang, q });
       const r = globalThis.ORBIT_TEST?.flags?.moneyAiCap ? { error: 'cap', left: 0 } : await kitAI.aiCall('money-ask', { question: q, facts, lang: en ? 'en' : 'zh', ...(thread ? { history: thread.history() } : {}) });
       if (!open) return;
       const line = r.out?.line || r.out?.answer;

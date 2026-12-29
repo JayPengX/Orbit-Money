@@ -584,8 +584,17 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 .mn-skip-sub .q-ritem-title { color: var(--q-label-2); }
 /* 記一筆's likeliest amount for now (lib/guess.mjs): ringed, filled only on a tap. */
 .mn-subchip.guess { box-shadow: inset 0 0 0 1.5px color-mix(in srgb, var(--q-accent) 70%, transparent); color: var(--q-label); }
-.mn-guess-sheet .mn-switch-row { margin: 0 0 18px; }
 .mn-guess-sheet .q-rowcard { margin: 0 0 16px; }
+/* 設定, 智慧帶入, 匯出 (Jay 12-28): groups of real choices, each a title, its control, a line under it. */
+.mn-set-sheet .mn-set { display: grid; gap: 8px; margin: 0 0 22px; }
+.mn-set-sheet .mn-set-title { margin: 0 4px; color: var(--q-label-2); font: var(--q-t-footnote); font-weight: 600; letter-spacing: .02em; }
+.mn-set-sheet .mn-set .mn-hint { margin: 0 4px; }
+.mn-set-sheet .mn-set .q-rowcard { margin: 0; }
+.mn-set-sheet .mn-set .mn-switch-row + .mn-switch-row { margin-top: 0; }
+.mn-set-sheet .mn-fixed-pay { gap: 12px; }
+.mn-set-sheet .q-rowcard[hidden] { display: none; }
+.mn-set-sheet .mn-set-under { display: grid; gap: 8px; }
+.mn-set-sheet > .mn-hint:first-of-type { margin: 0 4px 18px; }
 /* 分類組合: the set in use lit, a check at its end. */
 /* 統計's categories: subs folded under their category until it's tapped (Jay 2026-10-31). */
 .mn-catfold::after { transform: rotate(135deg); margin-top: -4px; transition: transform var(--q-dur-quick, 0.18s); }

@@ -32,8 +32,12 @@ To remove a feature on purpose, delete its line here in the same commit and say 
 - 統計 compares a running period with the same days of the one before, and 跟平常比 sets the month and each category against the usual month, whole months only (Jay 12-12); a category paid once or twice a month against the whole month, never by the day, the number shown the one compared (Jay 12-15) — `public/lib/stats.mjs`: `sameSoFar`, `usual`, `againstUsual`, `later`; `public/views/stats.mjs`: `usualCard`, `mn-pbar-ahead`, `平常這時`
 - A category's sheet: its amount, how many entries, against usual, its bars in its colour each with its amount and a dashed line at usual (Jay 12-15) — `public/views/stats.mjs`: `mn-cat-head`, `mn-bars-line`, `每筆約`
 - 月曆's card with a budget: what's left to spend first, a day's worth and the days to go, the month's mark on the bar — `public/lib/books.mjs`, `public/views/calendar.mjs`: `monthLeft`, `leftCard`, `mn-pace`
-- 調整餘額 that lowers a balance can count as 支出 (asked, 不要再問, or 工具 › 調整餘額 一律算, the ones before too) (Jay 11-26) — `public/lib/books.mjs`: `adjSpends`; `public/views/accounts.mjs`: `adjAsk`; `public/views/tools.mjs`: `openAdjSpend`
+- 調整餘額 that lowers a balance can count as 支出 (asked, 不要再問, or 工具 › 設定 餘額調低時: 每次問 / 算支出 / 只改餘額, the ones before too) (Jay 11-26, 12-28) — `public/lib/books.mjs`: `adjSpends`; `public/views/accounts.mjs`: `adjAsk`; `public/views/tools.mjs`: `openSettings`
 - 問我的帳: a chat, each follow-up asked with its earlier turns (Jay 12-07) — `public/views/ask.mjs`: `kitAI.aiThread`, `thread?.add(q, line)`
+- 問我的帳 knows six months of spending and income side by side (每月收入, 每月結餘, each month by category, the same stretch last month) and looks up a store, a note or a category the question names (Jay 12-28) — `public/lib/ask.mjs`: `incm`, `vsin`, `askWords`, `trend.`, `FACTS_MAX`
+- 每天提醒記帳: off or a time, none the day something's been logged (Jay 12-28) — `public/lib/renew.mjs`: `logTimes`; `public/app.mjs`: `kind: 'log'`; `public/views/tools.mjs`: `openSettings`
+- 智慧帶入's 付款方式: 照習慣猜, 上次用的 or 固定一個; 常用金額 on or off (Jay 12-28) — `public/views/tools.mjs`: `payMode`, `usualSw`; `public/views/entry.mjs`: `fixedPay`, `opt.usual === 0`
+- 匯出 by dates (這個月, 上個月, 今年, 全部) and kind (全部, 支出, 收入) (Jay 12-28) — `public/views/tools.mjs`: `openExport`
 - A repeat, 轉帳 and 繳卡費 open over their sheet, which is drawn again as they close — `public/views/accounts.mjs`: `openRepeat(r, { onSaved: draw })`, `document.addEventListener('close', again, true)`
 - 工具: the three ways in as its hero, the tools as tiles that say where each stands (Jay 12-22) — `public/views/tools.mjs`: `mn-ways`, `kitUI.tileGrid`, `toolsLine`
 - 問我的帳 as a field on top of 統計 (Jay 12-22) — `public/views/stats.mjs`: `q-ai-tap block field`, `openAsk`
