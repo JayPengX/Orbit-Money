@@ -11,7 +11,7 @@ import { monthByDay, monthTotals, monthDays, shiftMonth, entriesOn, budgetState,
 import { reminders } from '../lib/renew.mjs';
 import { openReminder, renewNow, reminderTile, leftText, dueText } from './renew.mjs';
 import { addDays } from '#kit/format.mjs';
-import { state, hooks, W, en, lang, money, short, monthLabel, dayLabel, today, columns, columnsHere, onBoard } from '../shell.mjs';
+import { state, hooks, W, en, lang, money, short, monthLabel, dayLabel, today, columnsHere, onBoard } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
 import { reviewMonth, reviewOf, suggestOf } from '../lib/month.mjs';
 import { catName, catOf, subOf } from '../lib/cats.mjs';
@@ -128,7 +128,7 @@ export function renderCal(box) {
   const [review, due] = [reviewCard(b, now), renewals(b, now)];
   // (With the room: a big month under its figures and what's due soon, the day beside it.)
   if (onBoard(box, [{ span: 2, cols: [[hero], [due]], foot: [calCard] }, [daySec, review]], [[hero, calCard], [daySec, review, due]], [hero, calCard, daySec, review, due])) return;
-  box.replaceChildren(...columns([[hero, calCard], [daySec, review, due]]));
+  box.replaceChildren(...[hero, calCard, daySec, review, due].filter(Boolean));
 }
 
 // 每月回顧 (Jay 11-10): in a month's first week, on this month's page, last

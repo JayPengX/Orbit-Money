@@ -8,7 +8,7 @@ import { balances, worth, ntOf, put, drop, dropAccount, live, adjustBy, cardBill
 import { brandsFor, brandOf } from '../lib/brands.mjs';
 import { NETWORKS, networkLogo } from '../lib/networks.mjs';
 import { catName, glyph, lookOf, subsOf, subOf, guessCat, guessSub } from '../lib/cats.mjs';
-import { state, W, en, lang, money, dayLabel, today, saved, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, flow, columnsHere, onBoard } from '../shell.mjs';
+import { state, W, en, lang, money, dayLabel, today, saved, kindName, acct, acctName, allAccounts, openAccounts, cardsOf, columnsHere, onBoard } from '../shell.mjs';
 import { entryRow, openEntry, payOptions, catTiles, subChips } from './entry.mjs';
 import { subCols } from '../lib/columns.mjs';
 import { acctTile, methodTile, cardTile, payPic, whatTile } from './pics.mjs';
@@ -45,16 +45,13 @@ export function renderAccts(box) {
   // (Wide: the total across the top, the groups under it in columns, in
   // order, 新增帳戶 under the last; Jay's iPad 2026-11-11: the total alone in
   // the first column, its top above the groups' heads beside it.)
-  // (A tablet or a computer: the total and the accounts by kind, the newest entries beside them.)
+  // (A wide screen: the total and the accounts by kind, the newest entries beside them.)
   const owes = owedSection();
   const some = kinds => groups.filter((_, i) => kinds.includes(ACCOUNT_KINDS[i]));
   const [own, rest3] = [some(['cash', 'bank', 'credit']), some(ACCOUNT_KINDS.filter(k => !['cash', 'bank', 'credit'].includes(k)))];
   const news = columnsHere() < 2 ? null : recentCard(b);
   if (onBoard(box, [...(rest3.length || owes ? [[hero, ...own], [...rest3, owes, add]] : [[hero], [...own, add]]), [news]], [[hero, ...groups, owes, add], [news]], [hero, ...groups, owes, add])) return;
-  if (columnsHere() < 2) return flow(box, [hero, ...groups, owes, add]);
-  const rest = h('div', { class: 'mn-acct-cols' });
-  box.replaceChildren(hero, rest);
-  flow(rest, [...groups, owes], { tail: add });
+  box.replaceChildren(...[hero, ...groups, owes, add].filter(Boolean));
 }
 
 // The newest entries whatever the account, beside the accounts on a wide

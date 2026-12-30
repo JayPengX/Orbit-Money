@@ -10,7 +10,7 @@ import { addDays } from '#kit/format.mjs';
 import { lines, budgetState, monthDays, shiftMonth, put, drop, live, ntOf } from '../lib/books.mjs';
 import { catList, catOf, catName, subOf, glyph } from '../lib/cats.mjs';
 import { byCat, byAccount, shape, largest, places, sameplace, placeOf, daysIn, weekdays, pace, months, kept, firstDay, total, trendOf, periodKey, sameSoFar, usual, againstUsual, loggedFrom } from '../lib/stats.mjs';
-import { state, hooks, W, en, lang, money, plain, short, monthLabel, dayLabel, today, saved, acct, acctName, card, flow, onBoard } from '../shell.mjs';
+import { state, hooks, W, en, lang, money, plain, short, monthLabel, dayLabel, today, saved, acct, acctName, card, onBoard } from '../shell.mjs';
 import { entryRow, openEntry } from './entry.mjs';
 import { acctTile } from './pics.mjs';
 import { openAsk } from './ask.mjs';
@@ -125,10 +125,11 @@ export function renderStats(box) {
 
   // 問我的帳 on top (12-22): a tap opens it, its bar on the keys (views/ask.mjs).
   // (The kit's AI button made a field; data-ai-tap: locked without Orbit AI, a tap says why.)
-  const ask = h('button', { class: 'q-ai-tap block field', type: 'button', 'data-ai-tap': '', onclick: () => openAsk() }, [
+  const askGo = h('button', { class: 'q-ai-tap block field', type: 'button', 'data-ai-tap': '', onclick: () => openAsk() }, [
     h('span', { class: 'q-ai-mark', 'aria-hidden': 'true', html: icons.ai || icons.spark }),
     h('span', { text: W('問我的帳：吃飯花多少？', 'Ask your books…') })
   ]);
+  const ask = h('div', { class: 'q-slim-rest' }, [askGo]);
   const amt = total(B(), kind, p.from, p.to);
   const parts = [bar, hero(kind, p, prev, amt, now, redraw)];
   // (Wide: the controls and the period head the first column; the rest,
@@ -136,10 +137,16 @@ export function renderStats(box) {
   // as even as that allows: 分類 kept under the period made the first column
   // twice the others, Jay's iPad 2026-11-11.)
   const done = (cols3, cols2) => {
+    // (A phone on its side: 問我的帳 in the title's row, the board under it.)
+    if (document.documentElement.classList.contains('q-side')) {
+      const under = h('div', { class: 'mn-st' });
+      box.replaceChildren(ask, under);
+      if (onBoard(under, cols3, cols2, parts, 'mn-st')) return;
+    }
     if (onBoard(box, [[ask, ...cols3[0]], ...cols3.slice(1)], [[ask, ...cols2[0]], ...cols2.slice(1)], [ask, ...parts], 'mn-st')) return;
     const st = h('div', { class: 'mn-st' });
     box.replaceChildren(ask, st);
-    flow(st, parts, { first: 2 });
+    st.replaceChildren(...parts.filter(Boolean));
   };
   if (!amt) {
     parts.push(empty({ icon: 'chart', title: kind === 'in' ? W('這段時間沒有收入', 'No income') : W('這段時間沒有支出', 'Nothing spent'), body: skip.size ? W('有些分類被篩掉了', 'Some categories are filtered out') : '' }));

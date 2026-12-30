@@ -5,7 +5,6 @@ import * as fmt from '#kit/format.mjs';
 import { money as kitMoney, num, compact, setFormatLocale } from '#kit/format.mjs';
 import { emptyBooks, accounts, live } from './lib/books.mjs';
 import { brandOf, logoOf } from './lib/brands.mjs';
-import { evenCuts } from './lib/columns.mjs';
 import * as orbitKit from '#kit/orbit.mjs';
 import * as kitUI from '#kit/ui.mjs';
 
@@ -92,12 +91,12 @@ export function payLabel(e) {
 }
 
 // ---- Wide screens (Jay 2026-10-31: every screen, either way up) ----
-// A tablet or a computer: a tab's sections where the tab puts them, on the
-// kit's board (Jay 2026-12-29: cut by height they changed places and left
-// holes). False on a phone, either way up: columns and flow below.
+// A tab's sections where the tab puts them, on the kit's board (Jay 2026-12-29:
+// cut by height they changed places and left holes), a phone on its side too.
+// False on a phone upright: the sections in order.
 export function onBoard(box, cols3, cols2, phone, cls = 'mn-board') {
   const fit = orbitKit.screenFit();
-  if (!kitUI.board || !fit.wide || !fit.float) return false;
+  if (!kitUI.board || !fit.wide || !(fit.float || fit.side)) return false;
   let el = box.querySelector(':scope > .q-board');
   if (!el || box.children.length > 1) box.replaceChildren((el = h('div', { class: `q-board ${cls}` })));
   kitUI.board({ phone: phone.filter(Boolean), cols3, cols2 }, el);
@@ -108,33 +107,4 @@ export function onBoard(box, cols3, cols2, phone, cls = 'mn-board') {
 export function columnsHere() {
   const fit = orbitKit.screenFit();
   return fit.w3 ? 3 : fit.wide ? 2 : 1;
-}
-// A tab's page in columns, each laid out as on a phone: `cols` is a list of
-// lists of parts, one per column. One column: the parts as they are.
-export function columns(cols) {
-  const parts = cols.flat().filter(Boolean);
-  if (columnsHere() < 2) return parts;
-  const kept = cols.map(c => c.filter(Boolean)).filter(c => c.length);
-  return [h('div', { class: `mn-cols n${kept.length}` }, kept.map(c => h('div', { class: 'mn-col' }, c)))];
-}
-// A page of parts in reading order, cut into as many columns as there is room
-// for (`most`), each column a run of them, as even in height as the order
-// allows: reading down the first column and on gives the phone's order.
-// The heights are measured in `box` first, one column wide.
-export function flow(box, parts, { most = 3, first = 1, tail = null } = {}) {
-  parts = parts.filter(Boolean);
-  const n = Math.min(most, columnsHere(), parts.length - first + 1);
-  if (n < 2) return box.replaceChildren(...parts, ...(tail ? [tail] : []));
-  // (Measured as they'll stand: one column's width.)
-  const probe = h('div', { class: `mn-cols n${n}` }, [h('div', { class: 'mn-col' }, parts)]);
-  box.replaceChildren(probe);
-  const tall = parts.map(p => p.getBoundingClientRect().height + 14);
-  // The cut that makes the tallest column shortest, the evenest of those
-  // (lib/columns.mjs); `first` parts always head the first column together.
-  const ends = evenCuts(tall, n, first);
-  let from = 0;
-  const cols = ends.map(to => parts.slice(from, (from = to)));
-  // (`tail`, a button that ends the page, under the last column, never a column of its own.)
-  if (tail) cols.at(-1).push(tail);
-  box.replaceChildren(h('div', { class: `mn-cols n${n}` }, cols.map(c => h('div', { class: 'mn-col' }, c))));
 }

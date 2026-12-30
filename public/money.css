@@ -23,6 +23,10 @@ h1, h2, h3, p { margin: 0; }
 .page { padding: 0 var(--q-margin) calc(96px + var(--q-nav)) var(--q-margin); }
 .tab-panel { display: grid; gap: 14px; padding-top: 8px; }
 .tab-panel > .q-nav-title { margin-bottom: -6px; }
+/* A phone on its side: the title's row is the kit's slim one (.q-slim), so the panel is no grid; the parts keep their gap. */
+:root.q-side .tab-panel:not([hidden]) { display: block; }
+:root.q-side .tab-panel > :not(.q-nav-title, .q-slim, .q-slim-rest) + * { margin-top: 14px; }
+:root.q-side .tab-panel > .q-nav-title:not(.q-slim) { margin-bottom: 0; }
 .tab-panel .q-section { display: grid; gap: 8px; margin: 10px 0 0; }
 .tab-panel .q-section:has(> .q-list-head) { gap: 0; }
 /* A group of one list (帳戶's kinds): its quiet name 6 over it, 16 between groups (RULEBOOK 10-27; was 48, Jay 2026-10-31 "weird gap"). */
@@ -97,6 +101,12 @@ h1, h2, h3, p { margin: 0; }
 .mn-sum .q-focus-bar, .mn-sum .q-focus-sub { grid-column: 1 / -1; }
 .mn-sum .q-focus-bar { margin-top: 8px; }
 .mn-sum .q-focus-sub { font-size: 13px; line-height: 18px; }
+/* (A small iPhone on its side: the two halves under the total, which is never cut.) */
+@media (max-width: 760px) {
+  :root.q-side .q-focus.mn-sum { grid-template-columns: minmax(0, 1fr); }
+  :root.q-side .q-focus .mn-sum-figs { grid-template-columns: repeat(2, minmax(0, 1fr)); padding: 0; border-left: 0; }
+  :root.q-side .mn-sum-figs > div { justify-items: start; text-align: start; }
+}
 /* Folded, the calendar is one week; the handle under it opens the month. */
 .mn-cal-card { position: relative; padding-bottom: 0; }
 .mn-cal-steps { align-items: center; }
@@ -685,15 +695,9 @@ html.q-kb .mn-entry:has(.mn-note:focus) .mn-units { display: none; }
 
 /* ---- Every screen, either way up (Jay 2026-10-31; Orbit-Core DESIGN.md §10) ----
    A phone upright: one column, as always. A phone on its side or a tablet:
-   two columns of phone width; a computer: up to three. A tablet and a computer
-   lay out on the kit's board (shell.mjs onBoard), a phone on its side in columns
-   by height (columns, flow). Each column is laid out as on a phone. */
+   two columns of phone width; a computer: up to three, on the kit's board
+   (shell.mjs onBoard). Each column is laid out as on a phone. */
 :root.q-wide { --q-page-max: var(--q-wide-max, 1180px); }
-.mn-cols { display: grid; gap: 14px var(--q-s-5); align-items: start; }
-.mn-cols.n2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-.mn-cols.n3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-.mn-col { display: grid; gap: 14px; align-content: start; min-width: 0; }
-.mn-col > .q-section:first-child { margin-top: 0; }
 /* The board's sections: the same gap in every column; the newest entries by day. */
 :is(.mn-board, .mn-st).q-board { --q-board-gap: 14px; }
 .tab-panel .mn-board.q-board .q-board-col > .q-section:has(> .q-list-head):not(:first-child) { margin-top: 14px; }

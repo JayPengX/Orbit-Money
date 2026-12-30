@@ -67,10 +67,10 @@ Jay's, dated (Taiwan day), newest wins; the family's are in Orbit-Core `docs/RUL
 
 | File | What |
 | --- | --- |
-| `app.mjs`, `shell.mjs`, `index.html`, `money.css` | Start, session and sync, tabs, the page; on a tablet or a computer each tab says what stands where (`onBoard`, the kit's board), a phone on its side deals it by height (`columns`, `flow`) |
+| `app.mjs`, `shell.mjs`, `index.html`, `money.css` | Start, session and sync, tabs, the page; on a wide screen, a phone on its side too, each tab says what stands where (`onBoard`, the kit's board) |
 | `lib/books.mjs`, `cats.mjs`, `stats.mjs`, `upgrade.mjs` | The books and every total; the categories; 統計's numbers; old books brought up to date |
 | `lib/guess.mjs`, `say.mjs`, `ask.mjs`, `month.mjs`, `receipt-qr.mjs` | The guesses; 用說的記帳; 問我的帳's tables; 每月回顧; 電子發票 QR |
-| `lib/renew.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; even columns; logos and card networks |
+| `lib/renew.mjs`, `columns.mjs`, `logos.mjs`, `brands.mjs`, `networks.mjs` | 到期提醒; sub chips a row; logos and card networks |
 | `testing.mjs` | Money's switches in the kit's hidden 測試工具 (display and reads only, nothing saved): `moneyRead` (拍照記帳 cap/fail), `moneyAiCap`, `moneyBudget` (low/over), `moneyTpass`, `moneyRide`, `moneyNoticeDenied`, `moneyGeoDenied` |
 | `views/` | Each tab and sheet: `calendar`, `accounts`, `stats`, `tools`, `entry` (記一筆), `photo`, `say`, `ask`, `renew`, `cat-edit`, `recat` (分類更新了 and the picker with 找), `pics` |
 

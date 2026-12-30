@@ -155,7 +155,10 @@ function render({ ifChanged = false } = {}) {
   box.dataset.drawn = String(stamp);
   useBooksCats(state.books);
   VIEWS[state.tab](box);
-  if (state.tab !== TABS[0]) box.prepend(kitUI.navTitle(TITLES[state.tab], { line: LINES[state.tab]?.() || '' }));
+  if (state.tab === TABS[0]) return;
+  const title = kitUI.navTitle(TITLES[state.tab], { line: LINES[state.tab]?.() || '' });
+  if (state.tab === 'stats') title.classList.add('q-slim');
+  box.prepend(title);
 }
 const TAB_ICONS = { cal: 'calendar', accts: 'wallet', stats: 'chart', tools: 'grid' };
 const tabNav = tabBar({
@@ -257,7 +260,7 @@ globalThis.addEventListener('focus', newDay);
 // columns it has room for now (shell.mjs columns, flow).
 let fitNow = '';
 orbitKit.onScreen(fit => {
-  const key = `${fit.w3}${fit.wide}${globalThis.innerHeight > 600}`;
+  const key = `${fit.w3}${fit.wide}${fit.side}`;
   if (key === fitNow) return;
   fitNow = key;
   stamp++;
