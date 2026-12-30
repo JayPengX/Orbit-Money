@@ -4,6 +4,7 @@
 // note; the receipt it came from; a fee, a part paid another way (LINE Points), a
 // friend's share. A photo read (拍照記帳, views/photo.mjs) opens it filled in,
 // offering to merge with the same payment already logged. A 退款 has its own small sheet.
+import * as kitUI from '#kit/ui.mjs';
 import { h, icons, tile, segmented, sheet, menu, toast, tick } from '#kit/ui.mjs';
 import { ask } from '#kit/orbit.mjs';
 import { adjSpends, put, drop, live, usualFor, replayReloads, touches, alsoOf, feeOf, backsFor, overBy, alsoOver, newId, FEE, sameAs, balances, ntOf } from '../lib/books.mjs';
@@ -626,6 +627,8 @@ export function openEntry({ entry = null, day = today(), kind = '', inv = null, 
     if (!was && starts && f.k === 'out' && starts > rec.d) rec.from = starts;
     if (!rec.fee) delete rec.fee;
     if (!rec.also) delete rec.also;
+    // (That one was kept, and how: never the sum, the category or the note.)
+    kitUI.usageCount?.('entry', was ? 'edit' : 'typed');
     const kept = put(b, 'entries', rec, now);
     // Friends' shares: money back for it (their cash moves a balance once handed over).
     const keep = new Set();

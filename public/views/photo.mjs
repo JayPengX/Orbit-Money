@@ -7,6 +7,7 @@
 // One read opens as a filled-in 記一筆 (which offers to merge with an entry
 // already logged: lib/books.mjs sameAs); several (a list on a screenshot) are
 // looked over together, each matched the same way.
+import * as kitUI from '#kit/ui.mjs';
 import { h, icons, sheet, toast, menu } from '#kit/ui.mjs';
 import { workerJson, proxyJson } from '#kit/orbit.mjs';
 import { readInvoices, shortSeller } from '../lib/receipt-qr.mjs';
@@ -232,6 +233,7 @@ function review(buys) {
   }
   function commit() {
     const now = Date.now();
+    kitUI.usageCount?.('entry', 'photo');
     let added = 0;
     let merged = 0;
     for (const [n, r] of rows.entries()) {
